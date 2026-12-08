@@ -123,8 +123,9 @@ export async function stitch(
       return { ok: false, reason: 'check-failed' };
     }
 
-    // 5xx (incl. 503 no-key, 502 upstream error, 504 timeout) -> scripted fallback ONLY IF client screen passed.
-    if (res.status >= 500) {
+    // 429 (rate limited / busy) or 5xx (503 no-key, 502 upstream error, 504 timeout) ->
+    // fall back to scripted output ONLY IF the client safety screen passed.
+    if (res.status === 429 || res.status >= 500) {
       if (clientScreenPassed) {
         const fallback = scriptedStitch(trimmed, resolvedOwner);
         const fallbackCheck = screenLabel(fallback);
@@ -193,6 +194,7 @@ export async function checkDraft(
     }
 
     if (res.status === 504) return { ok: false, reason: 'timeout' };
+    if (res.status === 429) return { ok: false, reason: 'check-failed' };
 
     let data: { ok?: unknown; reason?: unknown } | null = null;
     try {
@@ -245,6 +247,10 @@ export async function liveAvailable(): Promise<boolean> {
     cachedLivePromise = (async () => {
       try {
         const res = await fetchWithTimeout('/api/health', { method: 'GET' }, HEALTH_TIMEOUT_MS);
+        if (res.status === 429) {
+          cachedLivePromise = null;
+          return false;
+        }
         if (!res.ok) return false;
         const data = (await res.json()) as { live?: unknown };
         return data?.live === true;

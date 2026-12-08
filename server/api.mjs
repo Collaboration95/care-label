@@ -19,7 +19,222 @@ const DEFAULT_STITCH_TIMEOUT_MS = 6000;
 const DEFAULT_MODERATION_TIMEOUT_MS = 5000;
 const DEFAULT_TRANSCRIBE_TIMEOUT_MS = 10000;
 
+const DEFAULT_LLM_DAILY_CAP = 1500;
+const DEFAULT_ALLOWED_ORIGINS =
+  'https://18-143-177-0.sslip.io,http://localhost:5184,http://127.0.0.1:5184,http://localhost:8787';
+
+const ENDPOINT_LIMITS = {
+  '/api/stitch': { perMin: 8, perDay: 60 },
+  '/api/check': { perMin: 8, perDay: 60 },
+  '/api/transcribe': { perMin: 4, perDay: 30 },
+};
+
+const PRUNE_INTERVAL_MS = 60_000;
+const MAX_BUCKET_ENTRIES = 10_000;
+
 const VALID_SYMBOLS = new Set(['listen', 'sort', 'distract']);
+
+const stateByEnv = new WeakMap();
+const fallbackState = createLimiterState();
+
+function createLimiterState() {
+  return {
+    buckets: new Map(),
+    globalDayKey: '',
+    globalCalls: 0,
+    lastPruneAt: 0,
+  };
+}
+
+function getLimiterState(env) {
+  if (env && typeof env === 'object') {
+    let state = stateByEnv.get(env);
+    if (!state) {
+      state = createLimiterState();
+      stateByEnv.set(env, state);
+    }
+    return state;
+  }
+  return fallbackState;
+}
+
+function utcDayKey(now = Date.now()) {
+  return new Date(now).toISOString().slice(0, 10);
+}
+
+function secondsUntilUtcMidnight(now = Date.now()) {
+  const d = new Date(now);
+  const nextMidnight = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+  return Math.max(1, Math.ceil((nextMidnight - now) / 1000));
+}
+
+function normalizeIp(raw) {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const stripped = trimmed.startsWith('::ffff:') ? trimmed.slice(7) : trimmed;
+  return stripped.slice(0, 64);
+}
+
+function getClientIp(req) {
+  const socketIp =
+    normalizeIp(req.socket?.remoteAddress || req.connection?.remoteAddress || '') || 'unknown';
+  if (socketIp === '127.0.0.1' || socketIp === '::1') {
+    const rawXff = req.headers?.['x-forwarded-for'];
+    const xffStr = Array.isArray(rawXff) ? rawXff[0] : rawXff;
+    if (typeof xffStr === 'string' && xffStr.trim()) {
+      const firstHop = normalizeIp(xffStr.split(',')[0]);
+      if (firstHop) return firstHop;
+    }
+  }
+  return socketIp;
+}
+
+function pruneBuckets(state, now, currentDay) {
+  if (now - state.lastPruneAt < PRUNE_INTERVAL_MS && state.buckets.size < MAX_BUCKET_ENTRIES) {
+    return;
+  }
+  state.lastPruneAt = now;
+
+  for (const [key, entry] of state.buckets) {
+    const dayExpired = entry.dayKey !== currentDay;
+    const minuteIdle = now - entry.lastRefill >= 60_000;
+    if (dayExpired && minuteIdle) {
+      state.buckets.delete(key);
+    }
+  }
+
+  if (state.buckets.size > MAX_BUCKET_ENTRIES) {
+    const toDrop = state.buckets.size - MAX_BUCKET_ENTRIES;
+    let dropped = 0;
+    for (const key of state.buckets.keys()) {
+      state.buckets.delete(key);
+      dropped += 1;
+      if (dropped >= toDrop) break;
+    }
+  }
+}
+
+function checkPerIpLimit(state, ip, pathname, now = Date.now()) {
+  const limits = ENDPOINT_LIMITS[pathname];
+  if (!limits) return { allowed: true };
+
+  const dayKey = utcDayKey(now);
+  pruneBuckets(state, now, dayKey);
+
+  const key = `${ip}|${pathname}`;
+  let entry = state.buckets.get(key);
+  if (!entry) {
+    entry = {
+      tokens: limits.perMin,
+      lastRefill: now,
+      dayKey,
+      dayCount: 0,
+    };
+  } else {
+    state.buckets.delete(key);
+    const elapsedMs = Math.max(0, now - entry.lastRefill);
+    if (elapsedMs > 0) {
+      entry.tokens = Math.min(limits.perMin, entry.tokens + (elapsedMs * limits.perMin) / 60_000);
+      entry.lastRefill = now;
+    }
+    if (entry.dayKey !== dayKey) {
+      entry.dayKey = dayKey;
+      entry.dayCount = 0;
+    }
+  }
+
+  state.buckets.set(key, entry);
+
+  if (entry.dayCount >= limits.perDay) {
+    return { allowed: false, retryAfter: secondsUntilUtcMidnight(now) };
+  }
+
+  if (entry.tokens < 1) {
+    const missing = 1 - entry.tokens;
+    const retryAfter = Math.max(1, Math.ceil((missing * 60) / limits.perMin));
+    return { allowed: false, retryAfter };
+  }
+
+  entry.tokens -= 1;
+  entry.dayCount += 1;
+  return { allowed: true };
+}
+
+function parseDailyCap(raw) {
+  if (raw === undefined || raw === null || raw === '') return DEFAULT_LLM_DAILY_CAP;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : DEFAULT_LLM_DAILY_CAP;
+}
+
+function syncGlobalDay(state, now) {
+  const dayKey = utcDayKey(now);
+  if (state.globalDayKey !== dayKey) {
+    state.globalDayKey = dayKey;
+    state.globalCalls = 0;
+  }
+}
+
+function checkGlobalQuota(state, env, needed = 1, now = Date.now()) {
+  const cap = parseDailyCap(env?.LLM_DAILY_CAP);
+  syncGlobalDay(state, now);
+  if (state.globalCalls + needed > cap) {
+    return { allowed: false, retryAfter: secondsUntilUtcMidnight(now) };
+  }
+  return { allowed: true };
+}
+
+function consumeGlobalQuota(state, env, now = Date.now()) {
+  const cap = parseDailyCap(env?.LLM_DAILY_CAP);
+  syncGlobalDay(state, now);
+  if (state.globalCalls >= cap) {
+    return { allowed: false, retryAfter: secondsUntilUtcMidnight(now) };
+  }
+  state.globalCalls += 1;
+  return { allowed: true };
+}
+
+function parseAllowedOrigins(env) {
+  const raw =
+    typeof env?.ALLOWED_ORIGINS === 'string' && env.ALLOWED_ORIGINS.trim()
+      ? env.ALLOWED_ORIGINS
+      : DEFAULT_ALLOWED_ORIGINS;
+  const set = new Set();
+  for (const part of raw.split(',')) {
+    const normalized = part.trim().replace(/\/+$/, '').toLowerCase();
+    if (normalized) set.add(normalized);
+  }
+  return set;
+}
+
+function isOriginAllowed(req, env) {
+  const rawOrigin = req.headers?.origin;
+  if (rawOrigin === undefined || rawOrigin === null || rawOrigin === '') return true;
+  const originStr = Array.isArray(rawOrigin) ? rawOrigin[0] : String(rawOrigin);
+  const normalized = originStr.trim().replace(/\/+$/, '').toLowerCase();
+  if (!normalized) return true;
+  return parseAllowedOrigins(env).has(normalized);
+}
+
+function isJsonContentType(contentType) {
+  if (typeof contentType !== 'string') return false;
+  const base = contentType.split(';')[0].trim().toLowerCase();
+  return base === 'application/json';
+}
+
+function exceedsContentLength(req, maxBytes) {
+  const raw = req.headers?.['content-length'];
+  if (raw === undefined || raw === null || raw === '') return false;
+  const len = Number(raw);
+  return Number.isFinite(len) && len > maxBytes;
+}
+
+function sendRateLimited(res, retryAfterSeconds) {
+  if (Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0) {
+    res.setHeader('retry-after', String(Math.ceil(retryAfterSeconds)));
+  }
+  sendJson(res, 429, { error: 'busy' });
+}
 
 function sendJson(res, status, payload) {
   res.statusCode = status;
@@ -181,26 +396,35 @@ async function runModeration(inputs, apiKey, timeoutMs) {
 }
 
 function audioMetaFromContentType(contentType) {
-  const base = String(contentType || 'audio/webm').split(';')[0].trim().toLowerCase();
+  if (typeof contentType !== 'string' || !contentType.trim()) return null;
+  const base = contentType.split(';')[0].trim().toLowerCase();
   switch (base) {
+    case 'audio/webm':
+    case 'video/webm':
+      return { mime: 'audio/webm', filename: 'ramble.webm' };
     case 'audio/mp4':
+    case 'video/mp4':
+      return { mime: 'audio/mp4', filename: 'ramble.mp4' };
     case 'audio/x-m4a':
     case 'audio/m4a':
+    case 'audio/aac':
       return { mime: 'audio/mp4', filename: 'ramble.m4a' };
-    case 'audio/ogg':
-      return { mime: 'audio/ogg', filename: 'ramble.ogg' };
     case 'audio/wav':
     case 'audio/x-wav':
+    case 'audio/wave':
+    case 'audio/vnd.wave':
       return { mime: 'audio/wav', filename: 'ramble.wav' };
     case 'audio/mpeg':
     case 'audio/mp3':
       return { mime: 'audio/mpeg', filename: 'ramble.mp3' };
+    case 'audio/ogg':
+      return { mime: 'audio/ogg', filename: 'ramble.ogg' };
     default:
-      return { mime: 'audio/webm', filename: 'ramble.webm' };
+      return null;
   }
 }
 
-async function handleStitch(req, res, env, apiKey) {
+async function handleStitch(req, res, env, apiKey, state) {
   let body;
   try {
     body = await readJsonBody(req);
@@ -227,6 +451,16 @@ async function handleStitch(req, res, env, apiKey) {
 
   if (ramble.length < 8) {
     return sendJson(res, 400, { error: 'ramble-too-short' });
+  }
+
+  // Ensure global daily cap has room for stitch + moderation before calling OpenAI.
+  const quotaPre = checkGlobalQuota(state, env, 2);
+  if (!quotaPre.allowed) {
+    return sendRateLimited(res, quotaPre.retryAfter);
+  }
+  const chatQuota = consumeGlobalQuota(state, env);
+  if (!chatQuota.allowed) {
+    return sendRateLimited(res, chatQuota.retryAfter);
   }
 
   const stitchTimeoutMs = parseTimeout(env?.STITCH_TIMEOUT_MS, DEFAULT_STITCH_TIMEOUT_MS);
@@ -310,6 +544,11 @@ async function handleStitch(req, res, env, apiKey) {
     return sendJson(res, 200, { blocked: 'ambiguous' });
   }
 
+  const modQuota = consumeGlobalQuota(state, env);
+  if (!modQuota.allowed) {
+    return sendRateLimited(res, modQuota.retryAfter);
+  }
+
   const draftText = fields.join('\n');
   const mod = await runModeration([ramble, draftText], apiKey, modTimeoutMs);
   if (!mod.ok) {
@@ -321,7 +560,7 @@ async function handleStitch(req, res, env, apiKey) {
   return sendJson(res, 200, { label });
 }
 
-async function handleCheck(req, res, env, apiKey) {
+async function handleCheck(req, res, env, apiKey, state) {
   let body;
   try {
     body = await readJsonBody(req);
@@ -348,6 +587,11 @@ async function handleCheck(req, res, env, apiKey) {
     return sendJson(res, 200, { ok: false, reason: 'ambiguous' });
   }
 
+  const modQuota = consumeGlobalQuota(state, env);
+  if (!modQuota.allowed) {
+    return sendRateLimited(res, modQuota.retryAfter);
+  }
+
   const modTimeoutMs = parseTimeout(env?.MODERATION_TIMEOUT_MS, DEFAULT_MODERATION_TIMEOUT_MS);
   const mod = await runModeration([fields.join('\n')], apiKey, modTimeoutMs);
   if (!mod.ok) {
@@ -359,7 +603,7 @@ async function handleCheck(req, res, env, apiKey) {
   return sendJson(res, 200, { ok: true });
 }
 
-async function handleTranscribe(req, res, env, apiKey) {
+async function handleTranscribe(req, res, env, apiKey, state, audioMeta) {
   let audioBuf;
   try {
     audioBuf = await readBodyBuffer(req, MAX_AUDIO_BYTES);
@@ -372,7 +616,12 @@ async function handleTranscribe(req, res, env, apiKey) {
     return sendJson(res, 400, { error: 'empty-audio' });
   }
 
-  const { mime, filename } = audioMetaFromContentType(req.headers?.['content-type']);
+  const quota = consumeGlobalQuota(state, env);
+  if (!quota.allowed) {
+    return sendRateLimited(res, quota.retryAfter);
+  }
+
+  const { mime, filename } = audioMeta;
   const form = new FormData();
   form.append('file', new Blob([audioBuf], { type: mime }), filename);
   form.append('model', TRANSCRIBE_MODEL);
@@ -422,16 +671,8 @@ export async function handleApi(req, res, env = process.env) {
   const method = (req.method || 'GET').toUpperCase();
   const apiKey = typeof env?.OPENAI_API_KEY === 'string' ? env.OPENAI_API_KEY.trim() : '';
 
-  if (url.pathname === '/api/health') {
-    if (method !== 'GET') {
-      sendJson(res, 405, { error: 'method-not-allowed' });
-      return true;
-    }
-    sendJson(res, 200, { live: Boolean(apiKey) });
-    return true;
-  }
-
   if (
+    url.pathname !== '/api/health' &&
     url.pathname !== '/api/stitch' &&
     url.pathname !== '/api/check' &&
     url.pathname !== '/api/transcribe'
@@ -440,8 +681,54 @@ export async function handleApi(req, res, env = process.env) {
     return true;
   }
 
+  if (!isOriginAllowed(req, env)) {
+    sendJson(res, 403, { error: 'forbidden-origin' });
+    return true;
+  }
+
+  if (url.pathname === '/api/health') {
+    if (method !== 'GET') {
+      res.setHeader('allow', 'GET');
+      sendJson(res, 405, { error: 'method-not-allowed' });
+      return true;
+    }
+    sendJson(res, 200, { live: Boolean(apiKey) });
+    return true;
+  }
+
   if (method !== 'POST') {
+    res.setHeader('allow', 'POST');
     sendJson(res, 405, { error: 'method-not-allowed' });
+    return true;
+  }
+
+  let audioMeta = null;
+  if (url.pathname === '/api/transcribe') {
+    audioMeta = audioMetaFromContentType(req.headers?.['content-type']);
+    if (!audioMeta) {
+      sendJson(res, 415, { error: 'unsupported-media-type' });
+      return true;
+    }
+    if (exceedsContentLength(req, MAX_AUDIO_BYTES)) {
+      sendJson(res, 413, { error: 'payload-too-large' });
+      return true;
+    }
+  } else {
+    if (!isJsonContentType(req.headers?.['content-type'])) {
+      sendJson(res, 415, { error: 'unsupported-media-type' });
+      return true;
+    }
+    if (exceedsContentLength(req, MAX_JSON_BYTES)) {
+      sendJson(res, 413, { error: 'payload-too-large' });
+      return true;
+    }
+  }
+
+  const state = getLimiterState(env);
+  const clientIp = getClientIp(req);
+  const ipLimit = checkPerIpLimit(state, clientIp, url.pathname);
+  if (!ipLimit.allowed) {
+    sendRateLimited(res, ipLimit.retryAfter);
     return true;
   }
 
@@ -451,17 +738,17 @@ export async function handleApi(req, res, env = process.env) {
   }
 
   if (url.pathname === '/api/stitch') {
-    await handleStitch(req, res, env, apiKey);
+    await handleStitch(req, res, env, apiKey, state);
     return true;
   }
 
   if (url.pathname === '/api/check') {
-    await handleCheck(req, res, env, apiKey);
+    await handleCheck(req, res, env, apiKey, state);
     return true;
   }
 
   if (url.pathname === '/api/transcribe') {
-    await handleTranscribe(req, res, env, apiKey);
+    await handleTranscribe(req, res, env, apiKey, state, audioMeta);
     return true;
   }
 

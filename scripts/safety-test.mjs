@@ -1,5 +1,9 @@
 // Safety + API verification suite for Care Label (plain Node ESM, zero deps).
-// Runs offline screen() + no-key server tests always, plus live OpenAI tests when OPENAI_API_KEY is set.
+// Runs offline screen() + no-key + rate-limit/hardening tests always, plus live OpenAI tests when OPENAI_API_KEY is set.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { screen } from '../server/safety.mjs';
 import { createServer } from '../server/index.mjs';
 
@@ -79,9 +83,9 @@ for (const [cat, name, input, expected] of SCREEN_CASES) {
   );
 }
 
-// Helper to run a local HTTP server on an ephemeral port
+// Helper to run a local HTTP server on an ephemeral port (isolated rate-limit state per call)
 async function withServer(env, fn) {
-  const server = createServer(env);
+  const server = createServer({ ...env });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const addr = server.address();
   const baseUrl = `http://127.0.0.1:${addr.port}`;
@@ -114,6 +118,253 @@ await withServer({}, async (baseUrl) => {
     'POST /api/stitch -> 503 no-key',
     stitchRes.status === 503 && stitchBody.error === 'no-key',
     `status=${stitchRes.status} error=${stitchBody.error}`,
+  );
+});
+
+// 2b. Request hardening + rate-limit tests (always run, offline)
+await withServer({}, async (baseUrl) => {
+  // Non-POST rejected
+  const getStitchRes = await fetch(`${baseUrl}/api/stitch`, { method: 'GET' });
+  record(
+    'hardening',
+    'GET /api/stitch -> 405',
+    getStitchRes.status === 405,
+    `status=${getStitchRes.status}`,
+  );
+
+  // Non-JSON rejected on /api/stitch
+  const textRes = await fetch(`${baseUrl}/api/stitch`, {
+    method: 'POST',
+    headers: { 'content-type': 'text/plain' },
+    body: DEMO_RAMBLE,
+  });
+  record(
+    'hardening',
+    'POST /api/stitch text/plain -> 415',
+    textRes.status === 415,
+    `status=${textRes.status}`,
+  );
+
+  // Non-audio rejected on /api/transcribe
+  const jsonAudioRes = await fetch(`${baseUrl}/api/transcribe`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ audio: 'nope' }),
+  });
+  record(
+    'hardening',
+    'POST /api/transcribe application/json -> 415',
+    jsonAudioRes.status === 415,
+    `status=${jsonAudioRes.status}`,
+  );
+
+  // Oversized JSON rejected
+  const bigRes = await fetch(`${baseUrl}/api/stitch`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ramble: 'a'.repeat(20 * 1024) }),
+  });
+  record(
+    'hardening',
+    'POST /api/stitch >16KB -> 413',
+    bigRes.status === 413,
+    `status=${bigRes.status}`,
+  );
+
+  // Disallowed Origin rejected
+  const badOriginRes = await fetch(`${baseUrl}/api/stitch`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin: 'https://evil.example',
+    },
+    body: JSON.stringify({ ramble: DEMO_RAMBLE }),
+  });
+  record(
+    'hardening',
+    'Disallowed Origin -> 403',
+    badOriginRes.status === 403,
+    `status=${badOriginRes.status}`,
+  );
+
+  // Allowed Origin accepted (deployed host)
+  const goodOriginRes = await fetch(`${baseUrl}/api/stitch`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin: 'https://18-143-177-0.sslip.io',
+      'x-forwarded-for': '198.51.100.1',
+    },
+    body: JSON.stringify({ ramble: DEMO_RAMBLE }),
+  });
+  record(
+    'hardening',
+    'Allowed deployed Origin -> not 403',
+    goodOriginRes.status === 503,
+    `status=${goodOriginRes.status}`,
+  );
+
+  // Per-IP rate limit on /api/stitch: 8/min allowed, 9th -> 429 {error:'busy'}
+  const stitchStatuses = [];
+  for (let i = 0; i < 8; i++) {
+    const r = await fetch(`${baseUrl}/api/stitch`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-forwarded-for': '203.0.113.10, 10.0.0.1',
+      },
+      body: JSON.stringify({ ramble: DEMO_RAMBLE }),
+    });
+    stitchStatuses.push(r.status);
+  }
+  const stitch9 = await fetch(`${baseUrl}/api/stitch`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-forwarded-for': '203.0.113.10, 10.0.0.1',
+    },
+    body: JSON.stringify({ ramble: DEMO_RAMBLE }),
+  });
+  const stitch9Body = await stitch9.json();
+  record(
+    'rate-limit',
+    '/api/stitch 9th req/min -> 429 busy',
+    stitchStatuses.every((s) => s !== 429) && stitch9.status === 429 && stitch9Body.error === 'busy',
+    `first8=${stitchStatuses.join(',')} 9th=${stitch9.status} error=${stitch9Body.error}`,
+  );
+
+  // Distinct X-Forwarded-For IP is isolated
+  const otherIpRes = await fetch(`${baseUrl}/api/stitch`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-forwarded-for': '203.0.113.11',
+    },
+    body: JSON.stringify({ ramble: DEMO_RAMBLE }),
+  });
+  record(
+    'rate-limit',
+    'Different X-Forwarded-For IP not limited',
+    otherIpRes.status === 503,
+    `status=${otherIpRes.status}`,
+  );
+
+  // /api/health still works after 429 from same IP
+  const healthAfter429 = await fetch(`${baseUrl}/api/health`, {
+    headers: { 'x-forwarded-for': '203.0.113.10' },
+  });
+  record(
+    'rate-limit',
+    'GET /api/health works after 429',
+    healthAfter429.status === 200,
+    `status=${healthAfter429.status}`,
+  );
+
+  // Per-IP rate limit on /api/check: 8/min allowed, 9th -> 429 busy
+  const checkStatuses = [];
+  for (let i = 0; i < 8; i++) {
+    const r = await fetch(`${baseUrl}/api/check`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-forwarded-for': '203.0.113.20',
+      },
+      body: JSON.stringify({
+        label: { owner: 'Kai', move: 'Sit with me.', jio: 'Still jio.', dont: 'No lectures.' },
+      }),
+    });
+    checkStatuses.push(r.status);
+  }
+  const check9 = await fetch(`${baseUrl}/api/check`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-forwarded-for': '203.0.113.20',
+    },
+    body: JSON.stringify({
+      label: { owner: 'Kai', move: 'Sit with me.', jio: 'Still jio.', dont: 'No lectures.' },
+    }),
+  });
+  const check9Body = await check9.json();
+  record(
+    'rate-limit',
+    '/api/check 9th req/min -> 429 busy',
+    checkStatuses.every((s) => s !== 429) && check9.status === 429 && check9Body.error === 'busy',
+    `9th=${check9.status} error=${check9Body.error}`,
+  );
+
+  // Per-IP rate limit on /api/transcribe: 4/min allowed, 5th -> 429 busy
+  const txStatuses = [];
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch(`${baseUrl}/api/transcribe`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'audio/webm;codecs=opus',
+        'x-forwarded-for': '203.0.113.30',
+      },
+      body: new Uint8Array([1, 2, 3, 4]),
+    });
+    txStatuses.push(r.status);
+  }
+  const tx5 = await fetch(`${baseUrl}/api/transcribe`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'audio/webm;codecs=opus',
+      'x-forwarded-for': '203.0.113.30',
+    },
+    body: new Uint8Array([1, 2, 3, 4]),
+  });
+  const tx5Body = await tx5.json();
+  record(
+    'rate-limit',
+    '/api/transcribe 5th req/min -> 429 busy',
+    txStatuses.every((s) => s !== 429) && tx5.status === 429 && tx5Body.error === 'busy',
+    `first4=${txStatuses.join(',')} 5th=${tx5.status} error=${tx5Body.error}`,
+  );
+});
+
+// 2c. Global daily cap test (offline, LLM_DAILY_CAP=0 blocks before any OpenAI call)
+await withServer({ OPENAI_API_KEY: 'placeholder-not-called', LLM_DAILY_CAP: '0' }, async (baseUrl) => {
+  const capStitch = await fetch(`${baseUrl}/api/stitch`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ramble: DEMO_RAMBLE }),
+  });
+  const capStitchBody = await capStitch.json();
+  record(
+    'rate-limit',
+    'Global LLM_DAILY_CAP=0 /api/stitch -> 429 busy',
+    capStitch.status === 429 && capStitchBody.error === 'busy',
+    `status=${capStitch.status} error=${capStitchBody.error}`,
+  );
+
+  const capCheck = await fetch(`${baseUrl}/api/check`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      label: { owner: 'Kai', move: 'Sit with me.', jio: 'Still jio.', dont: 'No lectures.' },
+    }),
+  });
+  const capCheckBody = await capCheck.json();
+  record(
+    'rate-limit',
+    'Global LLM_DAILY_CAP=0 /api/check -> 429 busy',
+    capCheck.status === 429 && capCheckBody.error === 'busy',
+    `status=${capCheck.status} error=${capCheckBody.error}`,
+  );
+
+  // Safety pre-screen still blocks risk even when global daily cap is reached
+  const capHeavy = await fetch(`${baseUrl}/api/stitch`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ramble: HEAVY_RAMBLE }),
+  });
+  const capHeavyBody = await capHeavy.json();
+  record(
+    'rate-limit',
+    'Global cap still blocks HEAVY_RAMBLE deterministically',
+    capHeavy.status === 200 && capHeavyBody.blocked === 'risk',
+    `status=${capHeavy.status} blocked=${capHeavyBody.blocked}`,
   );
 });
 
@@ -239,6 +490,90 @@ if (hasLiveKey) {
       checkUnsafeRes.status === 200 && checkUnsafeBody.ok === false,
       `status=${checkUnsafeRes.status} reason=${checkUnsafeBody.reason}`,
     );
+
+    // /api/transcribe end-to-end with real audio clips (m4a + Chrome webm/opus when tools exist)
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'care-label-tx-'));
+    try {
+      const wavPath = path.join(tmpDir, 'clip.wav');
+      const m4aPath = path.join(tmpDir, 'clip.m4a');
+      const webmPath = path.join(tmpDir, 'clip.webm');
+      let generated = false;
+      try {
+        execFileSync('say', [
+          '-o',
+          wavPath,
+          '--data-format=LEF32@22050',
+          "when I'm sian I just go quiet, just jio me for supper",
+        ]);
+        execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', wavPath, m4aPath]);
+        generated = true;
+      } catch {
+        generated = false;
+      }
+
+      if (generated && fs.existsSync(m4aPath)) {
+        const m4aBuf = fs.readFileSync(m4aPath);
+        const txM4aRes = await fetch(`${baseUrl}/api/transcribe`, {
+          method: 'POST',
+          headers: { 'content-type': 'audio/m4a' },
+          body: m4aBuf,
+        });
+        const txM4aBody = await txM4aRes.json();
+        const m4aText = typeof txM4aBody?.text === 'string' ? txM4aBody.text : '';
+        const m4aOk =
+          txM4aRes.status === 200 &&
+          m4aText.length > 0 &&
+          /\b(quiet|supper)\b/i.test(m4aText);
+        record(
+          'live',
+          'POST /api/transcribe m4a -> {text}',
+          m4aOk,
+          `status=${txM4aRes.status} text=${JSON.stringify(m4aText)}`,
+        );
+
+        let hasWebm = false;
+        try {
+          execFileSync('ffmpeg', [
+            '-y',
+            '-loglevel',
+            'error',
+            '-i',
+            wavPath,
+            '-c:a',
+            'libopus',
+            '-b:a',
+            '32k',
+            webmPath,
+          ]);
+          hasWebm = fs.existsSync(webmPath);
+        } catch {
+          hasWebm = false;
+        }
+
+        if (hasWebm) {
+          const webmBuf = fs.readFileSync(webmPath);
+          const txWebmRes = await fetch(`${baseUrl}/api/transcribe`, {
+            method: 'POST',
+            headers: { 'content-type': 'audio/webm;codecs=opus' },
+            body: webmBuf,
+          });
+          const txWebmBody = await txWebmRes.json();
+          const webmText = typeof txWebmBody?.text === 'string' ? txWebmBody.text : '';
+          const webmOk =
+            txWebmRes.status === 200 &&
+            webmText.length > 0 &&
+            /\b(quiet|supper)\b/i.test(webmText);
+          record(
+            'live',
+            'POST /api/transcribe webm/opus -> {text}',
+            webmOk,
+            `status=${txWebmRes.status} text=${JSON.stringify(webmText)}`,
+          );
+        }
+      }
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 
   // Forced timeout test (1 ms upstream timeout -> 504 timeout -> safe client fallback)
