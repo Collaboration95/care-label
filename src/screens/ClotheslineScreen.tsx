@@ -1,7 +1,7 @@
 import { Peggy } from '../art/Peggy';
 import { WashIcon } from '../art/WashIcon';
 import { friendCardTitle } from '../names';
-import { isRecentCheckIn, isSeededFriend, loadCheckInsMap } from '../store';
+import { formatCheckInStamp, isRecentCheckIn, isSeededFriend, loadCheckInsMap } from '../store';
 import type { Friend } from '../types';
 import { SYMBOL_NAMES } from '../types';
 import './friend.css';
@@ -87,7 +87,7 @@ export function ClotheslineScreen({
                       className="mini-tag-checkin"
                       data-testid="clothesline-checkin-mark"
                     >
-                      Checked in
+                      {formatCheckInStamp(checkIns[friend.id] as number)}
                     </span>
                   )}
                 </div>
