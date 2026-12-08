@@ -115,6 +115,9 @@ function readAutoplay(): boolean {
   return new URLSearchParams(window.location.search).get('autoplay') === '1';
 }
 
+// ?record=1: clean frame for screen recording (corner controls hidden, mode shown as plain text).
+const IS_RECORD = new URLSearchParams(window.location.search).get('record') === '1';
+
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1564,7 +1567,7 @@ export function Stage() {
       <span className="stage-mode-sep" aria-hidden="true">
         ·
       </span>
-      {liveSupported ? (
+      {liveSupported && !IS_RECORD ? (
         <button
           type="button"
           className="stage-corner-btn stage-mode-btn"
@@ -1583,7 +1586,7 @@ export function Stage() {
   );
 
   const rightCornerContent = (
-    <>
+    <span style={IS_RECORD ? { display: 'contents', visibility: 'hidden' } : { display: 'contents' }}>
       <button
         type="button"
         className="stage-corner-btn"
@@ -1603,7 +1606,7 @@ export function Stage() {
       >
         Replay
       </button>
-    </>
+    </span>
   );
 
   const renderHeadlineText = (text: string) => {
