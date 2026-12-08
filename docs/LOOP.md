@@ -88,3 +88,4 @@
 - 01:57 · docs/HANDOFF.md drafted (live URL, run, media, score history, PS mapping, known issues, final steps). Heartbeat stays on until the 09:30 presentation rebuild.
 - 01:58 · heartbeat · R12 launched (A: Fredoka in exported PNG; B: Edit sheet fits at 390x844). README hero + phone images refreshed. Live health OK.
 - 02:05 · R12 B merged (Edit sheet: 92 px bottom clearance, dashed red cue while more below, rows tightened). Safety 71/71, shots 15/15, scan clean. R12 A running.
+- 02:07 · R12 A merged (Fredoka embedded in exported PNG, offline fallback). Safety 71/71, shots 15/15, scan clean. DEPLOY main@43f1207 (font served 200 font/woff2). HANDOFF updated.
