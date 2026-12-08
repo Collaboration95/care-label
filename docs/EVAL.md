@@ -110,3 +110,14 @@ Pitch-only gaps: primary youth quotes, validated outcome proxy, named pilot part
 
 **Next plan**
 - R11 A (in flight): one Stage headline per frame, opaque first Stitch frame. Then screen Edit-sheet fields on Done. Final pre-media deploy ~06:30, then media.
+
+## Round 11 (01:55 Wed) · panel 8.90 / 10 (+0.10) · PS 9.4
+Judges: NYC 8.95 · counsellor 8.82 · AI founder 8.91 · funder 8.65 · poly student 9.16. Evaluated main@6282d00; live stitch 5.1 s ("Want me to jio you to Koufu for iced Milo and sit quietly?").
+
+**Top 3 weaknesses**
+1. After a risky Edit → Done, "Back to draft" went to Basket — fixed inline (returns to the tag; × also screens; risky name returns to Preview). Verified.
+2. Repeat-use loop is light (.ics) — accepted for the hackathon.
+3. Edit sheet: loop-in chips sit under the sticky Done at 390×844 — minor.
+Pitch-only gaps: youth quotes, outcome proxy, named pilot partner.
+
+**Next**: build is at the plateau (panel 8.9, Sol/Astra 9.2 "ready to record"). Media pipelines in flight; final deploy ~06:30, then capture on that build.

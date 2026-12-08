@@ -72,3 +72,4 @@
 - 01:05 · R11 A merged (single headline element, sequential fades, Stitch no entrance fade) + Edit sheet screened on Done (verified "want to die" → still). Safety 71/71, shots 15/15, scan clean. DEPLOY main@6282d00.
 - 01:05 · R11 eval launched (panel). Media prep started early (build is "ready to record" per Sol/Astra): Neon shot plan draft running; capture will re-run on the final 06:30 build.
 - 01:10 · media/SHOTLIST.md locked (from Neon plan; Stage in-app focus kept, no edit zoom). Opus Media A (demo pipeline: Stage capture, cards, ElevenLabs music) + Media B (walkthrough pipeline) launched in shared checkout; scripts re-run on the 06:30 build. R11 panel running.
+- 01:15 · R11 eval recorded: panel 8.90 (+0.10), PS 9.4. Fixed inline: Back to draft after Edit/name risk returns to tag/preview (verified). Safety 71/71, shots 15/15, scan clean. Media A/B running.
