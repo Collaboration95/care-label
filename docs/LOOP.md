@@ -45,3 +45,4 @@
 - 23:51 · R7 R merged (owner-voice loop-in row, loyalty line off tag + PNG, "Choosing someone here won't contact them.", "Names stay on your phone.", soft-fail focus → tag heading). Build, safety 71/71, shots 15/15, scan clean. R8 A, R8 C, panel running.
 - 23:52 · R8 B launched (one thread per beat, "Checking safety…" in tag + live region, soft-fail recovery layout). R8 A, R8 C, panel running.
 - 23:52 · R7 eval recorded: panel 7.98 (+0.41), PS 8.9, Sol 7.8, Astra 8.1. R8 C steered: deterministic risk skips Stitch.
+- 23:58 · R8 C merged (name carry-through, "Share image"/"Download tag" + "More ways to share", View as Jie Wen primary in demo, Basket AI line, deterministic risk → still screen with no Stitch frame). Build, safety 71/71, shots 15/15, scan clean. R8 A, R8 B running.
