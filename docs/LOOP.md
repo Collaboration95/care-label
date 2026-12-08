@@ -43,3 +43,4 @@
 - 23:47 · R8 A (Stage auto-play take + phrase→row callout) + R8 C (name carry-through, preview actions, Basket AI line) launched. Queued after R7 R: stitch thread beats + "Checking safety…" in tag (Sol 1,4), soft-fail recovery layout (Sol 6, Astra 4), ask line on preview/PNG (Astra 1).
 - 23:48 · DEPLOY main@a7d4298 (R6 S1/S2/S3 + R7 P/Q live) via deploy/deploy.sh main · health live:true · pinged slides thread.
 - 23:51 · R7 R merged (owner-voice loop-in row, loyalty line off tag + PNG, "Choosing someone here won't contact them.", "Names stay on your phone.", soft-fail focus → tag heading). Build, safety 71/71, shots 15/15, scan clean. R8 A, R8 C, panel running.
+- 23:52 · R8 B launched (one thread per beat, "Checking safety…" in tag + live region, soft-fail recovery layout). R8 A, R8 C, panel running.
