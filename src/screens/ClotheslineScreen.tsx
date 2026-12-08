@@ -1,7 +1,7 @@
 import { Peggy } from '../art/Peggy';
 import { WashIcon } from '../art/WashIcon';
 import { friendCardTitle } from '../names';
-import { isSeededFriend } from '../store';
+import { isRecentCheckIn, isSeededFriend, loadCheckInsMap } from '../store';
 import type { Friend } from '../types';
 import { SYMBOL_NAMES } from '../types';
 import './friend.css';
@@ -30,6 +30,7 @@ export function ClotheslineScreen({
   onBack,
 }: ClotheslineScreenProps) {
   const title = scripted ? "Jie Wen's clothesline" : 'Clothesline';
+  const checkIns = loadCheckInsMap();
   const savedFriends = friends.filter((f) => !isSeededFriend(f.id));
   const seededFriends = friends.filter((f) => isSeededFriend(f.id));
   const savedRows = chunkIntoPairs(savedFriends);
@@ -58,6 +59,7 @@ export function ClotheslineScreen({
             const primarySym = friend.label.mine[0] ?? 'listen';
             const displayName = friendCardTitle(friend.label.owner);
             const isJustSaved = friend.id === justSavedId;
+            const checkedInRecently = isRecentCheckIn(checkIns[friend.id]);
 
             return (
               <button
@@ -80,6 +82,14 @@ export function ClotheslineScreen({
                     <span>{SYMBOL_NAMES[primarySym]}</span>
                   </span>
                   <p className="mini-tag-pref">&ldquo;{friend.label.move}&rdquo;</p>
+                  {checkedInRecently && (
+                    <span
+                      className="mini-tag-checkin"
+                      data-testid="clothesline-checkin-mark"
+                    >
+                      Checked in
+                    </span>
+                  )}
                 </div>
               </button>
             );

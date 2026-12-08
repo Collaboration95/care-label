@@ -6,7 +6,12 @@ import { HeavySheet } from '../components/HeavySheet';
 import { ModalPortal, useModalDialog } from '../components/ModalContext';
 import { deriveAsk, friendLabelSheetTitle, friendRef } from '../names';
 import { toShareableLabel } from '../share';
-import { getAllFriends } from '../store';
+import {
+  formatCheckInStamp,
+  getAllFriends,
+  getCheckInTimestamp,
+  recordCheckIn,
+} from '../store';
 import type { Friend } from '../types';
 import { FOOTER, SYMBOL_NAMES } from '../types';
 import './friend.css';
@@ -65,6 +70,17 @@ function triggerIcsDownload(content: string, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function buildBasketHref(): string {
+  if (typeof window === 'undefined') return '/';
+  const params = new URLSearchParams(window.location.search);
+  const keep = new URLSearchParams();
+  if (params.get('demo') === '1') keep.set('demo', '1');
+  if (params.get('clean') === '1') keep.set('clean', '1');
+  if (params.get('embed') === '1') keep.set('embed', '1');
+  const qs = keep.toString();
+  return qs ? `/?${qs}` : '/';
+}
+
 export function MoveScreen({
   friend,
   canRemove = true,
@@ -77,6 +93,10 @@ export function MoveScreen({
   const initialReply = label.ask?.trim() || deriveAsk(label);
 
   const [reply, setReply] = useState(initialReply);
+  const [checkedInAt, setCheckedInAt] = useState<number | undefined>(() =>
+    getCheckInTimestamp(friend.id),
+  );
+  const [stampTick, setStampTick] = useState(0);
   const [reminderSaved, setReminderSaved] = useState(false);
   const [heavyOpen, setHeavyOpen] = useState(false);
   const [fullTagOpen, setFullTagOpen] = useState(false);
@@ -96,12 +116,14 @@ export function MoveScreen({
 
   useEffect(() => {
     setReply(label.ask?.trim() || deriveAsk(label));
+    setCheckedInAt(getCheckInTimestamp(friend.id));
     setReminderSaved(false);
     setHeavyOpen(false);
     setFullTagOpen(false);
   }, [friend.id, label.ask, label.move, label.jio, label.dont]);
 
   const waHref = `https://wa.me/?text=${encodeURIComponent(reply.trim() || initialReply)}`;
+  const basketHref = buildBasketHref();
   const ownerRef = friendRef(label.owner);
   const sheetTitle = friendLabelSheetTitle(label.owner);
   const isSavedInStore = getAllFriends().some((f) => f.id === friend.id);
@@ -111,6 +133,12 @@ export function MoveScreen({
   const markerIdx = FOOTER.indexOf(dangerMarker);
   const footerLead = markerIdx >= 0 ? FOOTER.slice(0, markerIdx) : FOOTER;
   const footerDanger = markerIdx >= 0 ? FOOTER.slice(markerIdx + 1) : 'Danger now? Call 995.';
+
+  function handleCheckIn() {
+    const ts = recordCheckIn(friend.id);
+    setCheckedInAt(ts);
+    setStampTick((n) => n + 1);
+  }
 
   function handleSaveReminder() {
     const ics = buildCheckInIcs();
@@ -147,9 +175,22 @@ export function MoveScreen({
 
       <div className="move-stack">
         <article className="card move-card" data-testid="move-card">
-          <div className="move-sym-chip">
-            <WashIcon symbol={primarySym} size={26} />
-            <span className="move-sym-name">{SYMBOL_NAMES[primarySym]}</span>
+          <div className="move-card-head">
+            <div className="move-sym-chip">
+              <WashIcon symbol={primarySym} size={26} />
+              <span className="move-sym-name">{SYMBOL_NAMES[primarySym]}</span>
+            </div>
+            {checkedInAt !== undefined && (
+              <span
+                key={stampTick}
+                className="checkin-stamp"
+                role="status"
+                aria-live="polite"
+                data-testid="checkin-stamp"
+              >
+                {formatCheckInStamp(checkedInAt)}
+              </span>
+            )}
           </div>
 
           <p className="move-quote">&ldquo;{label.move}&rdquo;</p>
@@ -212,6 +253,14 @@ export function MoveScreen({
           </a>
           <button
             type="button"
+            className={`btn btn-full${checkedInAt !== undefined ? ' btn-done' : ''}`}
+            onClick={handleCheckIn}
+            data-testid="checkin-btn"
+          >
+            {checkedInAt !== undefined ? 'Checked in again' : 'I checked in'}
+          </button>
+          <button
+            type="button"
             className={`btn btn-full${reminderSaved ? ' btn-done' : ''}`}
             onClick={handleSaveReminder}
             data-testid="remind-btn"
@@ -229,6 +278,16 @@ export function MoveScreen({
           </p>
         </div>
       )}
+
+      <div className="move-nudge-row">
+        <a
+          href={basketHref}
+          className="make-own-link"
+          data-testid="make-own-tag-link"
+        >
+          Make your own tag
+        </a>
+      </div>
 
       <HeavySheet
         open={heavyOpen}

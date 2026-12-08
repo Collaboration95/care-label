@@ -155,7 +155,7 @@
   font-size: 15px;
 }
 
-/* ClotheslineScreen: "Just saved" chip + "Example tags" group label */
+/* ClotheslineScreen: "Just saved" chip, "Checked in" thread mark + "Example tags" group label */
 .mini-tag-chip {
   display: inline-flex;
   align-items: center;
@@ -168,6 +168,24 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.25;
+}
+
+.mini-tag-checkin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  padding: 2px 8px;
+  border: 1.5px dashed var(--red);
+  border-radius: 6px;
+  background: var(--cotton);
+  color: var(--red);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  transform: rotate(-2deg);
 }
 
 .clothesline-group-label {
@@ -190,7 +208,45 @@
   background: var(--line);
 }
 
-/* MoveScreen stacked primary + secondary actions */
+/* MoveScreen header stamp, stacked actions, and bottom nudge */
+.move-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checkin-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border: 2px dashed var(--red);
+  border-radius: 8px;
+  background: var(--cotton);
+  color: var(--red);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  transform: rotate(-3deg);
+  white-space: nowrap;
+  animation: stampPress 160ms ease-out;
+}
+
+@keyframes stampPress {
+  from {
+    opacity: 0.5;
+    transform: rotate(-3deg) scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg) scale(1);
+  }
+}
+
 .move-actions-stack {
   width: 100%;
   display: flex;
@@ -200,6 +256,32 @@
 
 .move-actions-stack .btn {
   min-height: 46px;
+}
+
+.move-nudge-row {
+  display: flex;
+  justify-content: center;
+  margin-top: -4px;
+}
+
+.make-own-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .make-own-link:hover {
+    color: var(--ink);
+  }
 }
 
 /* SharedTagView primary + secondary action stack */
