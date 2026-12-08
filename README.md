@@ -8,7 +8,7 @@ When a friend goes quiet, you want to show up without guessing wrong. Make a cot
 
 [**Live app ↗**](https://care-label.54-251-104-130.sslip.io/) · [**Slides ↗**](media/deck.pdf) · [**Pitch video ↗**](media/care-label-presentation.mp4) · [**Demo ↗**](media/care-label-demo.mp4) · [**Walkthrough ↗**](media/care-label-walkthrough.mp4)
 
-![Care Label Stage view: Kai stitches and shares a care label on the left; Jie Wen reads it in chat and offers to save a seat on the right](docs/images/hero.png)
+![Care Label Stage view: Kai shares a care label on the left; Jie Wen reads it in chat, offers to save a seat, and Kai replies "See you at lunch."](docs/images/hero.png)
 
 ## How it works
 
