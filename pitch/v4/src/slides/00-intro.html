@@ -1,0 +1,42 @@
+<!-- 0 · Reveal "stitch-in": an empty piece of indigo-dyed aida. The first press pulls 1,000 cross-stitches in from the
+     skein beyond the cloth's edge; each flies as one slanted leg and crosses as it lands, left to right, so "Care Label"
+     is stitched pixel by pixel in cream cotton beside Peggy, charted from her own art. Then her red thread runs on under
+     the word and tails off the right edge of the cloth. ~2.4 s. ← from slide 1 keeps it up; 0 shows the empty cloth. -->
+<section class="slide" id="s0" aria-label="Care Label">
+  <svg class="tail" viewBox="0 0 1920 1080" aria-hidden="true"><path d="M673 610 C 700 720, 760 790, 840 792 L 1840 792 C 1880 792, 1900 808, 1930 840"/></svg>
+</section>
+
+<style>
+#s0{--field:var(--f0);padding:0}
+#s0 .tail{position:absolute;inset:0;width:1920px;height:1080px;z-index:1;pointer-events:none;clip-path:inset(0 100% 0 0)}
+#s0 .tail path{fill:none;stroke:#C4362A;stroke-width:6;stroke-linecap:round;stroke-dasharray:22 14;filter:drop-shadow(1px 2px 0 rgba(8,6,20,.45))}
+#s0.shown .tail{clip-path:inset(0 0 0 0)}
+#s0.go .tail{animation:s0-tail .75s cubic-bezier(.5,0,.3,1) 1.55s backwards}
+@keyframes s0-tail{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+</style>
+
+<script>
+{
+  const el = document.getElementById('s0')
+  const D = SF.data()
+  SF.slide('s0', {
+    reveal: true, tail: false, bird: false,
+    cells: () => [
+      ...SF.chart(D.peggy, 3, 17),
+      ...SF.text('Care Label', { c: 34, r: 17, cols: 60, rows: 20 }, { k: 'cream', cover: .52, spacing: .07 }),
+    ],
+    hooks: {
+      steps: 1,
+      set: (n, ctx) => {
+        el.classList.remove('go', 'shown')
+        if (!n) return
+        if (ctx.animate) { void el.offsetWidth; el.classList.add('go', 'shown'); SF.reveal('s0', true) }
+        else { el.classList.add('shown'); SF.reveal('s0', false) }
+      },
+      enter: (_, ctx) => { if (ctx.from === 1) el.classList.add('shown'); else el.classList.remove('go', 'shown') },
+      next: () => { if (!el.classList.contains('shown')) { Deck.step('s0', 1); return true } },
+      final: () => el.classList.add('shown'),
+    },
+  })
+}
+</script>

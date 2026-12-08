@@ -1,0 +1,49 @@
+<!-- 10 · Feasibility. A ribbon of three woven labels, uncut, like a roll of care labels: week 1, week 2, weeks 3–4.
+     The red thread stitches along the ribbon's top edge as the timeline. Below: where (proposed host) and what it
+     costs. Arrival: the thread pulls through, the labels light in order, S$300 counts up. Ambient: the little paper
+     tag beside "one tag" stirs in a draught. -->
+<section class="slide" id="s10" data-amb>
+  <svg class="thr" data-needle data-d="M-20 600 C 50 600 70 330 150 330 L 1770 330 C 1850 330 1870 360 1940 360"></svg>
+  <h2>We'd start with a paper kit at a community centre.</h2>
+  <div class="ribbon">
+    <div class="lab" data-enter style="--t:.2"><b>Week 1</b><p class="w">co-review the copy</p><p class="d">Impart + young people</p></div>
+    <div class="lab" data-enter style="--t:.45"><b>Week 2</b><p class="w">ten-minute session</p><p class="d">~40 students, CCAs randomised vs a tip card</p></div>
+    <div class="lab" data-enter style="--t:.7"><b>Weeks 3–4</b><p class="w">ask the friend invited</p></div>
+  </div>
+  <div class="where" data-enter style="--t:.5">
+    <p class="cc">Rivervale CC</p>
+    <p class="d">proposed host, PAYM Sengkang East</p>
+    <p class="one"><i class="ptag"></i>paper, presets, app: one tag</p>
+  </div>
+  <div class="cost" data-enter style="--t:.6">
+    <div class="hero"><b>≈ S$<span class="count" data-to="300">300</span></b><span>month one, est.</span></div>
+    <div><b>~S$0.01</b><span>a label, illustrative</span></div>
+    <div><b>S$0</b><span>hosting, free tier</span></div>
+  </div>
+  <aside class="notes"><b>Say</b>We'd start small and cheap. Week one: we co-review the copy with Impart and young people with lived experience. Week two: a ten-minute session with about forty consenting students at Rivervale CC, with whole CCAs randomised to Care Label or a generic tip card. Weeks three and four: we ask the friends who were invited. Month one costs about three hundred dollars; a stitched label is about a cent; hosting is free. Paper, presets and the app all make the same tag, so it works with no phone at all.<b>Caveat</b>PAYM Sengkang East Youth Network and Impart are proposed partners, not confirmed. Costs are estimates: ≈ S$180 printing, ≤ S$15 model tests, ≈ S$105 materials and refreshments; S$0.01 a label is illustrative.</aside>
+</section>
+
+<style>
+#s10{--field:var(--f10)}
+#s10 svg.thr{z-index:3}
+#s10 .ribbon{position:absolute;left:120px;right:120px;top:296px;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);background:var(--cotton);color:var(--ink);
+  border:5px solid var(--ink);border-radius:18px;box-shadow:var(--sh-solid);padding-top:44px}
+#s10 .ribbon::before{content:"";position:absolute;left:12px;right:12px;bottom:12px;border-bottom:3.5px dashed var(--thread)}
+#s10 .lab{padding:18px 44px 44px;min-height:230px}
+#s10 .lab+.lab{border-left:3px dashed #CFC4AF}
+#s10 .lab b{font:400 50px/1 var(--disp);color:var(--thread-d)}
+#s10 .w{font:600 34px/1.15 var(--f);margin-top:14px}
+#s10 .d{font:500 27px/1.2 var(--f);color:var(--ink-2);margin-top:10px}
+#s10 .where{position:absolute;left:130px;top:700px;z-index:2;color:#FFF8EA}
+#s10 .cc{font:400 76px/1 var(--disp);text-shadow:0 4px 0 rgba(30,22,16,.35)}
+#s10 .where .d{color:rgba(255,248,234,.88);margin-top:12px}
+#s10 .one{display:flex;align-items:center;gap:14px;font:600 30px/1 var(--f);margin-top:34px}
+#s10 .ptag{width:34px;height:46px;flex:none;background:#F3EADA;border:3px solid var(--ink);border-radius:4px 4px 8px 8px;position:relative;transform-origin:50% 0;animation:amb-s10tag 5.5s ease-in-out infinite}
+#s10 .ptag::after{content:"";position:absolute;left:50%;top:5px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink)}
+@keyframes amb-s10tag{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(6deg)}}
+#s10 .cost{position:absolute;right:120px;top:690px;z-index:2;display:flex;align-items:flex-end;gap:40px;color:#FFF8EA}
+#s10 .cost div{display:flex;flex-direction:column;gap:10px}
+#s10 .cost b{font:400 76px/1 var(--disp);white-space:nowrap;text-shadow:0 4px 0 rgba(30,22,16,.35)}
+#s10 .cost .hero b{font-size:124px}
+#s10 .cost div>span{font:600 27px/1 var(--f)}
+</style>

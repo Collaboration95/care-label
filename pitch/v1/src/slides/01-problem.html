@@ -1,0 +1,49 @@
+<!-- 1 · The felt, two-sided problem. The red thread is Jie Wen's row: it runs through her three beats and on, while the
+     last tag on each row slips loose (Kai left off the plan; Kai no longer invited). Kai's row is joined only by a
+     faint ink running stitch: the link the product will make. Marker: a thread loop round "push." -->
+<section class="slide" id="s1" data-amb>
+  <svg class="thr" data-needle data-d="M-20 440 C 120 440 200 452 320 452 L 1660 452 C 1780 452 1830 440 1940 440"></svg>
+  <h2>You'd save Kai a seat.<br>You don't want to <span class="mk">push.</span></h2>
+  <div class="row a">
+    <div class="who" data-enter>Jie Wen</div>
+    <div class="n bub" data-enter style="--t:.05">“skip lunch today ya”</div><i class="arr"></i>
+    <div class="n q" data-enter style="--t:.2">advice? company? space?</div><i class="arr"></i>
+    <div class="n end slip">leaves Kai off the lunch plan</div>
+  </div>
+  <div class="row b">
+    <div class="who" data-enter style="--t:.15">Kai</div>
+    <div class="n think" data-enter style="--t:.25">“don't want to be a burden”</div><i class="arr"></i>
+    <div class="n" data-enter style="--t:.4">goes quiet</div><i class="arr"></i>
+    <div class="n end slip" style="--sd:1s">stops being invited</div>
+  </div>
+  <div class="answer" data-enter style="--t:.55">
+    <div class="pa pg-bob"><img data-inline src="../assets/art/peggy-idle-amb.svg" alt=""></div>
+    <div class="tag ans"><b>Care Label:</b> a tag that tells friends what helps.</div>
+  </div>
+  <div class="demo">Dramatised demo</div>
+  <aside class="notes"><b>Say</b>Meet Kai and Jie Wen. Kai texts "skip lunch today ya". Jie Wen wants to help but can't tell if Kai wants advice, company or space, so next time Jie Wen leaves Kai off the lunch plan. Kai doesn't want to be a burden, goes quiet, and stops being invited. Both sides care; nobody knows what helps. Care Label is a tag that tells friends what helps.<b>Caveat (say if asked)</b>Kai and Jie Wen are fictional; every chat in this deck is a dramatised demo.</aside>
+</section>
+
+<style>
+#s1{--field:var(--f1)}
+#s1 .row{position:absolute;left:90px;right:70px;height:100px;display:flex;align-items:center;gap:0;z-index:2}
+#s1 .row.a{top:402px}
+#s1 .row.b{top:582px}
+#s1 .row.b::before{content:"";position:absolute;left:250px;right:260px;top:50%;border-top:4px dashed rgba(255,240,228,.42);z-index:-1}
+#s1 .who{flex:none;width:200px;font:400 40px/1 var(--disp);color:var(--ink-auto);text-shadow:0 3px 0 rgba(30,22,16,.35)}
+#s1 .n{flex:none;position:relative;font:600 32px/1.15 var(--f);color:var(--ink);background:var(--cotton);border:4px solid var(--ink);border-radius:22px;padding:18px 24px;box-shadow:6px 7px 0 rgba(30,22,16,.5);white-space:nowrap}
+#s1 .bub{border-radius:26px 26px 26px 8px}
+#s1 .q{background:#FBE7E2;color:var(--thread-d);border-color:var(--thread-d)}
+#s1 .think{border-style:dashed}
+#s1 .arr{flex:1;min-width:46px;position:relative;height:40px}
+#s1 .arr::after{content:"";position:absolute;right:calc(50% - 12px);top:50%;width:20px;height:20px;border:solid #FFF3EA;border-width:6px 6px 0 0;transform:translate(0,-50%) rotate(45deg);filter:drop-shadow(2px 3px 0 rgba(30,22,16,.5))}
+/* the tag at the end of each row slips loose from the line */
+#s1 .end{opacity:.62;transform:rotate(4deg) translateY(16px);transform-origin:0 0;background:#EFE5D3}
+#s1.play .slip{animation:s1-slip .55s cubic-bezier(.5,0,.6,1.4) var(--sd,.75s) backwards}
+@keyframes s1-slip{from{opacity:1;transform:none;background:var(--cotton)}}
+#s1 .answer{position:absolute;left:0;right:0;top:790px;display:flex;justify-content:center;align-items:center;gap:22px;z-index:2}
+#s1 .pa{width:150px;margin-top:-10px}
+#s1 .pa svg{width:150px;height:150px;display:block}
+#s1 .ans{padding:30px 46px;font:600 42px/1.1 var(--f)}
+#s1 .ans b{font:400 44px/1 var(--disp);color:var(--thread-d);margin-right:8px}
+</style>

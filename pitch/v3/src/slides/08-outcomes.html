@@ -1,0 +1,46 @@
+<!-- 8 · PS outcome mapping + the measure. The drum is the cycle timer: a 14-day ring of lit ticks; the plate lists the
+     three outcomes as a numbered programme; under it, the one question asked of the person invited, with the five
+     answers as coin-op buttons. Arrival: the 14 ticks light round the drum, rows step in, buttons pop. -->
+<section class="slide" id="s8">
+  <div class="hsign" style="max-width:1700px"><h2 style="font-size:92px">Three outcomes. The friend invited<br>says if it worked.</h2></div>
+  <div class="port" style="--d:500px;left:110px;top:400px"><div class="glass">
+    <svg class="ticks" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    <b class="n sign-t">14</b><span class="d sign-t">days</span>
+  </div></div>
+  <div class="plate prog" data-enter style="--t:.1">
+    <div class="row" data-enter style="--t:.2"><span class="no">1</span><b class="sign-t">Respectful action</b><i class="ar"></i><span class="how">offer company, in their words</span><span class="bar">uncertainty</span></div>
+    <div class="row" data-enter style="--t:.35"><span class="no">2</span><b class="sign-t">Inclusive spaces</b><i class="ar"></i><span class="how">keep jio-ing me</span><span class="bar">stigma, leaving people out</span></div>
+    <div class="row" data-enter style="--t:.5"><span class="no">3</span><b class="sign-t">Help as strength</b><i class="ar"></i><span class="how">who I'd want looped in</span><span class="bar">self-reliance</span></div>
+  </div>
+  <p class="qq" data-enter style="--t:.7">“In the past 14 days, did your friend offer company or invite you again in a way you wanted?”</p>
+  <div class="btns"><span class="b pop" style="--t:.85">Yes</span><span class="b pop" style="--t:.9">No</span><span class="b pop" style="--t:.95">No opportunity</span><span class="b pop" style="--t:1">Unwelcome</span><span class="b pop" style="--t:1.05">Prefer to skip</span></div>
+  <aside class="notes"><b>Say</b>This maps to the three outcomes. Respectful action: offer company, against uncertainty. Inclusive spaces: keep jio-ing me, against stigma. Help as strength: who I'd want looped in, against self-reliance. One question measures it, asked of the person invited: in the past 14 days, did your friend offer company or invite you again in a way you wanted?<b>Do</b>Right-hand column = the barrier each outcome works on. Proposed measure; the pilot tests it.</aside>
+</section>
+
+<style>
+#s8{--field:var(--f8)}
+#s8 .ticks{position:absolute;inset:0;width:100%;height:100%}
+#s8 .ticks circle{fill:#FFD889}
+#s8.play .ticks circle{animation:tick .2s ease-out backwards;animation-delay:calc(var(--i) * .055s + .2s)}
+@keyframes tick{from{fill:rgba(255,255,255,.12)}}
+#s8 .n{font-size:200px;line-height:.82;color:#fff}
+#s8 .d{font-size:52px;font-weight:700;color:#FFD889;margin-top:4px}
+#s8 .prog{position:absolute;left:740px;right:84px;top:344px;padding:30px 44px}
+#s8 .row{display:grid;grid-template-columns:58px 300px 40px 1fr 230px;align-items:center;gap:16px;padding:18px 0}
+#s8 .row+.row{border-top:3px solid rgba(20,35,58,.12)}
+#s8 .row b{font-size:42px;line-height:1}
+#s8 .ar{height:4px;background:var(--plate-ink);opacity:.45;position:relative}
+#s8 .ar::after{content:"";position:absolute;right:-2px;top:50%;width:12px;height:12px;border:solid var(--plate-ink);border-width:4px 4px 0 0;transform:translateY(-50%) rotate(45deg)}
+#s8 .how{font:600 32px/1.1 var(--f)}
+#s8 .bar{font:600 28px/1.1 var(--sign);color:#8A3A2E;text-align:right}
+#s8 .qq{position:absolute;left:740px;right:84px;top:740px;font:600 36px/1.2 var(--f);color:var(--ink-auto);text-wrap:balance}
+#s8 .btns{position:absolute;left:740px;right:84px;top:862px;display:flex;flex-wrap:wrap;gap:16px}
+#s8 .b{display:inline-block;padding:14px 24px 16px;border-radius:999px;background:linear-gradient(180deg,#F7F9F8,#DCE3E6);color:var(--plate-ink);font:700 32px/1 var(--sign);box-shadow:inset 0 -4px 0 rgba(0,0,0,.14),0 8px 14px -8px rgba(0,0,0,.55)}
+</style>
+
+<script>
+const el = document.getElementById('s8'), svg = el.querySelector('.ticks')
+let h = ''
+for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + i / 14 * Math.PI * 2; h += `<circle style="--i:${i}" cx="${(100 + 86 * Math.cos(a)).toFixed(1)}" cy="${(100 + 86 * Math.sin(a)).toFixed(1)}" r="5"/>` }
+svg.innerHTML = h
+</script>

@@ -1,0 +1,68 @@
+<!-- 4 · Demo beat 1, the stitch (the AI made visible). The big tag shrinks into a red-stitched tag beside the real
+     Singlish ramble; red running-stitch threads pull each phrase across into the field it became, one after another,
+     and the field's words appear as each thread lands. Real screens 02 → 03 in phones; Peggy holds the needle. -->
+<section class="slide" id="s4">
+  <h2>Spill messy. Peggy stitches it neat.</h2>
+  <p class="ramble"><span class="ph p0">idk when I'm sian I just go MIA,</span><br><span class="ph p3" id="s4-p3">don't lecture me,</span><br>just <span class="ph p1" id="s4-p1">bring bubble tea and sit.</span><br><span class="ph p2b">if I skip lunch</span><br><span class="ph p2" id="s4-p2">still ask me again lah</span></p>
+  <div class="tag">
+    <p class="hd">CARE LABEL · KAI</p>
+    <p class="f f1" id="s4-f1"><small>MOVE</small><b>“Bring bubble tea and sit. No lectures.”</b></p>
+    <p class="f f2" id="s4-f2"><small>KEEP JIO-ING ME</small>If I skip lunch, ask again.</p>
+    <p class="f f3" id="s4-f3"><small>PLEASE DON'T</small>Lecture me.</p>
+  </div>
+  <img class="peggy" src="../assets/art/peggy-stitch.png" alt="">
+  <svg class="threads" viewBox="0 0 1920 1080" aria-hidden="true">
+    <g data-from="#s4-p1" data-to="#s4-f1" style="--t:0"></g>
+    <g data-from="#s4-p2" data-to="#s4-f2" style="--t:.2"></g>
+    <g data-from="#s4-p3" data-to="#s4-f3" style="--t:.4"></g>
+  </svg>
+  <div class="phone ph02"><img src="../assets/screens/02-voice-ramble.jpg" alt="Ramble screen: the Singlish ramble typed in"></div>
+  <div class="phone ph03"><img src="../assets/screens/03-stitch.jpg" alt="Stitch screen: the finished tag in Kai's words, Peggy asks Sound like you?"></div>
+  <p class="qual" style="left:100px;bottom:56px">Dramatised demo</p>
+  <aside class="notes"><b>Say</b>Kai rambles for thirty seconds, messy and in Singlish: "don't lecture me, just bring bubble tea and sit, if I skip lunch still ask me again lah." A safety check runs first. Then Peggy stitches it neat: "bring bubble tea and sit" becomes the move, "if I skip lunch, still ask me again" becomes "keep jio-ing me: if I skip lunch, ask again", and "don't lecture me" goes under please don't. Peggy asks "Sound like you?" and Kai approves every line.<b>Why a model</b>It turns a messy ramble into short editable lines that keep the owner's phrasing; Just vibes and the paper kit need no AI.</aside>
+</section>
+
+<style>
+#s4{--field:var(--f4)}
+#s4 .ramble{position:absolute;left:100px;top:330px;width:640px;font:500 42px/1.7 var(--f)}
+#s4 .ph{white-space:nowrap}
+#s4 .ph:not(.p0){font-weight:700;background:linear-gradient(90deg,#B33024 0 60%,transparent 60%) 0 100%/16px 4px repeat-x;padding-bottom:2px}
+#s4 .p0{opacity:.72}
+#s4 .tag{position:absolute;left:830px;top:316px;width:470px}
+#s4 .hd{font:600 24px/1 var(--f);letter-spacing:.1em;opacity:.8;margin-bottom:30px}
+#s4 .f{font:500 30px/1.2 var(--f);padding:18px 0 22px;border-top:3px dashed rgba(43,38,32,.28)}
+#s4 .f b{font-weight:700;font-size:32px}
+#s4 .f small{display:block;font:600 22px/1 var(--f);letter-spacing:.08em;color:#8E2219;margin-bottom:8px}
+#s4 .peggy{position:absolute;left:1206px;top:150px;width:170px;transform:scaleX(-1)}
+#s4 .threads{position:absolute;inset:0;width:1920px;height:1080px;z-index:2;pointer-events:none;overflow:visible}
+#s4 .threads .run{fill:none;stroke:#B33024;stroke-width:5;stroke-linecap:round;stroke-dasharray:18 11}
+#s4 .threads .shadow{fill:none;stroke:rgba(60,30,10,.25);stroke-width:5;stroke-dasharray:18 11;transform:translate(1.5px,2.5px)}
+#s4 .threads .reveal{fill:none;stroke:#fff;stroke-width:16;stroke-dasharray:1 1;stroke-dashoffset:0}
+#s4 .threads .knot{fill:#B33024}
+#s4 .threads .needle{fill:#C9CDD2;stroke:#6B7078;stroke-width:1.5}
+#s4.play .threads g .reveal{animation:s4-draw .5s cubic-bezier(.5,0,.3,1) calc(var(--t)*1s + .1s) backwards}
+#s4.play .threads g :is(.shadow,.knot,.needle){animation:s4-fade .2s linear calc(var(--t)*1s + .1s) backwards}
+@keyframes s4-draw{from{stroke-dashoffset:1}}
+@keyframes s4-fade{from{opacity:0}}
+#s4.play .f{animation:s4-in .35s var(--ease) backwards}
+#s4.play .f1{animation-delay:.4s} #s4.play .f2{animation-delay:.6s} #s4.play .f3{animation-delay:.8s}
+@keyframes s4-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#s4 .phone{position:absolute}
+#s4 .ph02{--w:240px;left:1420px;top:200px;transform:rotate(-3deg)}
+#s4 .ph03{--w:262px;left:1590px;top:410px;transform:rotate(2deg)}
+#s4.play .ph02{animation:ph-in .5s var(--spring) .1s backwards}
+#s4.play .ph03{animation:ph-in .5s var(--spring) .6s backwards}
+</style>
+
+<script>
+const el = document.getElementById('s4')
+SF.slide('s4', {
+  d: 'center', tailK: 'red',
+  cells: () => TAG(40, 15, 27, 28, 'red', 'red'),
+  hooks: {
+    enter: () => SF.threads(el.querySelector('.threads'), { bend: .5, gutter: 700 }),
+    final: () => SF.threads(el.querySelector('.threads'), { bend: .5, gutter: 700 }),
+  },
+})
+document.fonts?.ready.then(() => SF.threads(el.querySelector('.threads'), { bend: .5, gutter: 700 }))
+</script>

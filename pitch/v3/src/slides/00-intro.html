@@ -1,0 +1,175 @@
+<!-- 0 · Intro: the laundromat at night, a front-loader with its door hanging open, an empty folding table.
+     First press (~2.35 s): the door clunks shut (the machine rocks once), the cycle knob jumps to the tumble symbol and
+     the letters of "Care Label" tumble in the drum behind the tinted glass; the door swings open, the letters fly out
+     in an arc and land, one by one, on a folded cotton care label on the table; a red running stitch closes round it,
+     the three wash-care symbols print, the knob settles on hand-wash (Just Listen), and Peggy hops onto the machine.
+     Reduced motion and print: the final lockup. -->
+<section class="slide" id="s0" aria-label="Care Label">
+  <div class="washer">
+    <div class="ctl">
+      <div class="dial"><span class="sym s1"><img src="../assets/art/wash-listen.svg" alt=""></span><span class="sym s2"><img src="../assets/art/wash-sort.svg" alt=""></span><span class="sym s3"><img src="../assets/art/wash-distract.svg" alt=""></span><div class="knob"><i></i></div></div>
+      <div class="slot"><i></i></div>
+      <div class="led"><i></i><i></i><i></i></div>
+    </div>
+    <div class="port"><div class="glass"></div></div>
+    <div class="tumble"></div>
+    <div class="kick"></div>
+  </div>
+  <div class="table"><div class="top"></div><i class="leg l"></i><i class="leg r"></i></div>
+  <div class="tag">
+    <svg class="stitch" viewBox="0 0 1080 340" preserveAspectRatio="none" aria-hidden="true">
+      <defs><mask id="stm-0"><rect class="stm" x="26" y="26" width="1028" height="288" rx="26" pathLength="1"/></mask></defs>
+      <rect x="26" y="26" width="1028" height="288" rx="26" mask="url(#stm-0)"/>
+    </svg>
+    <div class="loop"></div>
+    <div class="word" aria-label="Care Label"></div>
+    <div class="syms"><img src="../assets/art/wash-listen.svg" alt=""><img src="../assets/art/wash-sort.svg" alt=""><img src="../assets/art/wash-distract.svg" alt=""></div>
+  </div>
+  <img class="peggy" src="../assets/art/peggy-nod.svg" alt="">
+  <aside class="notes"><b>Say</b>Hi, we're Care Label. Picture a laundromat downstairs at night, and one small label.</aside>
+</section>
+
+<style>
+#s0{--field:var(--f0);padding:0}
+#s0 .washer{position:absolute;left:96px;top:236px;width:600px;height:800px;border-radius:34px 34px 14px 14px;
+  background:linear-gradient(100deg,#C9D3D7 0%,#EEF2F3 22%,#F7F9F9 50%,#E3E9EB 78%,#BAC5CA 100%);
+  box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 rgba(0,0,0,.08),0 40px 60px -30px rgba(0,0,0,.6)}
+#s0 .ctl{position:absolute;left:28px;right:28px;top:26px;height:128px;border-radius:20px;background:linear-gradient(180deg,#2A3A48,#1B2833);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.4)}
+#s0 .dial{position:absolute;left:28px;top:12px;width:104px;height:104px}
+#s0 .knob{position:absolute;left:22px;top:22px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#C2CCD1 60%,#7D8A91);box-shadow:0 3px 6px rgba(0,0,0,.5)}
+#s0 .knob i{position:absolute;left:28px;top:4px;width:4px;height:22px;border-radius:2px;background:var(--thread)}
+#s0 .sym{position:absolute;width:30px;height:30px;padding:3px;border-radius:7px;background:#F2F5F4}
+#s0 .sym img{display:block;width:100%;height:100%}
+#s0 .sym.s1{left:-18px;top:-4px}#s0 .sym.s2{left:37px;top:-22px}#s0 .sym.s3{left:92px;top:-4px}
+#s0 .slot{position:absolute;left:190px;top:30px;width:120px;height:68px;border-radius:12px;background:linear-gradient(180deg,#C6CFD3,#8D9AA0);box-shadow:inset 0 2px 0 #fff}
+#s0 .slot i{position:absolute;left:52px;top:14px;width:16px;height:40px;border-radius:4px;background:#111A20}
+#s0 .led{position:absolute;right:26px;top:34px;width:180px;height:60px;border-radius:10px;background:#0B1418;box-shadow:inset 0 0 0 2px #33444F;display:flex;gap:10px;align-items:center;justify-content:center}
+#s0 .led i{width:34px;height:8px;border-radius:4px;background:#2DE0A8;box-shadow:0 0 10px #2DE0A8;opacity:.85}
+#s0 .port{--d:440px;left:80px;top:212px;perspective:1600px}
+#s0 .port>.face{display:none}
+#s0 .door{position:absolute;inset:0;z-index:3;transform-origin:0 50%;transform-style:preserve-3d}
+#s0 .tumble{position:absolute;left:calc(80px + 440px * .085);top:calc(212px + 440px * .085);width:calc(440px * .83);height:calc(440px * .83);border-radius:50%;overflow:hidden;z-index:2;pointer-events:none}
+#s0 .tumble span{position:absolute;left:50%;top:50%;font:400 92px/1 var(--brandface);will-change:transform;-webkit-text-stroke:3px #2B2620;paint-order:stroke fill}
+#s0 .kick{position:absolute;left:0;right:0;bottom:0;height:70px;border-radius:0 0 14px 14px;background:linear-gradient(180deg,#B5C1C6,#9AA7AD);box-shadow:inset 0 2px 0 rgba(255,255,255,.6)}
+#s0 .table{position:absolute;left:760px;right:40px;top:846px;height:200px}
+#s0 .table .top{position:absolute;left:0;right:0;top:0;height:34px;border-radius:8px;background:linear-gradient(180deg,#E2B57A,#C98F55 60%,#A9733F);box-shadow:0 18px 30px -14px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.4)}
+#s0 .leg{position:absolute;top:34px;width:22px;bottom:12px;background:linear-gradient(90deg,#7E8A90,#C9D2D6,#7E8A90)}
+#s0 .leg.l{left:60px}#s0 .leg.r{right:60px}
+#s0 .tag{position:absolute;left:784px;top:500px;width:1080px;height:340px;border-radius:30px;background:linear-gradient(180deg,#FBF6E9,#F1E8D2);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -6px 0 rgba(120,90,40,.10),0 22px 28px -18px rgba(0,0,0,.55);transform-origin:0 100%}
+#s0 .tag .loop{position:absolute;left:-2px;top:0;bottom:0;width:60px;border-radius:30px 0 0 30px;background:linear-gradient(90deg,#E4D8BC,#F3EBD7);box-shadow:inset -3px 0 0 rgba(120,90,40,.16)}
+#s0 .stitch{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#s0 .stitch rect{fill:none;stroke:var(--thread);stroke-width:5;stroke-linecap:round;stroke-dasharray:18 13}
+#s0 .stitch .stm{stroke:#fff;stroke-width:14;stroke-dasharray:1 1;stroke-dashoffset:0}
+#s0 .word{position:absolute;left:96px;right:40px;top:44px;height:190px;display:flex;justify-content:center;align-items:center;font:400 156px/1 var(--brandface);color:#2B2620;white-space:nowrap}
+#s0 .word span{display:inline-block;flex:none;will-change:transform}
+#s0 .word .sp{width:.3em}
+#s0 .syms{position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:center;gap:34px;padding-left:56px}
+#s0 .syms img{width:62px;height:62px}
+#s0 .peggy{position:absolute;left:470px;top:62px;width:190px;height:190px;transform-origin:50% 100%}
+</style>
+
+<script>
+const el = document.getElementById('s0')
+const port = el.querySelector('.port'), washer = el.querySelector('.washer'), tumble = el.querySelector('.tumble'), word = el.querySelector('.word')
+const tag = el.querySelector('.tag'), stm = el.querySelector('.stm'), syms = el.querySelector('.syms'), peggy = el.querySelector('.peggy'), knob = el.querySelector('.knob')
+// gather the door parts the world lib built into one hinged door
+const door = document.createElement('div'); door.className = 'door'
+for (const c of ['glass', 'shine', 'ring', 'handle']) door.append(port.querySelector(':scope>.' + c))
+port.append(door)
+const drumT = port.querySelector('.drum')
+drumT.style.animation = 'none'
+
+const TEXT = 'Care Label', COLS = ['#B33024', '#7E8F3A', '#F2C94C', '#F7F1E3', '#D0A978', '#E0AE2E', '#B33024', '#F7F1E3', '#7E8F3A']
+const letters = [], tumbles = []
+let li = 0
+for (const ch of TEXT) {
+  if (ch === ' ') { const s = document.createElement('span'); s.className = 'sp'; word.append(s); continue }
+  const s = document.createElement('span'); s.textContent = ch; word.append(s)
+  const t = document.createElement('span'); t.textContent = ch; t.style.color = COLS[li]; tumble.append(t)
+  letters.push({ s, t, col: COLS[li], r: 40 + ((li * 53) % 100), a0: li * 2.39, spin: (li % 2 ? 1 : -1) * (1.2 + (li % 3) * .4) })
+  li++
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+const P = (t, t0, d) => clamp((t - t0) / d)
+const eio = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
+const eout = p => 1 - Math.pow(1 - p, 3), ein = p => p * p * p
+const back = p => { const c = 1.6; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2) }
+// geometry, in slide pixels
+const off = (e) => { let x = 0, y = 0; while (e && e !== el) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent } return [x, y] }
+let C = [0, 0], fin = []
+const measure = () => {
+  const [px, py] = off(port); C = [px + 220, py + 220]
+  fin = letters.map(L => { const [x, y] = off(L.s); return [x + L.s.offsetWidth / 2, y + L.s.offsetHeight / 2] })
+}
+const drumAngle = t => 2 * Math.PI * 1.7 * eio(P(t, .14, 1.12))
+const tumblePos = (L, t) => {
+  const D = drumAngle(t), a = L.a0 + D * (0.82 + (L.r % 7) * .03)
+  // clothes ride up with the drum, then drop: a little gravity on the way down
+  const fall = Math.max(0, Math.sin(a)) * 26
+  return [Math.cos(a) * L.r, Math.sin(a) * L.r + fall, a * L.spin * 57]
+}
+const OPEN = -80
+const pose = t => {
+  // door: open → shut (clunk) → open
+  const shut = ein(P(t, 0, .28)), reopen = eout(P(t, 1.2, .3))
+  const ang = t < 0 ? OPEN : OPEN * (1 - shut) + OPEN * reopen
+  door.style.transform = `rotateY(${ang.toFixed(1)}deg)`
+  // clunk: the machine rocks once as the door lands
+  const k = P(t, .28, .34), rock = t > .28 && k < 1 ? Math.sin(k * Math.PI * 3) * (1 - k) * 7 : 0
+  washer.style.transform = `translateX(${rock.toFixed(1)}px)`
+  // drum + knob
+  drumT.style.transform = `rotate(${(drumAngle(t) * 57.3).toFixed(1)}deg)`
+  const kn = t < .1 ? -60 : t < 1.25 ? 120 : 120 - 180 * eout(P(t, 1.9, .3))
+  knob.style.transform = `rotate(${t < 0 ? -60 : kn}deg)`
+  // tumbling letters (behind the glass)
+  const showT = t >= .14 && t < 1.32
+  tumble.style.opacity = showT ? 1 : 0
+  letters.forEach((L, i) => {
+    if (showT) { const [x, y, r] = tumblePos(L, t); L.t.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(0)}deg)` }
+    // flight to the label
+    const f0 = 1.3 + i * .04, p = P(t, f0, .5)
+    if (t < f0) { L.s.style.opacity = 0; return }
+    const [sx0, sy0, r0] = tumblePos(L, 1.3)
+    const sx = C[0] + sx0, sy = C[1] + sy0, [ex, ey] = fin[i]
+    const e = eout(p), mx = (sx + ex) / 2, my = Math.min(sy, ey) - 240
+    const x = (1 - e) * (1 - e) * sx + 2 * (1 - e) * e * mx + e * e * ex, y = (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * my + e * e * ey
+    const land = P(t, f0 + .5, .16), squash = land > 0 && land < 1 ? 1 - Math.sin(land * Math.PI) * .12 : 1
+    L.s.style.opacity = 1
+    L.s.style.color = p < 1 ? `color-mix(in oklab, ${L.col} ${Math.round((1 - e) * 100)}%, #2B2620)` : ''
+    L.s.style.transform = p >= 1 && land >= 1 ? 'none' : `translate(${(x - ex).toFixed(1)}px,${(y - ey).toFixed(1)}px) rotate(${(r0 * (1 - e)).toFixed(0)}deg) scale(${(.55 + .45 * e).toFixed(3)},${(squash * (.55 + .45 * e)).toFixed(3)})`
+    L.s.style.transformOrigin = '50% 100%'
+  })
+  // the folded label slides out along the table from the machine side
+  const tg = eout(P(t, 1.18, .36))
+  tag.style.opacity = t < 1.18 ? 0 : 1
+  tag.style.transform = `translateX(${((1 - tg) * -120).toFixed(1)}px) scaleX(${(.86 + .14 * tg).toFixed(3)})`
+  // running stitch closes round it, symbols print
+  stm.style.strokeDashoffset = 1 - eio(P(t, 1.82, .42))
+  syms.style.opacity = eout(P(t, 1.95, .25))
+  // Peggy hops onto the machine
+  const pg = P(t, 1.95, .38)
+  peggy.style.opacity = t < 1.95 ? 0 : 1
+  peggy.style.transform = pg < 1 ? `translateY(${(-70 * (1 - back(pg))).toFixed(1)}px) scaleY(${(1 - Math.sin(pg * Math.PI) * .08).toFixed(3)})` : 'none'
+}
+const END = 2.4
+let raf = 0, played = false
+const show = mode => {
+  cancelAnimationFrame(raf)
+  played = mode !== 'empty'
+  measure()
+  if (mode !== 'play') return pose(mode === 'done' ? END + .2 : -1)
+  const t0 = performance.now()
+  const tick = () => { const t = (performance.now() - t0) / 1000; pose(t); if (t < END + .2) raf = requestAnimationFrame(tick) }
+  pose(0); raf = requestAnimationFrame(tick)
+}
+pose(-1)
+document.fonts?.ready.then(() => { measure(); if (played) pose(END + .2) })
+Deck.on('s0', {
+  steps: 1,
+  set: (n, ctx) => show(n ? (ctx.animate ? 'play' : 'done') : 'empty'),
+  enter: (_, ctx) => { if (ctx.from === 1) show('done') },
+  next: () => { if (!played) { Deck.step('s0', 1); return true } },
+  final: () => show('done'),
+})
+</script>

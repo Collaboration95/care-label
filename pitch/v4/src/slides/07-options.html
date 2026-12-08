@@ -1,0 +1,60 @@
+<!-- 7 · Existing SG options. The numbers unpick into two stitched axes (generic → personal, scheduled → everyday);
+     each option is a small stitched patch; Care Label alone sits in personal + everyday in Peggy's red. The credit
+     to PIAL × Iowa State "Handle with Care" hangs beside it as a cotton tag. -->
+<section class="slide" id="s7">
+  <h2>Tips for everyone. A tag for one friend.</h2>
+  <p class="ax x0">generic</p><p class="ax x1">personal</p><p class="ax y0">scheduled</p><p class="ax y1">everyday</p>
+  <p class="opt" style="left:240px;top:332px">Beyond the Label<br>half steps</p>
+  <p class="opt" style="left:240px;top:640px">Kognito<br>Friend2Friend</p>
+  <p class="opt" style="left:480px;top:792px">Empact<br>Chat Circles</p>
+  <p class="opt" style="left:640px;top:640px">Peer Support Leaders ·<br>HPB peer supporters</p>
+  <p class="opt" style="left:860px;top:490px">mindline 1771 · SOS</p>
+  <p class="opt me" style="left:890px;top:236px">Care Label</p>
+  <div class="credit">
+    <p class="who">Care-label activity from <b>PIAL (Parenting: It's a Life)</b></p><p class="who2">Iowa State University · “Handle with Care”</p>
+    <p class="was">a one-off class worksheet</p>
+    <p class="now">stitched from your words</p>
+    <p class="now">lives in the chat</p>
+    <p class="now">we ask whether a friend acted</p>
+  </div>
+  <aside class="notes"><b>Say</b>Singapore has good options: half steps for everyone, trained peer supporters, scheduled chat circles, a role-play sim, professional lines. Care Label sits where none do: personal and everyday. The care-label activity itself comes from PIAL and Iowa State's "Handle with Care", a one-off class worksheet. We stitch it from your words, put it in the chat, and ask whether a friend acted.</aside>
+</section>
+
+<style>
+#s7{--field:var(--f7)}
+#s7 .ax{position:absolute;font:600 26px/1 var(--f);opacity:.8}
+#s7 .x0{left:100px;top:960px} #s7 .x1{left:1060px;top:960px}
+#s7 .y0{left:150px;top:880px} #s7 .y1{left:60px;top:248px}
+#s7 .opt{position:absolute;font:600 26px/1.15 var(--f)}
+#s7 .opt.me{font-family:"Titan One";font-weight:400;font-size:40px;color:#FFE6A6}
+#s7 .credit{position:absolute;left:1250px;top:290px;width:590px;padding:34px 36px 30px;border-radius:18px;background:#FFF8EA;color:#2B2620;
+  box-shadow:inset 0 0 0 9px #FFF8EA,inset 0 0 0 12px rgba(179,48,36,.0),0 6px 0 rgba(30,18,10,.3),0 26px 40px -18px rgba(20,10,4,.6);
+  background-image:repeating-linear-gradient(90deg,#B33024 0 14px,transparent 14px 24px),repeating-linear-gradient(90deg,#B33024 0 14px,transparent 14px 24px),repeating-linear-gradient(0deg,#B33024 0 14px,transparent 14px 24px),repeating-linear-gradient(0deg,#B33024 0 14px,transparent 14px 24px);
+  background-size:calc(100% - 28px) 3px,calc(100% - 28px) 3px,3px calc(100% - 28px),3px calc(100% - 28px);background-position:14px 12px,14px calc(100% - 12px),12px 14px,calc(100% - 12px) 14px;background-repeat:no-repeat}
+#s7 .credit::before{content:"";position:absolute;left:50%;top:-26px;width:110px;height:30px;transform:translateX(-50%);border-radius:12px 12px 0 0;background:#F0E4C8;box-shadow:0 -2px 0 rgba(30,18,10,.2)}
+#s7 .who{font:500 30px/1.2 var(--f)}
+#s7 .who small{display:block;font:600 22px/1 var(--f);letter-spacing:.06em;text-transform:uppercase;color:#8E2219;margin-bottom:8px}
+#s7 .who2{font:500 27px/1.2 var(--f);margin:6px 0 22px}
+#s7 .who b{font-weight:700}
+#s7 .was{font:500 28px/1.2 var(--f);color:#6B6258;text-decoration:line-through;text-decoration-thickness:3px;margin-bottom:14px}
+#s7 .now{font:600 30px/1.2 var(--f);padding:8px 0 8px 34px;position:relative}
+#s7 .now::before{content:"";position:absolute;left:0;top:50%;width:18px;height:18px;margin-top:-9px;background:linear-gradient(45deg,transparent 42%,#B33024 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#B33024 42% 58%,transparent 58%)}
+#s7.play .opt{animation:enter .3s var(--ease) .7s backwards}
+#s7.play .opt.me{animation:pop .3s var(--spring) 1.05s backwards}
+#s7.play .credit{animation:enter .35s var(--ease) .4s backwards}
+#s7.play .was{animation:strike .35s var(--ease) .9s backwards}
+</style>
+
+<script>
+const patch = (c, r, k = 'cream', n = 3) => SF.rect(c, r, n, n, k)
+SF.slide('s7', {
+  d: (q, x, y) => (x / 1920 + (1080 - y) / 1080) * .16,
+  cells: () => [
+    /* axes: generic → personal along the bottom, scheduled → everyday up the side, arrowheads stitched */
+    ...SF.line(5, 46, 58, 46, 'cream'), { c: 57, r: 45, k: 'cream' }, { c: 56, r: 44, k: 'cream' }, { c: 57, r: 47, k: 'cream' }, { c: 56, r: 48, k: 'cream' },
+    ...SF.line(5, 46, 5, 15, 'cream'), { c: 4, r: 16, k: 'cream' }, { c: 3, r: 17, k: 'cream' }, { c: 6, r: 16, k: 'cream' }, { c: 7, r: 17, k: 'cream' },
+    ...patch(8, 17), ...patch(8, 32), ...patch(20, 40), ...patch(28, 32), ...patch(39, 24),
+    ...SF.rect(46, 15, 6, 6, 'red'),
+  ],
+})
+</script>

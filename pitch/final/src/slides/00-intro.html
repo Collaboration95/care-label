@@ -1,0 +1,144 @@
+<!-- 0 · Intro. An empty piece of madder-dyed cotton. First press: Peggy drops onto the cloth and hops along the top
+     of an invisible word, pecking her needle down into it; behind her "Care Label" fills in cross-stitch by
+     cross-stitch (sampled from the Titan One glyphs), then the letters fill as cotton patches with a running-stitch edge. She hops down beside the word, tugs the thread tight and the
+     letters pucker once, like fabric when a running stitch is pulled. Then the thread runs from her beak off the right
+     edge: the one red thread that carries through the deck. ~2.4 s. Print and reduced motion: the final lockup. -->
+<section class="slide" id="s0" aria-label="Care Label">
+  <svg class="rv" viewBox="0 0 1920 1080" aria-hidden="true">
+    <defs><clipPath id="rv-clip-0"><rect class="cr" x="0" y="0" width="0" height="1080"/></clipPath></defs>
+    <g class="word">
+      <text class="sh" x="0" y="0">Care Label</text>
+      <g class="xs"></g>
+      <text class="base" x="0" y="0">Care Label</text>
+      <g clip-path="url(#rv-clip-0)"><text class="st" x="0" y="0">Care Label</text></g>
+    </g>
+    <path class="lead th-o" d="M0 0"/><path class="lead th-c" d="M0 0"/>
+  </svg>
+  <svg class="thr" data-still data-d="M0 0"></svg>
+  <div class="peggy pg"><img src="../assets/art/peggy-stitch.png" alt=""></div>
+  <aside class="notes"><b>Say</b>Hi, we're [team], and this is Care Label.<b>Do</b>Press once to play the stitch, once more to start.</aside>
+</section>
+
+<style>
+#s0{--field:var(--f0);padding:0}
+#s0 svg.rv{position:absolute;inset:0;width:1920px;height:1080px;z-index:2;overflow:visible}
+#s0 text{font-family:"Titan One",Fredoka,sans-serif;font-size:220px;letter-spacing:2px}
+#s0 .sh{fill:rgba(30,12,8,.55)}
+#s0 .base{fill:#FFFDF7;stroke:#2B2620;stroke-width:12px;paint-order:stroke;stroke-linejoin:round}
+#s0 .xs path{fill:none;stroke:#F0E6D2;stroke-width:3.6px;stroke-linecap:round;opacity:0}
+#s0 .xs path.on{opacity:1}
+#s0 .st{fill:none;stroke:#E04A36;stroke-width:4.5px;stroke-dasharray:15 11;stroke-linecap:round}
+#s0 .lead{fill:none;stroke-linecap:round}
+#s0 .lead.th-o{stroke:#2B2620;stroke-width:8px}
+#s0 .lead.th-c{stroke:#C8392B;stroke-width:4.5px}
+#s0 .word{transform-box:view-box}
+#s0 .pg{width:250px;left:0;top:0;transform-origin:50% 90%;z-index:3}
+#s0 svg.thr{z-index:1}
+</style>
+
+<script>
+const el = document.getElementById('s0')
+const word = el.querySelector('.word'), texts = [...el.querySelectorAll('text')], [sh, base, st] = texts
+const cr = el.querySelector('.cr'), leads = [...el.querySelectorAll('.lead')], pg = el.querySelector('.pg')
+const exit = el.querySelector('svg.thr')
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), P = (t, t0, d) => clamp((t - t0) / d)
+const io = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
+const out = p => 1 - Math.pow(1 - p, 3)
+const PW = 250, BEAK = [.93, .47], FEET = .88, GAP = 34, FS = 220
+let G = null // geometry, measured once fonts are in
+const measure = () => {
+  texts.forEach(t => { t.setAttribute('x', 0); t.setAttribute('y', 0) })
+  const bb = base.getBBox(), w = bb.width
+  const x0 = Math.round(960 - (w + GAP + PW) / 2), base0 = 640
+  texts.forEach(t => { t.setAttribute('x', x0); t.setAttribute('y', base0) })
+  sh.setAttribute('x', x0 + 9); sh.setAttribute('y', base0 + 12)
+  const capTop = base0 - FS * .74
+  const restX = x0 + w + GAP, restY = base0 - PW * FEET
+  const beak = [restX + PW * BEAK[0], restY + PW * BEAK[1]]
+  word.style.transformOrigin = `${x0 + w / 2}px ${base0 - FS * .35}px`
+  const d = `M${beak[0].toFixed(0)} ${beak[1].toFixed(0)} C${(beak[0] + 90).toFixed(0)} ${(beak[1] + 120).toFixed(0)} 1680 440 1940 440`
+  exit._p?.forEach(p => p.setAttribute('d', d))
+  G = { x0, w, base0, capTop, restX, restY }
+  crosses(x0, base0)
+}
+// cross-stitches: sample the real glyphs on a 14 px grid, bucket them into columns so the fill follows Peggy
+const xs = el.querySelector('.xs'), NSV = 'http://www.w3.org/2000/svg', STEP = 14
+let cols = []
+const crosses = (x0, base0) => {
+  xs.innerHTML = ''; cols = []
+  const c = document.createElement('canvas'); c.width = 1920; c.height = 1080
+  const g = c.getContext('2d'); g.font = `${FS}px "Titan One"`; g.textBaseline = 'alphabetic'
+  try { g.letterSpacing = '2px' } catch {}
+  g.fillText('Care Label', x0, base0)
+  const d = g.getImageData(0, 0, 1920, 1080).data, buckets = new Map()
+  for (let y = base0 - FS; y < base0 + FS * .3; y += STEP) for (let x = x0 - 10; x < 1920; x += STEP) {
+    const cx = Math.round(x + STEP / 2), cy = Math.round(y + STEP / 2)
+    if (d[(cy * 1920 + cx) * 4 + 3] < 200) continue
+    const k = Math.floor(cx / (STEP * 3)), h = STEP * .32
+    buckets.set(k, (buckets.get(k) || '') + `M${cx - h} ${cy - h}L${cx + h} ${cy + h}M${cx + h} ${cy - h}L${cx - h} ${cy + h}`)
+  }
+  for (const [k, dd] of [...buckets].sort((a, b) => a[0] - b[0])) {
+    const p = document.createElementNS(NSV, 'path'); p.setAttribute('d', dd); xs.appendChild(p); cols.push([k * STEP * 3, p])
+  }
+}
+const lead = d => leads.forEach(p => p.setAttribute('d', d))
+const pose = t => {
+  if (!G) return
+  const { x0, w, base0, capTop, restX, restY } = G
+  const a = P(t, 0, .3), s = io(P(t, .22, 1.08)), head = x0 + s * w
+  const fill = out(P(t, 1.28, .34))
+  cr.setAttribute('width', t < 1.28 ? 0 : 1920)
+  base.style.opacity = fill; sh.style.opacity = fill
+  st.style.opacity = fill
+  // the crosses appear column by column behind Peggy's needle, then the cotton covers them
+  for (const [x, p] of cols) p.classList.toggle('on', t >= 0 && x <= head && fill < 1)
+  // Peggy: drops in, hops along the tops of the letters, then hops down beside the word
+  let px, py, rot = 0, sc = 1
+  if (t < 1.3) {
+    px = Math.max(24, head - PW * BEAK[0] + 6)
+    py = capTop - PW * FEET - Math.abs(Math.sin(s * Math.PI * 6)) * 24 - (1 - out(a)) * 160
+    sc = .9 + .1 * out(a)
+  } else {
+    const h = out(P(t, 1.3, .22))
+    const sx = x0 + w - PW * BEAK[0] + 6, sy = capTop - PW * FEET
+    px = sx + (restX - sx) * h; py = sy + (restY - sy) * h - Math.sin(h * Math.PI) * 70
+  }
+  // the tug: she leans back and the letters pucker once
+  const tg = P(t, 1.62, .42), wob = Math.sin(tg * Math.PI * 2.4) * Math.exp(-tg * 3.2) * (tg > 0 && tg < 1 ? 1 : 0)
+  rot = -11 * Math.sin(Math.min(1, tg * 2) * Math.PI) * (tg < .5 ? 1 : 0)
+  word.style.transform = `scale(${1 - .035 * wob},${1 + .03 * wob})`
+  pg.style.opacity = t < 0 ? 0 : a
+  pg.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`
+  // the short thread from her needle down into the letter being stitched
+  if (t > .2 && t < 1.3) {
+    const bx = px + PW * BEAK[0], by = py + PW * BEAK[1] + 26
+    lead(`M${bx.toFixed(0)} ${by.toFixed(0)} Q${(bx - 10).toFixed(0)} ${(by + 40).toFixed(0)} ${(head - 4).toFixed(0)} ${(capTop + 40).toFixed(0)}`)
+  } else lead('M0 0')
+  // the carry thread leaves her beak for the right edge
+  const ex = P(t, 1.3, .28)
+  if (exit._p) {
+    const L = exit._p[2].getTotalLength?.() || 1
+    exit.style.opacity = t < 0 ? 0 : 1
+    exit._p.forEach(p => { p.style.strokeDasharray = ex >= 1 ? '' : `${L} ${L + 40}`; p.style.strokeDashoffset = ex >= 1 ? '' : L * (1 - io(ex)) })
+  }
+}
+const END = 2.1
+let raf = 0, played = false
+const show = mode => {
+  cancelAnimationFrame(raf)
+  played = mode !== 'empty'
+  if (mode !== 'play') return pose(mode === 'done' ? END : -1)
+  const t0 = performance.now()
+  const tick = () => { const t = (performance.now() - t0) / 1000; pose(t); if (t < END) raf = requestAnimationFrame(tick) }
+  pose(0); raf = requestAnimationFrame(tick)
+}
+measure(); pose(-1)
+document.fonts?.ready.then(() => { measure(); pose(played ? END : -1) })
+Deck.on('s0', {
+  steps: 1,
+  set: (n, ctx) => show(n ? (ctx.animate ? 'play' : 'done') : 'empty'),
+  enter: (_, ctx) => { if (ctx.from === 1) show('done') },
+  next: () => { if (!played) { Deck.step('s0', 1); return true } },
+  final: () => show('done'),
+})
+</script>

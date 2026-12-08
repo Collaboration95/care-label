@@ -1,0 +1,38 @@
+<!-- 5 · Demo beat 2, the friend acts. The money shot: the friend's real chat (21) big in a phone, set in an embroidery
+     hoop. The tag's stitches re-form as a canteen chair pulled out and a bubble-tea cup: the seat, saved. -->
+<section class="slide" id="s5">
+  <h2>“Want me to save<br>you a seat again?”</h2>
+  <div class="hoop" style="--d:900px;left:960px;top:108px"></div>
+  <div class="phone chat"><img src="../assets/screens/21-stage-friend-chat.jpg" alt="Jie Wen's chat with Kai: the tag, then next day 12:05 'Want me to save you a seat again?', Kai 'Yes please. I'll bring the tea.', Peggy 'Seat saved.'"></div>
+  <p class="pass">“I'll pass today” works too.</p>
+  <p class="qual" style="left:100px;bottom:56px">Dramatised demo</p>
+  <aside class="notes"><b>Say</b>Kai shares the tag image with one friend, Jie Wen, in their own chat. Next day, 12:05, lunch comes up. Jie Wen doesn't guess: "Want me to save you a seat again?" Kai: "Yes please. I'll bring the tea." Seat saved. And "I'll pass today" is just as good an answer: the friend keeps inviting either way.<b>Do</b>Fictional chat, scripted; the app sends nothing itself, Kai shares the image.</aside>
+</section>
+
+<style>
+#s5{--field:var(--f5)}
+#s5 .chat{--w:452px;position:absolute;left:1184px;top:68px}
+#s5 .chat>img{object-position:top}
+#s5.play .chat{animation:ph-in .5s var(--spring) .05s backwards,ph-wig .7s ease-in-out .55s 1}
+#s5 .pass{position:absolute;left:100px;top:880px;font:600 36px/1 var(--f);opacity:.85}
+#s5.play .pass{animation:enter .35s var(--ease) 1.1s backwards}
+</style>
+
+<script>
+/* the canteen chair, pulled out (three-quarter view), and a bubble-tea cup with its straw and pearls */
+const CHAIR = [
+  '##..........', '##..........', '##..........', '##..........', '##..........', '##..........', '##..........', '##..........',
+  '############', '############', '#.#.......#.', '#..#......#.', '#...#.....#.', '#....#....#.', '#.....#...#.', '#......#..#.', '#.......#.#.',
+]
+const CUP = [
+  '........r..', '.......r...', '......r....', '.#########.', '.#.......#.', '.#tttttt.#.', '.#ttttttt#.', '..#ttttt#..', '..#iti.i#..', '..#tittt#..', '..#i.iti#..', '...#####...',
+]
+SF.slide('s5', {
+  d: 'wave-x',
+  cells: () => [
+    ...SF.pattern(CHAIR.map(r => r.replace(/#/g, 'w')), 8, 21, { w: 'indigo' }),
+    ...SF.pattern(['##############', '..#........#..', '..#........#..', '..#........#..', '..#........#..', '..#........#..'], 22, 31, { '#': 'woodD' }),
+    ...SF.pattern(CUP, 25, 19, { '#': 'cotton', r: 'red', t: 'wood', i: 'ink' }),
+  ].map((q, i, a) => i === a.length - 1 ? q : q),
+})
+</script>

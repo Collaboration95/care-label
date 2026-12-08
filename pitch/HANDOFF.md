@@ -1,0 +1,35 @@
+# Care Label pitch: handoff
+
+## Where everything is
+
+| What | Path |
+|---|---|
+| Final deck (self-contained, double-click) | `pitch/final/index.html` |
+| Final PDF | `pitch/final/out/deck.pdf` → copied to `media/deck.pdf` |
+| Slide PNGs + contact sheet | `pitch/final/out/NN.png`, `pitch/final/out/sheet.png` |
+| Speaker script (spoken path, ~620 words, ~4:45) | `pitch/script.txt` (identical to each slide's `<b>Say</b>` notes) |
+| Judge Q&A (12 questions → appendix cards) | `pitch/faq.txt` |
+| Hub brief: ethos, claims with sources, spine, world bible, feedback tracker | `pitch/BRIEF.md` |
+| Audits | `pitch/audits/` (R0 fact check, R1 critic, R1 legibility, R2 final) |
+| The four variant decks (reference only) | `pitch/v1` … `pitch/v4`, filmstrip `pitch/compare/compare.png` |
+| Screen capture tools | `pitch/tools/capture.mjs` (phone screens), `pitch/tools/capture-stage.mjs` (two-phone Stage run) |
+
+## Presenting
+
+- Open `pitch/final/index.html` in Chrome. Click, → or Space advances; 0 = empty intro (first press plays the reveal); 1–9 jump to slides; `n` toggles notes; `f` fullscreen. The appendix is the last slide; there 1–9 and 0 open cards, Esc closes, Home or ← leaves.
+- Before presenting: replace `[team]` in slide 0's notes / the script opening with the team name, and scan the close-slide QR with a phone once (it points to https://care-label.54-251-104-130.sslip.io).
+- Staged scenes (slides 1, 4, 5) carry "Dramatised demo". Never say IMH 6389 2222.
+
+## What changed per round
+
+- **R0 (21:55 SGT Tue)**: brief read; heartbeat on; live screens and the driven two-phone Stage run captured into `pitch/shared/`; ethos picked ("Say what helps on a calm day, so friends can show up on a rough one."); 11-slide spine; script and FAQ drafted.
+- **R0.1 (22:05)**: Neon fact check: stat wording aligned to verified sources (BtL as cited, Pang "thought they", NUS intentions, strategy "would not be effective", Hart/Mulfinger scope), full crisis list, full PIAL credit, slide 9 → "Why we think it could help.", slide 10 → "We'd start with a paper kit at a community centre.", costs est./illustrative. App round 2 changed the tag copy: screens recaptured.
+- **R1 (22:15)**: four Opus lanes: v1 Peggy's red thread, v2 HDB laundry day, v3 24-hour laundromat, v4 cross-stitch field. Fable critic: v1 8 > v2 7 > v4 6 > v3 5.5; Neon legibility: v3 > v1 > v2 > v4 (v4's pixel digits misread 35.1 as 38.1). Pick: v1.
+- **R2 (22:40)**: merge into `pitch/final`: v4's cross-stitched wordmark in the reveal, v3's bold consequences on slide 1, one hero per slide (94.1%, 14 days, est. ≈ S$300), v2's wash-symbol decode (3), lit fields on a big real screen (4), red 995 card (6) and swing price tag (10), v4's chair and cups (5); thread routed clear of all text; nothing under 24 px; notes = script; appendix cards filled.
+- **R3 (23:00)**: Neon final audit fixes: "aged 14–18", proposed wording spoken on slide 10, weeks 3–4 detail, free tier, "← Back" crop, QR ≥ 420 px, citation contrast, appendix typos, reveal exit thread.
+
+## Open / for the user
+
+- Team names (not in the repo by design).
+- One physical QR scan from a projector or the PDF.
+- If the app changes its demo copy again, rerun the two capture tools and the deck's slide 4/5 screens.

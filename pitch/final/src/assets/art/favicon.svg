@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Peggy</title>
+  <defs>
+    <clipPath id="h"><circle cx="27" cy="33" r="23"/></clipPath>
+  </defs>
+  <!-- head: olive crown, yellow throat -->
+  <g clip-path="url(#h)">
+    <rect x="0" y="0" width="64" height="64" fill="#7E8F3A"/>
+    <circle cx="36" cy="58" r="24" fill="#F2C94C"/>
+  </g>
+  <circle cx="27" cy="33" r="23" fill="none" stroke="#2B2620" stroke-width="3.6"/>
+  <path d="M12 22c3-5 8-8 13-8.5" fill="none" stroke="#FFFDF7" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <!-- eyes -->
+  <ellipse cx="24" cy="29" rx="5" ry="6" fill="#2B2620"/>
+  <ellipse cx="38" cy="28" rx="4.2" ry="5.6" fill="#2B2620"/>
+  <circle cx="22.4" cy="26.6" r="2.1" fill="#FFFDF7"/>
+  <circle cx="36.7" cy="26" r="1.7" fill="#FFFDF7"/>
+  <!-- thread -->
+  <path d="M57 39c4 2 4 8 1 11" fill="none" stroke="#B33024" stroke-width="3" stroke-linecap="round"/>
+  <!-- clothes-peg beak -->
+  <g stroke="#2B2620" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M42 32.5L56 35c3 .5 4.5 2 4.5 4H42z" fill="#D0A978"/>
+    <path d="M42 39h18.5c0 2-1.5 3.5-4.5 4L42 45.5z" fill="#B98E5C"/>
+    <circle cx="47.5" cy="39" r="2.8" fill="#C9C4B8" stroke-width="2"/>
+  </g>
+</svg>

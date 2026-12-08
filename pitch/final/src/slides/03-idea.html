@@ -1,0 +1,71 @@
+<!-- 3 · The idea in one picture: the tag itself, big, as the app stitches it. The red thread is the day's axis: it
+     leaves a stitched sun (calm day, made) and runs to a stitched rain cloud (rough day, read). Arrival: the tag rides
+     the thread from the sun side to the middle; the cloud drifts in. Keyword chips under each end. -->
+<section class="slide" id="s3" data-amb>
+  <svg class="thr" data-needle data-d="M-20 440 C 100 440 150 470 260 470 L 1940 470"></svg>
+  <h2>Made on a calm day.<br>Read on a rough one.</h2>
+  <div class="end sun" data-enter>
+    <svg viewBox="0 0 160 160" aria-hidden="true"><g stroke="#2B2620" stroke-width="7" stroke-linecap="round"><path d="M80 8v18M80 134v18M8 80h18M134 80h18M29 29l13 13M118 118l13 13M131 29l-13 13M42 118l-13 13"/></g>
+      <circle cx="80" cy="80" r="40" fill="#F2C94C" stroke="#2B2620" stroke-width="7"/><circle cx="80" cy="80" r="29" fill="none" stroke="#C8392B" stroke-width="3.5" stroke-dasharray="9 7"/></svg>
+  </div>
+  <div class="decode">
+    <div class="dr" data-enter style="--t:.35"><img data-inline src="../assets/art/wash-listen.svg" alt=""><span class="w">hand wash</span><i></i><b>Just Listen</b></div>
+    <div class="dr" data-enter style="--t:.45"><img data-inline src="../assets/art/wash-sort.svg" alt=""><span class="w">fold</span><i></i><b>Help Me Sort</b></div>
+    <div class="dr" data-enter style="--t:.55"><img data-inline src="../assets/art/wash-distract.svg" alt=""><span class="w">tumble</span><i></i><b>Distract Me</b></div>
+  </div>
+  <div class="end cloud">
+    <svg viewBox="0 0 200 160" aria-hidden="true"><path d="M48 104c-22 0-34-15-30-31 4-15 20-22 34-17 5-22 24-34 46-30 19 4 31 19 32 35 17-3 33 8 34 24 1 14-10 19-22 19Z" fill="#B8C0C8" stroke="#2B2620" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M60 86c4-10 14-13 22-10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/><g stroke="#4F6FA0" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 8"><path d="M64 120l-8 26M100 120l-8 26M136 120l-8 26"/></g></svg>
+  </div>
+  <div class="kw right"><span class="chip" data-enter style="--t:.6">your words</span><span class="chip" data-enter style="--t:.7">friends you pick</span><span class="chip" data-enter style="--t:.8">their choice</span></div>
+  <div class="ride">
+    <div class="tag big">
+      <div class="tab"></div>
+      <p class="fl hd">CARE LABEL · KAI</p>
+      <div class="sym">
+        <div class="wash on"><img data-inline src="../assets/art/wash-listen.svg" alt="">Just Listen</div>
+        <div class="wash"><img data-inline src="../assets/art/wash-sort.svg" alt="">Help Me Sort</div>
+        <div class="wash"><img data-inline src="../assets/art/wash-distract.svg" alt="">Distract Me</div>
+      </div>
+      <p class="move">“Bring bubble tea and sit. No lectures.”</p>
+      <div class="fld"><p class="fl">KEEP JIO-ING ME</p><p class="v">If I skip lunch, ask again.</p></div>
+      <div class="fld"><p class="fl">PLEASE DON'T</p><p class="v">Lecture me.</p></div>
+      <p class="foot">Everyday preference. Ask what helps today. Danger now? Call 995.</p>
+    </div>
+  </div>
+  <aside class="notes"><b>Say</b>So we built an everyday one. You make your tag on a calm day. Your friends read it on a rough one. It looks like a laundry label. Hand-wash means just listen. Fold means help me sort. Tumble means distract me. Your words, friends you pick, and their choice.</aside>
+</section>
+
+<style>
+#s3{--field:var(--f3)}
+#s3 .end{position:absolute;z-index:2}
+#s3 .sun{left:170px;top:380px;width:180px;height:180px}
+#s3 .sun svg{width:180px;height:180px;animation:amb-s3sun 60s linear infinite}
+@keyframes amb-s3sun{to{transform:rotate(360deg)}}
+#s3 .cloud{left:1560px;top:392px;width:220px;height:176px}
+#s3 .cloud svg{width:220px;height:176px}
+#s3 .kw{position:absolute;top:600px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px}
+#s3 .decode{position:absolute;left:60px;top:590px;z-index:2;display:flex;flex-direction:column;gap:14px}
+#s3 .dr{display:flex;align-items:center;gap:12px;background:var(--cotton);color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:10px 18px 10px 12px;box-shadow:5px 6px 0 rgba(30,22,16,.45)}
+#s3 .dr svg{width:52px;height:52px;flex:none}
+#s3 .dr .w{font:500 26px/1 var(--f);color:var(--ink-2);width:118px}
+#s3 .dr i{width:26px;height:4px;background:var(--thread);position:relative;margin-right:8px}
+#s3 .dr i::after{content:"";position:absolute;right:-6px;top:-6px;border-left:10px solid var(--thread);border-top:8px solid transparent;border-bottom:8px solid transparent}
+#s3 .dr b{font:700 28px/1 var(--f);color:var(--thread-d);white-space:nowrap}
+#s3 .kw.right{left:1490px;width:360px}
+#s3 .ride{position:absolute;left:640px;top:296px;width:680px;z-index:2}
+#s3 .big{padding:34px 44px 30px}
+#s3 .hd{margin-bottom:18px}
+#s3 .sym{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#s3 .wash{height:124px}
+#s3 .wash:not(.on) svg{stroke:#6E665B}
+#s3 .move{font:700 34px/1.18 var(--f);margin:22px 0 4px;padding-top:18px;border-top:3px dashed #DDD3C1}
+#s3 .fld{margin-top:14px;padding-top:14px;border-top:3px dashed #DDD3C1}
+#s3 .fld .v{font:500 29px/1.2 var(--f);margin-top:6px}
+#s3 .foot{margin-top:16px;padding-top:14px;border-top:3px dashed #DDD3C1;text-align:center;font:700 25px/1.2 var(--f)}
+/* arrival: the tag rides the thread from the calm end to the middle; the cloud drifts in */
+#s3.play .ride{animation:s3-ride .95s cubic-bezier(.25,.8,.3,1) backwards}
+@keyframes s3-ride{0%{transform:translateX(-360px) rotate(-4deg)}70%{transform:translateX(8px) rotate(1deg)}}
+#s3.play .cloud{animation:s3-cloud 1.1s cubic-bezier(.2,.7,.2,1) .1s backwards}
+@keyframes s3-cloud{from{transform:translateX(90px);opacity:0}}
+</style>

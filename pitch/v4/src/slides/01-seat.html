@@ -1,0 +1,41 @@
+<!-- 1 · The two-sided problem, on madder-dyed cloth. The wordmark's stitches unpick and run into two stitched arrow
+     rows; on both rows the last arrow's thread gives out (half stitches, then gaps): the seat nobody saves. -->
+<section class="slide" id="s1">
+  <h2>You'd save Kai a seat.<br>You don't want to <span class="mk">push.</span></h2>
+  <div class="row r1"><b class="who">Jie Wen</b><span class="tagchip c1">“skip lunch today ya”</span><span class="q c2">advice? company? space?</span><span class="end c3">leaves Kai off the lunch plan</span></div>
+  <div class="row r2"><b class="who">Kai</b><span class="tagchip c1">“don't want to be a burden”</span><span class="q c2">goes quiet</span><span class="end c3">stops being invited</span></div>
+  <p class="answer"><b>Care Label:</b> a tag that tells friends what helps.</p>
+  <p class="qual" style="right:100px;bottom:56px">Dramatised demo</p>
+  <aside class="notes"><b>Say</b>Last week Kai texted Jie Wen: "skip lunch today ya." Jie Wen would save Kai a seat, but doesn't know if Kai wants advice, company or space, so next time Kai is left off the plan. Kai doesn't want to be a burden, goes quiet, and stops being invited. Care Label is a tag that tells friends what helps.<b>Do</b>Kai and Jie Wen are fictional; the chat is scripted.</aside>
+</section>
+
+<style>
+#s1{--field:var(--f1)}
+#s1 .row{position:absolute;left:100px;display:flex;align-items:center;gap:150px;font-size:40px}
+#s1 .r1{top:372px} #s1 .r2{top:592px}
+#s1 .who{position:absolute;left:0;top:-58px;font:600 30px/1 var(--f);opacity:.78;letter-spacing:.02em}
+#s1 .q,#s1 .end{font-weight:600;white-space:nowrap}
+#s1 .end{opacity:.8}
+#s1 .answer{position:absolute;left:100px;bottom:120px;font-size:46px;font-weight:500}
+#s1 .answer b{font-family:"Titan One";font-weight:400;color:#FFE6A6;letter-spacing:.01em}
+#s1.play .c1{animation:enter .35s var(--ease) .15s backwards}
+#s1.play .c2{animation:enter .35s var(--ease) .45s backwards}
+#s1.play .c3{animation:enter .35s var(--ease) .75s backwards}
+#s1.play .answer{animation:enter .4s var(--ease) 1.05s backwards}
+</style>
+
+<script>
+const el = document.getElementById('s1'), $ = s => el.querySelector(s)
+SF.slide('s1', {
+  d: (q, x) => x / 1920 * .55,
+  cells() {
+    const out = []
+    for (const r of ['.r1', '.r2']) {
+      const a = SF.box($(r + ' .c1')), b = SF.box($(r + ' .c2')), c = SF.box($(r + ' .c3'))
+      out.push(...SF.arrow(a.r + 18, b.x - 22, a.cy, 'cream'))
+      out.push(...SF.arrow(b.r + 18, c.x - 22, b.cy, 'cream', { fray: .85 }))
+    }
+    return out
+  },
+})
+</script>

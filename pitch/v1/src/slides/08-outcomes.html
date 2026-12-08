@@ -1,0 +1,36 @@
+<!-- 8 · Problem-statement outcomes + the measure. Three rows, each threaded: outcome → the tag field that does it →
+     the barrier it pulls out (struck through). The red thread runs as the seam right above the rows. Below: the one question asked of the friend invited, with its five answer chips.
+     Arrival: rows enter, the barriers are struck one by one, the chips pop. -->
+<section class="slide" id="s8" data-amb>
+  <svg class="thr" data-needle data-d="M-20 380 C 50 380 70 284 150 284 L 1940 284"></svg>
+  <h2>Three outcomes. The friend invited says if it worked.</h2>
+  <div class="rows">
+    <div class="r" data-enter style="--t:0"><b>Respectful action</b><i class="arr"></i><span class="f">offer company in Kai's words</span><i class="arr"></i><s class="bar strike" style="--t:.55">uncertainty</s></div>
+    <div class="r" data-enter style="--t:.1"><b>Inclusive spaces</b><i class="arr"></i><span class="f">keep jio-ing me</span><i class="arr"></i><s class="bar strike" style="--t:.75">stigma, leaving people out</s></div>
+    <div class="r" data-enter style="--t:.2"><b>Help as strength</b><i class="arr"></i><span class="f">who I'd want looped in</span><i class="arr"></i><s class="bar strike" style="--t:.95">self-reliance</s></div>
+  </div>
+  <div class="tag ask" data-enter style="--t:.35">
+    <p class="qq">“In the past 14 days, did your friend offer company or invite you again in a way you wanted?”</p>
+    <div class="ans"><span class="chip pop" style="--t:.9">Yes</span><span class="chip pop" style="--t:.97">No</span><span class="chip pop" style="--t:1.04">No opportunity</span><span class="chip pop" style="--t:1.11">Unwelcome</span><span class="chip pop" style="--t:1.18">Prefer to skip</span></div>
+  </div>
+  <aside class="notes"><b>Say</b>The problem statement asks for three outcomes, and each maps to one field on the tag. Respectful action: offering company in Kai's own words removes the guessing. Inclusive spaces: "keep jio-ing me" keeps the invites coming after a raincheck. Help as strength: "who I'd want looped in" makes bringing in an adult normal. We measure it where it happens: we ask the friend who was invited, "In the past 14 days, did your friend offer company or invite you again in a way you wanted?"<b>Caveat</b>The measure is proposed for the pilot; it is the same question in both arms.</aside>
+</section>
+
+<style>
+#s8{--field:var(--f8)}
+#s8 .rows{position:absolute;left:150px;right:150px;top:318px;z-index:2;display:flex;flex-direction:column;gap:22px}
+#s8 .r{display:flex;align-items:center;height:110px}
+#s8 .r>b{flex:none;width:450px;font:400 42px/1 var(--disp);color:#fff;text-shadow:0 4px 0 rgba(30,22,16,.35)}
+#s8 .f{flex:none;width:500px;text-align:center;font:600 32px/1 var(--f);color:var(--ink);background:var(--cotton);border:4px solid var(--ink);border-radius:18px;padding:20px 26px;box-shadow:6px 7px 0 rgba(30,22,16,.45);position:relative}
+#s8 .f::before{content:"";position:absolute;inset:5px;border:2.5px dashed var(--thread);border-radius:12px}
+#s8 .arr{flex:none;width:110px;position:relative;height:30px}
+#s8 .arr::after{content:"";position:absolute;left:calc(50% - 14px);top:50%;width:18px;height:18px;border:solid #FFF6E6;border-width:5px 5px 0 0;transform:translateY(-50%) rotate(45deg)}
+#s8 .bar{flex:none;text-decoration:none;font:500 32px/1 var(--f);color:rgba(255,248,236,.8);opacity:1;background-image:linear-gradient(#E0533F,#E0533F);background-size:100% 5px;background-position:0 55%}
+#s8 .r:first-child .arr::before{content:none}
+#s8 .ask{position:absolute;left:150px;right:150px;top:748px;padding:34px 48px 32px;z-index:2}
+#s8 .qq{font:600 36px/1.25 var(--f);text-align:center;text-wrap:balance}
+#s8 .ans{display:flex;justify-content:center;gap:16px;margin-top:22px}
+#s8 .ans .chip{font-size:27px;padding:10px 20px}
+#s8.play .strike{background-size:100% 5px;animation:s8-strike .4s var(--ease) calc(var(--t)*1s) backwards}
+@keyframes s8-strike{from{background-size:0 5px}}
+</style>

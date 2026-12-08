@@ -1,0 +1,69 @@
+<!-- 5 · Demo beat 2, the friend acts (the money shot). The real friend's chat, big, with the owner's sent screen
+     behind it. The red thread runs from the left straight into the tag sitting in the chat: the tag lives where the
+     plan happens. Beside it the exchange at reading size: the reply, then Peggy nods "Seat saved." Arrival: the
+     phones rise, the reply pops in, Peggy nods. -->
+<section class="slide" id="s5" data-amb>
+  <svg class="thr" data-needle data-d="M-20 560 C 300 568 700 568 900 562 C 1050 556 1150 412 1400 412 L 1940 412"></svg>
+  <h2>“Want me to save you a seat again?”</h2>
+  <div class="phone p22 rise" style="--w:330px;--r:-6deg;--t:.12"><img src="../assets/screens/22-stage-owner-sent.png" alt="Kai's preview, shared"></div>
+  <div class="phone p21 rise" style="--w:476px;--r:0deg"><img src="../assets/screens/21-stage-friend-chat.png" alt="Jie Wen's chat: the tag, the invite, Kai's reply, Seat saved"></div>
+  <p class="when chip" data-enter style="--t:.1">next day · 12:05</p>
+  <div class="bubble pop" style="--t:.35;--o:0 100%">Yes please. I'll bring the tea.</div>
+  <p class="pass" data-enter style="--t:.5">“I'll pass today” works too.</p>
+  <svg class="canteen" viewBox="0 0 880 420" aria-hidden="true">
+    <g class="chair">
+      <path d="M58 70 Q60 52 78 52 H196 Q214 52 214 70 V214" fill="none" stroke="#2B2620" stroke-width="10" stroke-linecap="round"/>
+      <path d="M70 76 H202" stroke="#7E8F3A" stroke-width="24" stroke-linecap="round"/><path d="M70 76 H202" stroke="#2B2620" stroke-width="4" stroke-dasharray="1 0" fill="none" opacity="0"/>
+      <rect x="44" y="208" width="196" height="30" rx="12" fill="#7E8F3A" stroke="#2B2620" stroke-width="7"/>
+      <path d="M58 222 H226" stroke="#C8392B" stroke-width="3.5" stroke-dasharray="10 8" stroke-linecap="round"/>
+      <path d="M66 238 L52 404 M218 238 L232 404" stroke="#2B2620" stroke-width="10" stroke-linecap="round"/>
+    </g>
+    <g class="table">
+      <rect x="300" y="250" width="580" height="34" rx="10" fill="#D0A978" stroke="#2B2620" stroke-width="7"/>
+      <path d="M316 266 H866" stroke="#C8392B" stroke-width="3.5" stroke-dasharray="12 9" stroke-linecap="round"/>
+      <path d="M360 284 V410 M820 284 V410" stroke="#2B2620" stroke-width="12" stroke-linecap="round"/>
+    </g>
+    <g class="cup c1" transform="translate(640 82) scale(.72)">
+      <path d="M74 2 L92 74" stroke="#2B2620" stroke-width="16" stroke-linecap="round"/><path d="M74 2 L92 74" stroke="#C8392B" stroke-width="9" stroke-linecap="round"/>
+      <path d="M14 70 Q75 28 136 70 Z" fill="#FFFDF7" stroke="#2B2620" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M14 74 L30 222 H120 L136 74 Z" fill="#E9CFA4" stroke="#2B2620" stroke-width="6" stroke-linejoin="round"/>
+      <g fill="#3A2A22"><circle cx="46" cy="200" r="9"/><circle cx="66" cy="206" r="9"/><circle cx="88" cy="201" r="9"/><circle cx="106" cy="206" r="8"/><circle cx="56" cy="186" r="8"/><circle cx="96" cy="186" r="8"/></g>
+    </g>
+    <g class="cup c2" transform="translate(770 110) scale(.7)">
+      <path d="M12 16 L26 192 H114 L128 16 Z" fill="#D7EEF2" fill-opacity=".6" stroke="#2B2620" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M17 62 L28 186 H112 L123 62 Z" fill="#C57B3A"/>
+      <rect x="34" y="40" width="30" height="30" rx="6" fill="#F4FBFC" stroke="#2B2620" stroke-width="4" transform="rotate(-12 49 55)"/>
+      <rect x="72" y="48" width="28" height="28" rx="6" fill="#F4FBFC" stroke="#2B2620" stroke-width="4" transform="rotate(10 86 62)"/>
+    </g>
+  </svg>
+  <div class="pn pop" style="--t:.8;--o:50% 100%"><img src="../assets/art/peggy-nod.png" alt=""></div>
+  <p class="saved pop" style="--t:.92;--o:20% 100%">Seat saved.</p>
+  <div class="demo">Dramatised demo</div>
+  <aside class="notes"><b>Say</b>Kai sends it privately to one friend. It's just an image in the chat they already use, no app needed. Next day, Jie Wen sees it and asks: "Want me to save you a seat again?" Kai says, "Yes please. I'll bring the tea." "I'll pass today" would be fine too. The invitation leaves room for a choice.<b>Do</b>Show the Stage view: Kai's preview → Share label → Jie Wen's chat.<b>Caveat</b>Dramatised demo, fictional names. The app never reads the chat; the friend sees an image in the chat they already use.</aside>
+</section>
+
+<style>
+#s5{--field:var(--f5)}
+#s5 h2{left:90px;right:900px;top:96px;font-size:84px;text-align:left}
+#s5 .phone{position:absolute;transform:rotate(var(--r))}
+/* show the whole Stage crop: full width, from the top (no side or top clipping) */
+#s5 .phone>img{object-fit:contain;object-position:top;background:#FFFDF7;padding:calc(var(--w)*.075) calc(var(--w)*.035) 0}
+#s5 .p21{left:1376px;top:24px;z-index:3}
+#s5 .p22{left:1050px;top:190px;z-index:2}
+#s5 .when{position:absolute;left:96px;top:306px;z-index:2;font-size:26px}
+#s5 .bubble{position:absolute;left:96px;top:382px;z-index:2;font:600 44px/1.1 var(--f);color:var(--ink);background:var(--cotton);border:5px solid var(--ink);
+  border-radius:34px 34px 34px 10px;padding:24px 36px;box-shadow:var(--sh-solid)}
+#s5 .pass{position:absolute;left:104px;top:504px;z-index:2;font:500 30px/1.2 var(--f);color:var(--ink);opacity:.85}
+#s5 .canteen{position:absolute;left:70px;top:600px;width:880px;height:420px;z-index:2;overflow:visible}
+#s5 .pn{position:absolute;left:430px;top:676px;width:200px;z-index:3}
+#s5 .pn img{width:200px;display:block}
+#s5 .saved{position:absolute;left:300px;top:582px;z-index:3;font:400 50px/1 var(--disp);color:var(--ink);background:var(--cotton);border:5px solid var(--ink);border-radius:28px 28px 28px 8px;padding:14px 26px;box-shadow:var(--sh-solid)}
+/* arrival: the chair is pulled out from under the table, the two cups land, Peggy nods */
+#s5 .chair,#s5 .cup{transform-box:fill-box}
+#s5.play .chair{animation:s5-chair .6s cubic-bezier(.2,.9,.3,1.15) .15s backwards}
+@keyframes s5-chair{from{transform:translateX(150px)}}
+#s5.play .c1{animation:s5-cup .45s cubic-bezier(.3,1.4,.5,1) .5s backwards}
+#s5.play .c2{animation:s5-cup .45s cubic-bezier(.3,1.4,.5,1) .65s backwards}
+@keyframes s5-cup{from{opacity:0;translate:0 -60px}}
+#s5 .demo{left:100px;right:auto}
+</style>

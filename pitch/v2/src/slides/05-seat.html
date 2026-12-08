@@ -1,0 +1,45 @@
+<!-- 5 · The money shot. Next day, 12:05, bright noon on block 215: Jie Wen's chat with Kai fills the right side, big.
+     The tag sits in the chat; on arrival the invite pops in, then Kai's reply, then Peggy's "Seat saved." -->
+<section class="slide" id="s5" aria-label="Want me to save you a seat again?">
+  <h1 class="hl q">“Want me to save you a seat again?”</h1>
+
+  <div class="pole" style="left:90px;top:520px;width:760px"></div>
+  <div class="cloth sun hang clock" style="--t:.02"><i class="pg l"></i><i class="pg r"></i><span class="lbl">next day</span><span class="num">12:05</span></div>
+  <div class="say aside fade" style="--t:1.2">“I'll pass today” works too.</div>
+  <svg class="chope" viewBox="0 0 220 150" aria-hidden="true">
+    <rect x="20" y="40" width="180" height="16" rx="6" fill="#E0E4E8"/><rect x="40" y="56" width="10" height="70" fill="#9AA3AB"/><rect x="170" y="56" width="10" height="70" fill="#9AA3AB"/>
+    <rect x="70" y="14" width="80" height="28" rx="6" fill="#FFFFFF" stroke="#C8CED4" stroke-width="2"/><path d="M84 22h52" stroke="#3A6DB5" stroke-width="5" stroke-linecap="round"/><path d="M96 30h28" stroke="#F2C94C" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+
+  <div class="bleed">
+    <div class="phone p21 rise" style="--w:700px;--t:0"><div class="screen"><img src="../assets/screens/21-stage-friend-chat.png" alt="Jie Wen's chat with Kai: the tag, then next day 12:05 'Want me to save you a seat again?', 'Yes please. I'll bring the tea.', Peggy: Seat saved."></div></div>
+    <i class="cv c1" style="--t:.25"></i><i class="cv c2" style="--t:.6"></i><i class="cv c3" style="--t:.95"></i>
+  </div>
+  <div class="dd">Dramatised demo</div>
+  <aside class="notes"><b>Say</b> Kai sends the tag to one friend only, Jie Wen, as an image in their own chat. Next day, 12:05, lunch comes up. Jie Wen doesn't guess and doesn't push. "Want me to save you a seat again?" Kai: "Yes please. I'll bring the tea." Seat saved. And "I'll pass today" is just as fine: the friend still asked.
+    <br><b>Note</b> Dramatised demo: the chat is scripted, the app is live. No monitoring: the app never reads the chat.</aside>
+</section>
+
+<style>
+#s5{--field:var(--f5)}
+#s5 .hl.q{width:1020px;font-size:96px;text-wrap:balance;text-indent:-.4em;padding-left:.4em}
+#s5 .clock{left:110px;top:529px;width:420px;height:230px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+#s5 .clock .num{font-size:120px;color:#2B2620}
+#s5 .aside{left:110px;top:820px;font-size:34px;background:#DCEFD2}
+#s5 .aside::after{border-top-color:#DCEFD2}
+#s5 .chope{position:absolute;left:600px;top:640px;width:220px;z-index:2;filter:drop-shadow(-4px 10px 8px rgba(14,22,30,.3))}
+#s5 .p21{position:absolute;left:1120px;top:-467px}
+#s5 .p21 .screen{background:#FFFDF7;display:flex;align-items:flex-end}
+#s5 .p21 .screen img{display:block;width:100%;height:auto}
+#s5 .cv{position:absolute;left:1144px;width:652px;opacity:0}
+#s5 .c1{top:630px;height:106px;background:#E8EDE3}
+#s5 .c2{top:746px;height:102px;background:#E8EDE3}
+#s5 .c3{top:874px;height:150px;background:#FFFDF7;border-radius:0 0 84px 84px}
+#s5.play .cv{animation:s5-uncover .22s ease calc(var(--t)*1s) backwards}
+@keyframes s5-uncover{from{opacity:1}to{opacity:0}}
+#s5 .dd{left:110px;right:auto}
+</style>
+
+<script>
+BLK.stop('s5')
+</script>

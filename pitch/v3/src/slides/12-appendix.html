@@ -1,0 +1,94 @@
+<!-- Appendix (Q&A backup): a bank of ten numbered machines. Each tile's number sits in a little drum window.
+     Keys 1–9 and 0 open the cards; Esc, ← or → close. Each card: one small diagram or table, at most three short lines, the source. -->
+<section class="slide appendix" id="s12">
+  <div class="hsign"><h2>Appendix</h2></div>
+  <div class="tiles">
+    <button class="tile-q" data-card="1"><span class="k">1</span><div><b>Sources</b></div></button>
+    <button class="tile-q" data-card="2"><span class="k">2</span><div><b>“Isn't this just ChatGPT?”</b></div></button>
+    <button class="tile-q" data-card="3"><span class="k">3</span><div><b>Safety gate</b></div></button>
+    <button class="tile-q" data-card="4"><span class="k">4</span><div><b>Data + PDPA consent (13–17)</b></div></button>
+    <button class="tile-q" data-card="5"><span class="k">5</span><div><b>Full comparison</b></div></button>
+    <button class="tile-q" data-card="6"><span class="k">6</span><div><b>Pilot design + measures</b></div></button>
+    <button class="tile-q" data-card="7"><span class="k">7</span><div><b>Cost, month one</b></div></button>
+    <button class="tile-q" data-card="8"><span class="k">8</span><div><b>“What if the tag says leave me alone?”</b></div></button>
+    <button class="tile-q" data-card="9"><span class="k">9</span><div><b>Who has agreed?</b></div></button>
+    <button class="tile-q" data-card="10"><span class="k">0</span><div><b>Links</b></div></button>
+  </div>
+
+  <div class="acard" data-card="1"><h3>Sources</h3>
+    <table class="tb"><tr><td>94.1% aware; attitudes + help-seeking fell</td><td>Beyond the Label FY2025, as cited in the official problem statement (secondary press: The Flux Media, 2,087 participants)</td></tr>
+      <tr><td>35.1% of 940, aged 14–18 (surveyed 2016), anticipated friends would see them as weak</td><td>Pang et al. 2017, BMJ Open, Table 4 · doi 10.1136/bmjopen-2017-016432 (2016 school sample)</td></tr>
+      <tr><td>stigma · self-reliance · help = weakness</td><td>Chua &amp; Lee 2024, NUS FASS · doi 10.1080/29949769.2024.2442577</td></tr>
+      <tr><td>campaigns alone would not be effective; peers as touchpoints</td><td>National Mental Health and Well-Being Strategy 2023, pp. 22, 5</td></tr>
+      <tr><td>teen MHFA: intended responses ↑ in a vignette; measured helping not significantly better at 12 months</td><td>Hart et al. 2022, BMC Public Health · doi 10.1186/s12889-022-13554-6</td></tr>
+      <tr><td>disclosure-decision support reduced stigma stress</td><td>Mulfinger et al. 2018, JCPP · doi 10.1111/jcpp.12853</td></tr>
+      <tr><td>care-label activity · supporter worksheet</td><td>PIAL × Iowa State “Handle with Care”, p. 1 · WRAP (Cook 2012), inspiration only</td></tr></table></div>
+
+  <div class="acard" data-card="2"><h3>Why a model, and where none is needed</h3>
+    <div class="flow"><span>messy ramble</span><i></i><span class="hot">short lines in the owner's phrasing</span><i></i><span>owner approves every line</span><i></i><span>tag</span></div>
+    <ul><li>The model only tidies a ramble into editable lines that keep the owner's words (“keep jio-ing me”).</li><li>Just vibes presets and the paper kit need no AI at all.</li></ul><p class="s">Product spec; this repo</p></div>
+
+  <div class="acard" data-card="3"><h3>Safety gate: fail closed</h3>
+    <div class="flow"><span>ramble</span><i></i><span class="hot">check</span><i></i><span>draft</span><i></i><span class="hot">check again (after edits)</span><i></i><span>tag</span></div>
+    <div class="flow alt"><span class="hot">heavy, failed or unsure</span><i></i><span>human help, never a tag</span></div>
+    <ul><li>Checked on the ramble and on the full draft, again after any edit.</li><li>“talk to a person now” is on every screen.</li></ul><p class="s">src/safety.ts · server/api.mjs</p></div>
+
+  <div class="acard" data-card="4"><h3>Data stays on the phone</h3>
+    <div class="flow"><span>tags, nicknames, Did-it taps: on the phone</span><i></i><span>an image in the chat friends already use</span></div>
+    <ul><li>No accounts. No server database.</li><li>Pilot consent (ages 13–17 included) planned with the host's data-protection lead in week 1.</li></ul><p class="s">This repo (CONTRACT) · pilot plan</p></div>
+
+  <div class="acard" data-card="5"><h3>Existing options in Singapore</h3>
+    <table class="tb"><tr><th>Option</th><th>Who it reaches</th><th>When</th></tr>
+      <tr><td>Beyond the Label “half steps”</td><td>everyone, everyday actions</td><td>general</td></tr>
+      <tr><td>MOE Peer Support Leaders · HPB-trained IHL peer supporters</td><td>a selected, trained few</td><td>in school / campus</td></tr>
+      <tr><td>Empact Chat Circles</td><td>volunteer listeners</td><td>scheduled chats</td></tr>
+      <tr><td>Kognito Friend2Friend</td><td>role-play simulation</td><td>training</td></tr>
+      <tr><td>mindline 1771 · SOS</td><td>professional help</td><td>24/7</td></tr>
+      <tr class="me"><td>Care Label</td><td>one friend, in the owner's words</td><td>everyday, in the chat</td></tr></table></div>
+
+  <div class="acard" data-card="6"><h3>Pilot: four weeks, two arms</h3>
+    <div class="flow"><span>wk 1 co-review copy + consent</span><i></i><span class="hot">wk 2 ten-minute session, ~40, CCAs randomised: Care Label vs tip card</span><i></i><span>wk 3–4 the 14-day question</span></div>
+    <ul><li>Same primary question in both arms, asked of the person who received the invitation.</li><li>Answers: Yes · No · No opportunity · Unwelcome · Prefer to skip.</li></ul><p class="s">Pilot plan (proposed)</p></div>
+
+  <div class="acard" data-card="7"><h3>Cost, month one (estimates)</h3>
+    <table class="tb num"><tr><td>printing</td><td>≈ S$180</td></tr><tr><td>model tests</td><td>≤ S$15</td></tr><tr><td>materials + refreshments</td><td>≈ S$105</td></tr><tr class="me"><td>total</td><td>≈ S$300</td></tr></table>
+    <ul><li>Illustrative S$0.01 a stitched label (1,000 ≈ S$10). Static hosting S$0 on a free tier.</li><li>The paper kit is reused at the next intake.</li></ul><p class="s">Pilot plan, estimates</p></div>
+
+  <div class="acard" data-card="8"><h3>A preference, not a rule</h3>
+    <div class="flow"><span>tag: “Ask what helps today.”</span><i></i><span>friend still offers</span><i></i><span class="hot">“I'll pass today” is a fine answer</span></div>
+    <ul><li>The owner writes the tag, picks the friend, and can say no on the day.</li><li>“Unwelcome” is one of the five answers we measure.</li></ul><p class="s">Product spec · pilot measure</p></div>
+
+  <div class="acard" data-card="9"><h3>Who has agreed? Proposed, not confirmed</h3>
+    <div class="flow"><span>host: PAYM Sengkang East Youth Network, Rivervale CC</span><span>copy review: Impart</span></div>
+    <ul><li>Both are proposals; nothing is signed.</li><li>The pilot is what tests Care Label.</li></ul><p class="s">Pilot plan</p></div>
+
+  <div class="acard" data-card="10"><h3>Links</h3>
+    <table class="tb"><tr><td>live app</td><td>care-label.54-251-104-130.sslip.io</td></tr><tr><td>scripted demo</td><td>…/?demo=1&amp;clean=1</td></tr><tr><td>two-phone Stage</td><td>…/?stage=1</td></tr><tr><td>code</td><td>github.com/Collaboration95/care-label</td></tr></table>
+    <ul><li>Kai, Jie Wen, Haziq and Priya are fictional; every chat and voice is scripted.</li></ul></div>
+</section>
+
+<style>
+#s12{--field:var(--f12)}
+#s12 .tiles{position:absolute;left:84px;right:84px;top:272px;grid-template-columns:repeat(5,1fr);gap:28px;margin:0}
+#s12 .tile-q{min-height:330px;padding:28px 28px 30px;border-radius:20px;background:var(--plate);color:var(--plate-ink);
+  box-shadow:inset 0 0 0 10px var(--plate),inset 0 0 0 12px rgba(20,35,58,.5),var(--sh-card);justify-content:flex-start;gap:22px}
+#s12 .tile-q .k{width:88px;height:88px;border-radius:50%;font:800 50px/1 var(--sign);color:#fff;background:radial-gradient(circle,#24354E 55%,#3B4C5F 70%);
+  box-shadow:0 0 0 8px #D5DDE0,0 0 0 10px #9AA7AD,0 6px 10px 6px rgba(0,0,0,.18)}
+#s12 .tile-q b{font:800 40px/1.04 var(--sign);letter-spacing:0}
+#s12 .acard{background:var(--plate);color:var(--plate-ink);padding:52px 64px;box-shadow:inset 0 0 0 12px var(--plate),inset 0 0 0 15px var(--plate-ink),var(--sh-card)}
+#s12 .acard h3{font:800 64px/1 var(--sign);letter-spacing:-.01em;margin-bottom:30px}
+#s12 .acard ul{margin:30px 0 0;padding-left:30px;font:500 32px/1.3 var(--f)}
+#s12 .acard .s{margin-top:22px;font:600 24px/1.2 var(--sign);color:#5B6472}
+#s12 .flow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#s12 .flow.alt{margin-top:18px}
+#s12 .flow span{font:600 30px/1.15 var(--f);padding:18px 24px;border-radius:16px;background:#E6ECEE;box-shadow:inset 0 -3px 0 rgba(0,0,0,.07);max-width:560px}
+#s12 .flow span.hot{background:#FBEAE6;box-shadow:inset 0 0 0 3px var(--thread)}
+#s12 .flow i{width:44px;height:4px;background:var(--plate-ink);opacity:.5;position:relative}
+#s12 .flow i::after{content:"";position:absolute;right:-2px;top:50%;width:12px;height:12px;border:solid var(--plate-ink);border-width:4px 4px 0 0;transform:translateY(-50%) rotate(45deg)}
+#s12 .tb{border-collapse:collapse;width:100%;font:500 26px/1.25 var(--f)}
+#s12 .tb td,#s12 .tb th{padding:10px 16px;border-bottom:2px solid rgba(20,35,58,.12);text-align:left;vertical-align:top}
+#s12 .tb th{font:700 26px/1 var(--sign);color:#5B6472}
+#s12 .tb td:first-child{font-weight:600}
+#s12 .tb tr.me td{color:var(--thread);font-weight:700}
+#s12 .tb.num{width:auto;font-size:34px}
+</style>

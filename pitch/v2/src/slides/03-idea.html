@@ -1,0 +1,77 @@
+<!-- 3 · The idea in one picture. One pole runs from the calm-day sun to the rough-day cloud; Kai's tag slides along it
+     from calm to rough (made on one, read on the other), then the care symbols are decoded like a laundry label. -->
+<section class="slide" id="s3" aria-label="Made on a calm day. Read on a rough one.">
+  <h1 class="hl two">Made on a calm day.<br>Read on a rough one.</h1>
+
+  <div class="pole" style="left:150px;top:350px;width:1610px"></div>
+  <div class="end sunny"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="17"/><path d="M40 6v10M40 64v10M6 40h10M64 40h10M16 16l7 7M57 57l7 7M64 16l-7 7M23 57l-7 7"/></svg><span>calm day</span></div>
+  <div class="end cloudy"><svg viewBox="0 0 90 80"><path d="M24 58h44a14 14 0 0 0 0-28a20 20 0 0 0-38-4a15 15 0 0 0-6 32z"/><path class="dr" d="M34 66l-4 8M48 66l-4 8M62 66l-4 8"/></svg><span>rough day</span></div>
+
+  <div class="tag">
+    <i class="tpeg"></i>
+    <div class="th"><b>CARE LABEL · KAI</b><em>your words</em></div>
+    <div class="ws">
+      <div class="on"><img data-inline src="../assets/art/wash-listen.svg"><span>Just Listen</span></div>
+      <div><img data-inline src="../assets/art/wash-sort.svg"><span>Help Me Sort</span></div>
+      <div><img data-inline src="../assets/art/wash-distract.svg"><span>Distract Me</span></div>
+    </div>
+    <p class="mv">“Bring bubble tea and sit. No lectures.”</p>
+    <p class="fd"><b>Keep jio-ing me</b>If I skip lunch, ask again.</p>
+    <p class="fd"><b>Please don't</b>Lecture me.</p>
+    <p class="ft"><span class="nd">A care label, not a diagnosis.</span>Everyday preference. Ask what helps today. Danger now? Call 995.</p>
+  </div>
+
+  <div class="key">
+    <div class="k"><img data-inline src="../assets/art/wash-listen.svg"><em>hand wash</em><i>→</i><span>Just Listen</span></div>
+    <div class="k"><img data-inline src="../assets/art/wash-sort.svg"><em>fold</em><i>→</i><span>Help Me Sort</span></div>
+    <div class="k"><img data-inline src="../assets/art/wash-distract.svg"><em>tumble</em><i>→</i><span>Distract Me</span></div>
+  </div>
+  <div class="words"><span>your words</span><i>·</i><span>friends you pick</span><i>·</i><span>their choice</span></div>
+  <aside class="notes"><b>Say</b> A care label for a person. On a calm day, Kai says what helps: just listen, help me sort, or distract me; one move in Kai's words; keep jio-ing me; please don't. On a rough day, a friend reads it and knows what to do. Kai's words, friends Kai picks, and the friend still chooses.</aside>
+</section>
+
+<style>
+#s3{--field:var(--f3)}
+#s3 .end{position:absolute;top:258px;display:flex;align-items:center;gap:12px;font:700 30px/1 var(--f);color:var(--ink-auto);z-index:2}
+#s3 .end svg{width:76px;height:76px;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#s3 .sunny{left:130px;top:262px}#s3 .sunny svg circle{fill:#F2C94C;stroke:#2B2620}#s3 .sunny svg path{stroke:#2B2620}
+#s3 .cloudy{right:110px;flex-direction:row-reverse}#s3 .cloudy svg path{fill:#8E93A6;stroke:#2B2620}#s3 .cloudy svg .dr{fill:none;stroke:#3A6DB5}
+#s3 .sunny span,#s3 .cloudy span{color:#2B2620;background:rgba(255,255,255,.75);padding:8px 14px;border-radius:12px}
+/* the tag, at the app's proportions, drawn as a woven cotton label with a hanging loop */
+#s3 .tag{position:absolute;left:1010px;top:378px;width:640px;z-index:3;background:#FFFDF7;color:#2B2620;border-radius:22px;padding:30px 34px 28px;
+  border:4px solid #2B2620;box-shadow:inset 0 0 0 10px #FFFDF7,inset 0 0 0 13px rgba(179,48,36,.0),var(--sx) var(--sy) 22px -6px rgba(14,22,30,.36);
+  background-image:repeating-linear-gradient(90deg,rgba(43,38,32,.018) 0 2px,transparent 2px 5px)}
+#s3 .tag::before{content:"";position:absolute;inset:12px;border:3px dashed #C4473B;border-radius:14px;pointer-events:none}
+#s3 .tpeg{position:absolute;left:calc(50% - 8px);top:-44px;width:17px;height:52px;border-radius:4px;background:linear-gradient(90deg,#B98E5C,#E3C08F 45%,#C9A06A);box-shadow:0 0 0 1.5px rgba(110,80,40,.55) inset}
+#s3 .tpeg::after{content:"";position:absolute;left:-2px;right:-2px;top:22px;height:4px;border-radius:2px;background:#8E99A2}
+#s3 .th{display:flex;justify-content:space-between;align-items:center;font:600 24px/1 var(--f);letter-spacing:.06em;color:#4A4239}
+#s3 .th em{font-style:normal;letter-spacing:0;color:#B33024;border:2.5px solid #B33024;border-radius:999px;padding:5px 14px;background:#FBE9E6}
+#s3 .ws{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 14px}
+#s3 .ws div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;background:#F1ECE1;border:2.5px solid #DCD3C3;font:600 24px/1 var(--f);color:#6B6155}
+#s3 .ws div.on{background:#FBE9E6;border-color:#B33024;color:#B33024}
+#s3 .ws svg{width:52px;height:52px}
+#s3 .ws div:not(.on) svg *{stroke:#6B6155}
+#s3 .mv{margin:0;padding:12px 0;border-top:2px dashed #DCD3C3;font:700 32px/1.15 var(--f)}
+#s3 .fd{margin:0;padding:10px 0;border-top:2px dashed #DCD3C3;font:500 26px/1.2 var(--f)}
+#s3 .fd b{display:block;font:600 22px/1.2 var(--f);letter-spacing:.06em;text-transform:uppercase;color:#6B6155;margin-bottom:4px}
+#s3 .ft .nd{display:block;font-weight:500;color:#6B6155;margin-bottom:4px}
+#s3 .ft{margin:0;padding-top:10px;border-top:2px dashed #DCD3C3;font:600 22px/1.25 var(--f);text-align:center}
+/* the key: care symbols decoded */
+#s3 .key{position:absolute;left:150px;top:470px;display:flex;flex-direction:column;gap:22px;z-index:2}
+#s3 .k{display:flex;align-items:center;gap:22px;background:#FFFFFF;border-radius:20px;padding:16px 28px 16px 18px;font:600 36px/1 var(--f);color:#2B2620;box-shadow:var(--sx) var(--sy) 18px -8px rgba(14,22,30,.34)}
+#s3 .k svg{width:70px;height:70px;flex:none}
+#s3 .k em{font:500 30px/1 var(--f);font-style:normal;color:#6B6155;width:150px}#s3 .k i{font-style:normal;color:#B33024}
+#s3 .words{position:absolute;left:150px;top:880px;display:flex;gap:12px;align-items:center;font:700 34px/1 var(--f);color:#2B2620;z-index:2}
+#s3 .words span{background:#F2C94C;padding:12px 18px;border-radius:16px;box-shadow:var(--sx) var(--sy) 16px -8px rgba(14,22,30,.34)}
+#s3 .words i{font-style:normal;color:#FFFFFF;font-size:44px}
+/* arrival: the tag rides the pole from the sun to the cloud side; then the key and the words */
+#s3.play .tag{animation:s3-ride 1.05s cubic-bezier(.45,.05,.25,1) both}
+@keyframes s3-ride{0%{transform:translateX(-820px) rotate(-2deg)}70%{transform:translateX(14px) rotate(1.4deg)}85%{transform:translateX(-4px) rotate(-.5deg)}100%{transform:none}}
+#s3.play .key .k{animation:fadein .4s ease backwards}
+#s3.play .key .k:nth-child(1){animation-delay:.7s}#s3.play .key .k:nth-child(2){animation-delay:.82s}#s3.play .key .k:nth-child(3){animation-delay:.94s}
+#s3.play .words{animation:fadein .4s ease 1.05s backwards}
+</style>
+
+<script>
+BLK.stop('s3')
+</script>

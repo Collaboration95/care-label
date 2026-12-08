@@ -1,0 +1,7 @@
+# Heavy render byproducts: regenerate with the skill's export.mjs / pitch/tools
+*/out/motion/
+*/out/carry/
+v*/out/[0-9]*.png
+v*/out/*.pdf
+shared/stage/*
+!shared/stage/24-chat.png

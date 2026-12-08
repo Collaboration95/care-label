@@ -1,0 +1,17 @@
+/* the red thread: shadow, ink outline, red core, a pale two-ply twist */
+svg.thr{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:1;pointer-events:none;overflow:visible}
+svg.thr path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg.thr .th-s{stroke:rgba(30,22,16,.45);stroke-width:11px;transform:translate(4px,6px)}
+svg.thr .th-o{stroke:#2B2620;stroke-width:12px}
+svg.thr .th-c{stroke:var(--thread);stroke-width:7px}
+svg.thr .th-h{stroke:var(--thread-hi);stroke-width:2.4px;stroke-dasharray:7 11;opacity:.85}
+svg.thr .th-n path{stroke-dasharray:none}
+/* a thread lying slack and grey: the safety slide, where Peggy is Still */
+svg.thr.limp .th-c{stroke:#9A6A62}
+svg.thr.limp .th-h{display:none}
+svg.thr.limp .th-o{stroke:#2E3238}
+/* thinner threads for a slide's own figure (the ramble → tag lines) */
+svg.thr.fine .th-s{stroke-width:8px}
+svg.thr.fine .th-o{stroke-width:9px}
+svg.thr.fine .th-c{stroke-width:5px}
+svg.thr.fine .th-h{stroke-width:1.8px;stroke-dasharray:5 9}

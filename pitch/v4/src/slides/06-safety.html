@@ -1,0 +1,33 @@
+<!-- 6 · Safety, still and calm. Undyed grey cloth; the stitches settle slowly and evenly (no sheen, no bird, the loose
+     thread hangs limp like Still Peggy's) into the three numbers, cross-stitched in ink the way samplers carry dates. -->
+<section class="slide" id="s6">
+  <h2>A heavy ramble opens<br>human help, not a tag.</h2>
+  <div class="steps"><span class="tagchip heavy">a heavy ramble</span><i></i><span class="held">no tag</span><i></i><span class="person">talk to someone now</span></div>
+  <p class="lab l1">immediate danger</p>
+  <p class="lab l2">SOS<small>CareText · WhatsApp 9151 1767</small></p>
+  <p class="lab l3">mindline<small>WhatsApp +65 6669 1771</small></p>
+  <div class="foot"><span class="tagchip">Everyday preference. Ask what helps today. Danger now? Call 995.</span><span class="loop">Who I'd want looped in: <b>bringing in an adult is loyalty, not snitching.</b></span></div>
+  <div class="phone still"><img src="../assets/screens/13-still-screen.jpg" alt="Still Peggy, grey, beside Talk to someone now: Immediate danger call 995, SOS 1767, SOS CareText, mindline 1771"></div>
+  <aside class="notes"><b>Say</b>Some rambles are heavy. A heavy ramble never becomes a tag. Peggy goes still and the app says "Talk to someone now": 995 for immediate danger, SOS 1767 or CareText on WhatsApp, mindline 1771 or WhatsApp. Every tag ends "Danger now? Call 995." And "who I'd want looped in" frames bringing in an adult as loyalty, not snitching.<b>Caveats</b>The safety check runs on the ramble and on the full draft, again after edits; a failed or uncertain check shows help, never a tag. Never IMH 6389 2222.</aside>
+</section>
+
+<style>
+#s6{--field:var(--f6)}
+#s6 .steps{position:absolute;left:100px;top:330px;display:flex;align-items:center;gap:22px;font:600 34px/1 var(--f)}
+#s6 .steps i{width:60px;height:0;border-top:4px dashed currentColor;opacity:.55}
+#s6 .heavy{font-size:28px}
+#s6 .held{opacity:.7;text-decoration:line-through;text-decoration-thickness:3px}
+#s6 .lab{position:absolute;top:650px;font:600 34px/1 var(--f)}
+#s6 .lab small{display:block;font:500 26px/1.2 var(--f);opacity:.85;margin-top:10px}
+#s6 .l1{left:100px} #s6 .l2{left:520px} #s6 .l3{left:1040px}
+#s6 .foot{position:absolute;left:100px;top:820px;display:flex;flex-direction:column;gap:26px;align-items:flex-start;font:500 32px/1.2 var(--f)}
+#s6 .foot .tagchip{font-size:24px;padding:12px 20px}
+#s6 .phone{--w:300px;position:absolute;left:1560px;top:300px}
+</style>
+
+<script>
+SF.slide('s6', {
+  calm: true, d: (q, x) => x / 1920 * .2,
+  cells: () => [...SF.digits('995', 5, 24, { k: 'ink' }), ...SF.digits('1767', 26, 24, { k: 'ink' }), ...SF.digits('1771', 52, 24, { k: 'ink' })],
+})
+</script>

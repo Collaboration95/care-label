@@ -1,0 +1,49 @@
+<!-- 2 · Singapore need. The 1,000 stitches become a 40 × 25 block: 941 full crosses, and 59 left as faint half
+     stitches (begun, never crossed). 94.1% aware, yet attitudes and willingness fall; 35.1%; the NUS barriers. -->
+<section class="slide" id="s2">
+  <h2>Awareness is high.<br>Needing help still feels weak.</h2>
+  <div class="hero">
+    <p class="big px">94.1%</p>
+    <p class="lab">of Beyond the Label participants<br>were aware of support and resources</p>
+    <p class="fall"><svg viewBox="0 0 40 60" aria-hidden="true"><path d="M20 4 V 50 M6 38 L20 54 L34 38"/></svg>positive attitudes</p>
+    <p class="fall"><svg viewBox="0 0 40 60" aria-hidden="true"><path d="M20 4 V 50 M6 38 L20 54 L34 38"/></svg>willingness to seek help</p>
+  </div>
+  <div class="two">
+    <p><span class="px n">35.1%</span><span>of 940 students aged 14–18 expected most friends<br>to see them as weak if they had a mental illness</span></p>
+    <p class="nus"><span class="tagchip">stigma</span><span class="tagchip">self-reliance</span><span class="tagchip">help as weakness</span></p>
+  </div>
+  <p class="src" style="left:100px;bottom:44px;right:100px">Beyond the Label FY2025, as cited in the problem statement · Pang et al. 2017 · NUS FASS 2024 · 2023 National Mental Health and Well-Being Strategy: campaigns alone would not be effective</p>
+  <aside class="notes"><b>Say</b>Awareness isn't the gap. In the Beyond the Label programme, 94.1% of participants knew where support was, yet positive attitudes and willingness to seek help both fell. A third of students expected friends to see them as weak; NUS researchers name stigma and self-reliance. And the national strategy says campaigns alone would not be effective.<b>Caveats</b>94.1% is as cited in the problem statement, programme participants only, not all SG youth; no trend numbers. 35.1% is Pang 2017, a 2016 school sample of 940. The block is 941 of 1,000 stitches, a picture of the ratio.</aside>
+</section>
+
+<style>
+#s2{--field:var(--f2)}
+#s2 .hero{position:absolute;left:960px;top:290px}
+#s2 .big{font-size:180px;line-height:.85;color:#FFE6A6}
+#s2 .lab{font-size:32px;font-weight:600;line-height:1.2;margin:14px 0 20px}
+#s2 .fall{display:flex;align-items:center;gap:16px;font-size:34px;font-weight:500;opacity:.9;margin-top:8px}
+#s2 .fall svg{width:28px;height:42px;flex:none}
+#s2 .fall path{fill:none;stroke:#FFE6A6;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:9 6}
+#s2 .two{position:absolute;left:960px;top:716px;right:40px}
+#s2 .two p:first-child{display:flex;align-items:center;gap:20px;font-size:27px;font-weight:500;line-height:1.2}
+#s2 .two .n{font-size:84px;color:#FFE6A6;flex:none}
+#s2 .nus{display:flex;gap:16px;margin-top:22px}
+#s2 .nus .tagchip{font-size:28px;padding:12px 20px}
+#s2.play .hero{animation:enter .35s var(--ease) .5s backwards}
+#s2.play .fall{animation:enter .3s var(--ease) .9s backwards}
+#s2.play .two{animation:enter .35s var(--ease) 1.05s backwards}
+</style>
+
+<script>
+SF.slide('s2', {
+  d: 'wave-y',
+  cells() {
+    const out = []
+    for (let i = 0; i < 1000; i++) {
+      const c = 5 + i % 40, r = 15 + Math.floor(i / 40)
+      out.push(i < 941 ? { c, r, k: 'cream', tail: i === 940 } : { c, r, k: 'rose', half: true, a: .5, noTail: true })
+    }
+    return out
+  },
+})
+</script>

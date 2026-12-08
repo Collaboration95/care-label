@@ -1,0 +1,73 @@
+<!-- 3 · The idea in one picture: the 941-block unpicks and re-forms as the tag itself, a big stitched outline with its
+     loop tab and the three wash-care symbols in thread (Just Listen in sunbird gold: "mine"). A stitched sun on the
+     left, a raincloud with half-stitch rain on the right: made calm, read rough. -->
+<section class="slide" id="s3">
+  <h2>Made on a calm day.<br>Read on a rough one.</h2>
+  <div class="sym"><span class="mine">Just Listen</span><span>Help Me Sort</span><span>Distract Me</span></div>
+  <div class="fields">
+    <p class="move">“Bring bubble tea and sit. No lectures.”</p>
+    <p><small>KEEP JIO-ING ME</small>If I skip lunch, ask again.</p>
+    <p><small>PLEASE DON'T</small>Lecture me.</p>
+    <p class="foot">Danger now? Call 995.</p>
+  </div>
+  <p class="end calm">calm day</p>
+  <p class="end rough">rough day</p>
+  <div class="kw"><span class="tagchip">your words</span><span class="tagchip">friends you pick</span><span class="tagchip">their choice</span></div>
+  <svg class="axis" viewBox="0 0 1920 1080" aria-hidden="true"><path d="M350 570 H 640"/><path d="M1320 570 H 1580"/></svg>
+  <aside class="notes"><b>Say</b>Here's the idea. On a calm day you make a care label, like the one inside your clothes. Three wash symbols: just listen, help me sort, distract me. Then your move, "keep jio-ing me", and "please don't". On a rough day, a friend reads it. Your words, friends you pick, and they still choose what to do.</aside>
+</section>
+
+<style>
+#s3{--field:var(--f3)}
+#s3 .sym{position:absolute;left:700px;top:570px;width:600px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font:600 24px/1 var(--f);opacity:.8}
+#s3 .sym .mine{color:#FFE08A;opacity:1}
+#s3 .fields{position:absolute;left:712px;top:606px;width:576px}
+#s3 .fields p{font:500 30px/1.15 var(--f);padding:12px 0;border-top:3px dashed rgba(255,240,215,.32)}
+#s3 .fields small{display:block;font:600 22px/1 var(--f);letter-spacing:.08em;opacity:.75;margin-bottom:6px}
+#s3 .fields .move{font-weight:700;font-size:32px;border-top:0}
+#s3 .fields .foot{font-size:24px;font-weight:600;text-align:center;opacity:.85}
+#s3 .end{position:absolute;top:740px;font:600 32px/1 var(--f)}
+#s3 .calm{left:180px} #s3 .rough{left:1640px}
+#s3 .kw{position:absolute;left:100px;top:820px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+#s3 .kw .tagchip{font-size:30px}
+#s3 .axis{position:absolute;inset:0;width:1920px;height:1080px;z-index:0;pointer-events:none}
+#s3 .axis path{fill:none;stroke:#F4E7C9;stroke-width:5;stroke-linecap:round;stroke-dasharray:16 12;opacity:.75}
+#s3.play :is(.sym,.fields){animation:enter .35s var(--ease) .7s backwards}
+#s3.play :is(.end,.kw){animation:enter .35s var(--ease) 1s backwards}
+</style>
+
+<script>
+const D9 = {
+  bowl: ['.#..#..#.', '.#..#..#.', '.........', '##.....##', '#.#.#.#.#', '#.......#', '.#.....#.', '..#####..'],
+  sort: ['#########', '#......##', '#.....#.#', '#....#..#', '#...#...#', '#..#....#', '#.#.....#', '##......#', '#########'],
+  tumble: ['#########', '#.......#', '#..###..#', '#.#...#.#', '#.#.#.#.#', '#.#...#.#', '#..###..#', '#.......#', '#########'],
+}
+window.WASH = D9
+/* the tag: a stitched outline with rounded corners, the loop tab on top, a running stitch inside */
+window.TAG = (c0, r0, w, h, k, k2) => {
+  const out = []
+  for (let c = c0 + 1; c < c0 + w - 1; c++) { out.push({ c, r: r0, k }, { c, r: r0 + h - 1, k }) }
+  for (let r = r0 + 1; r < r0 + h - 1; r++) { out.push({ c: c0, r, k }, { c: c0 + w - 1, r, k }) }
+  const tc = c0 + Math.floor(w / 2) - 4
+  for (let c = tc; c < tc + 8; c++) out.push({ c, r: r0 - 2, k })
+  out.push({ c: tc - 1, r: r0 - 1, k }, { c: tc + 8, r: r0 - 1, k })
+  for (let c = c0 + 2; c < c0 + w - 2; c += 2) { out.push({ c, r: r0 + 2, k: k2, a: .7 }, { c, r: r0 + h - 3, k: k2, a: .7 }) }
+  for (let r = r0 + 4; r < r0 + h - 3; r += 2) { out.push({ c: c0 + 2, r, k: k2, a: .7 }, { c: c0 + w - 3, r, k: k2, a: .7 }) }
+  return out
+}
+SF.slide('s3', {
+  d: 'center',
+  cells: () => [
+    ...TAG(33, 16, 32, 34, 'cream', 'gold'),
+    ...SF.pattern(D9.bowl, 36, 20, { '#': 'gold' }),
+    ...SF.pattern(D9.sort, 45, 19, { '#': 'linen' }),
+    ...SF.pattern(D9.tumble, 54, 19, { '#': 'linen' }),
+    /* the sun: a disc and eight short rays */
+    ...SF.disc(12, 28, 2.6, 'gold'),
+    ...[[0, -5], [0, 5], [-5, 0], [5, 0], [-4, -4], [4, -4], [-4, 4], [4, 4]].map(([dc, dr]) => ({ c: 12 + dc, r: 28 + dr, k: 'gold' })),
+    /* the raincloud, and rain that is only half stitched */
+    ...SF.pattern(['....###.....', '..##...##...', '.#.......###', '#..........#', '#..........#', '.##########.'], 80, 24, { '#': 'cream' }),
+    ...[[81, 32], [84, 31], [87, 32], [90, 31], [82, 35], [85, 34], [88, 35]].map(([c, r]) => ({ c, r, k: 'cream', half: true, a: .75 })),
+  ],
+})
+</script>

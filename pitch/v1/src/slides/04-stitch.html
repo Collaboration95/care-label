@@ -1,0 +1,72 @@
+<!-- 4 · Demo beat 1, the stitch (and the answer to "the AI looks thin"). The real ramble screen, the ramble pulled out
+     as a messy note, and red threads that run from Kai's own phrases into the tag's fields, then into the real
+     stitched screen. The carry thread is one of them: it comes through the ramble phone, out of "just bring bubble tea
+     and sit", through the move, into the app. Arrival: the threads pull through one after another (needle on the
+     carry), each field lands as its thread arrives. Threads are routed from the measured layout. -->
+<section class="slide" id="s4">
+  <svg class="thr" data-needle data-dur="900" data-d="M-20 470 L 1940 560"></svg>
+  <svg class="thr fine t2" data-t="120" data-dur="480" data-d="M0 0"></svg>
+  <svg class="thr fine t3" data-t="260" data-dur="480" data-d="M0 0"></svg>
+  <svg class="thr fine t4" data-t="520" data-dur="420" data-d="M0 0"></svg>
+  <svg class="thr fine t5" data-t="640" data-dur="420" data-d="M0 0"></svg>
+  <h2>Spill messy. Peggy stitches it neat.</h2>
+  <div class="phone p02 rise" style="--w:330px;--r:-3deg"><img src="../assets/screens/02-voice-ramble.png" alt="Ramble screen with Kai's words typed in"></div>
+  <div class="note" data-enter style="--t:.05">
+    <span class="ph p1">idk when I'm sian I just go&nbsp;MIA,</span>
+    <span class="ph p2 on">don't lecture me,</span>
+    <span class="ph p3 on">just bring bubble tea and sit.</span>
+    <span class="ph p4 on">if I skip lunch still ask me again lah</span>
+  </div>
+  <div class="peggy pg pg-bob"><img src="../assets/art/peggy-stitch.png" alt=""></div>
+  <div class="tag fx move pop" style="--t:.3;--o:0 50%"><p>“Bring bubble tea and sit. No lectures.”</p></div>
+  <div class="tag fx keep pop" style="--t:.5;--o:0 50%"><p class="fl">KEEP JIO-ING ME</p><p>If I skip lunch, ask again.</p></div>
+  <div class="tag fx dont pop" style="--t:.7;--o:0 50%"><p class="fl">PLEASE DON'T</p><p>Lecture me.</p></div>
+  <div class="phone p03 rise" style="--w:330px;--r:3deg;--t:.15"><img src="../assets/screens/03-stitch.png" alt="The stitched care label in the app"></div>
+  <div class="demo">Dramatised demo</div>
+  <aside class="notes"><b>Say</b>Live demo, beat one. Kai rambles for thirty seconds, in Singlish, voice or text. A safety check runs first. Then Peggy stitches it neat: "just bring bubble tea and sit" becomes the move, "Bring bubble tea and sit. No lectures." "If I skip lunch still ask me again lah" becomes keep jio-ing me: "If I skip lunch, ask again." "Don't lecture me" goes under please don't. Peggy asks "Sound like you?"; Kai edits or approves every line.<b>Do</b>On the demo phone: Ramble → Play example or speak → Stitch → Sound like you? → Looks right.<b>Why a model</b>It turns a messy ramble into short editable lines that keep the owner's own phrasing. Just vibes and the paper kit need no AI at all.</aside>
+</section>
+
+<style>
+#s4{--field:var(--f4)}
+#s4 h2{font-size:84px;top:70px}
+#s4 .phone{position:absolute;z-index:2;transform:rotate(var(--r))}
+#s4 .p02{left:70px;top:300px}
+#s4 .p03{left:1530px;top:292px}
+#s4 .note{position:absolute;left:440px;top:330px;width:470px;z-index:2;padding:30px 34px;background:#F7EEDC;color:var(--ink);border:3px solid var(--ink);border-radius:10px 26px 14px 22px;
+  transform:rotate(-1.6deg);box-shadow:6px 8px 0 rgba(30,22,16,.35)}
+#s4 .ph{display:block;font:500 33px/1.28 var(--f);color:var(--ink-2)}
+#s4 .ph+.ph{margin-top:12px}
+#s4 .ph.on{color:var(--thread-d);font-weight:600}
+#s4 .p1{transform:rotate(-1deg)} #s4 .p3{transform:rotate(1.2deg)} #s4 .p4{transform:rotate(-.6deg)}
+#s4 .pg{left:930px;top:168px;width:160px}
+#s4 .fx{position:absolute;left:1050px;width:430px;padding:26px 32px}
+#s4 .fx p{font:700 31px/1.2 var(--f)}
+#s4 .fx .fl{font:600 23px/1.1 var(--f);margin-bottom:8px;color:var(--ink-2)}
+#s4 .keep p:not(.fl){font-weight:600}
+#s4 .move{top:350px}
+#s4 .keep{top:560px}
+#s4 .dont{top:755px}
+#s4 .demo{left:450px;right:auto}
+</style>
+
+<script>
+const el = document.getElementById('s4')
+const [carry, t2, t3, t4, t5] = el.querySelectorAll('svg.thr')
+const q = s => el.querySelector(s)
+const route = () => {
+  const A = Thread.at, note = q('.note'), mv = q('.move'), kp = q('.keep'), dn = q('.dont'), ph = c => q('.' + c)
+  const nr = A(note, 'r')[0] - 14
+  const y = c => A(ph(c), 'c')[1]
+  const [mvL, mvY] = A(mv, 'l'), [mvR] = A(mv, 'r'), [kpL, kpY] = A(kp, 'l'), [kpR] = A(kp, 'r'), [dnL, dnY] = A(dn, 'l'), [dnR] = A(dn, 'r')
+  const p03 = q('.p03'), [phL] = A(p03, 'l'), top = A(p03, 'c')[1] - 330 * 19.5 / 9 / 2
+  // field rows on the real stitched screen (03-stitch, 1688 px tall, shown 692 px tall inside the bezel)
+  const row = f => Math.round(top + 11.5 + 692 * f), sMove = row(.406), sKeep = row(.474), sDont = row(.542)
+  const c = (x0, y0, x1, y1, k = .45) => `C${Math.round(x0 + (x1 - x0) * k)} ${y0} ${Math.round(x1 - (x1 - x0) * k)} ${y1} ${x1} ${y1}`
+  Thread.set(carry, `M-20 470 C 200 470 300 ${y('p3')} 600 ${y('p3')} L ${nr} ${y('p3')} ${c(nr, y('p3'), mvL + 20, mvY + 22)} L ${mvR - 20} ${mvY + 22} ${c(mvR - 20, mvY + 22, phL + 40, sMove)} L 1800 ${sMove} C 1860 ${sMove} 1880 560 1940 560`)
+  Thread.set(t2, `M${nr} ${y('p2')} ${c(nr, y('p2'), dnL + 20, dnY + 12)}`)
+  Thread.set(t3, `M${nr} ${y('p4')} ${c(nr, y('p4'), kpL + 20, kpY + 12)}`)
+  Thread.set(t4, `M${kpR - 20} ${kpY + 12} ${c(kpR - 20, kpY + 12, phL + 40, sKeep)} L 1700 ${sKeep}`)
+  Thread.set(t5, `M${dnR - 20} ${dnY + 12} ${c(dnR - 20, dnY + 12, phL + 40, sDont)} L 1700 ${sDont}`)
+}
+route(); document.fonts?.ready.then(route)
+</script>

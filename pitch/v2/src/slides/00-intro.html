@@ -1,0 +1,118 @@
+<!-- 0 · Intro. Saturday morning on block 214's laundry side: one empty bamboo pole. The first press pegs "Care Label" on
+     it, one letter-tag at a time from the left, each dropping and swinging on its peg while the pole sags a little more;
+     Peggy flies in from the right with the last tag in her peg-beak, clips it, and the pole bows and springs back as she
+     hops onto the end and nods. ~2.3 s. ← from slide 1 shows it done; 0 empties the pole again. -->
+<section class="slide" id="s0" aria-label="Care Label">
+  <svg class="rv-pole" viewBox="0 0 1920 1080" aria-hidden="true">
+    <defs>
+      <linearGradient id="rv-bam-0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2E6C2"/><stop offset=".4" stop-color="#D5C08E"/><stop offset=".85" stop-color="#B09760"/><stop offset="1" stop-color="#97804C"/></linearGradient>
+    </defs>
+    <path class="sh" fill="none" stroke="#0E1620" stroke-opacity=".22" stroke-width="20" stroke-linecap="round"/>
+    <rect class="br" x="196" y="0" width="12" height="44" rx="3" fill="#6A757E"/><rect class="br" x="1712" y="0" width="12" height="44" rx="3" fill="#6A757E"/>
+    <path class="bam" fill="none" stroke="url(#rv-bam-0)" stroke-width="20" stroke-linecap="round"/>
+    <path class="nodes" fill="none" stroke="#8A6E3C" stroke-width="20" stroke-dasharray="3 173" stroke-dashoffset="-60" stroke-opacity=".55"/>
+  </svg>
+  <div class="tags" role="img" aria-label="Care Label"></div>
+  <img class="peg-bird" src="../assets/art/peggy-idle.svg" alt="">
+  <img class="peg-nod" src="../assets/art/peggy-nod.svg" alt="">
+  <aside class="notes"><b>Say</b> Hi, we're Care Label. It's laundry day at a block like yours: everyone's washing out on bamboo poles. Hold that picture.</aside>
+</section>
+
+<style>
+#s0{--field:var(--f0);padding:0}
+#s0 .rv-pole{position:absolute;inset:0;width:1920px;height:1080px;z-index:1;overflow:visible}
+#s0 .tags{position:absolute;inset:0;z-index:2}
+#s0 .tg{position:absolute;left:0;top:0;width:128px;height:168px;margin-left:-64px;transform-origin:64px -8px;border-radius:4px 4px 16px 16px;
+  display:grid;place-items:center;padding-top:6px;font:400 112px/1 var(--n);color:#2B2620;
+  background:var(--cl);background-image:linear-gradient(90deg,rgba(40,30,20,.06),transparent 18%,transparent 66%,rgba(40,30,20,.07) 86%,transparent),
+    linear-gradient(0deg,transparent 14px,var(--hem) 14px 18px,transparent 18px 22px,var(--hem) 22px 24px,transparent 24px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),-12px 18px 18px -6px rgba(14,22,30,.32)}
+#s0 .tg i{position:absolute;left:56px;top:-30px;width:16px;height:48px;border-radius:4px;background:linear-gradient(90deg,#B98E5C,#E3C08F 45%,#C9A06A);box-shadow:0 0 0 1.5px rgba(110,80,40,.55) inset}
+#s0 .tg i::after{content:"";position:absolute;left:-2px;right:-2px;top:20px;height:4px;border-radius:2px;background:#8E99A2}
+#s0 .peg-bird,#s0 .peg-nod{position:absolute;left:0;top:0;width:170px;height:170px;z-index:3;transform-origin:50% 50%}
+</style>
+
+<script>
+const el = document.getElementById('s0')
+const svg = el.querySelector('.rv-pole'), bam = svg.querySelector('.bam'), sh = svg.querySelector('.sh'), nodes = svg.querySelector('.nodes'), brs = [...svg.querySelectorAll('.br')]
+const box = el.querySelector('.tags'), bird = el.querySelector('.peg-bird'), nod = el.querySelector('.peg-nod')
+const WORD = 'Care Label'
+const COLS = [['#FFFFFF', 'rgba(179,48,36,.55)'], ['#F2C94C', 'rgba(95,110,40,.7)'], ['#CFEAF6', 'rgba(43,54,84,.45)'], ['#F7C8D2', 'rgba(179,48,36,.5)']]
+const X0 = 200, X1 = 1720, Y0 = 470, SLOT = 146, GAP = 64
+/* letter slots, centred */
+const letters = [...WORD].map((ch, i) => ({ ch, i })).filter(o => o.ch !== ' ')
+const width = (letters.length - 1) * SLOT + GAP
+let x = 960 - width / 2
+letters.forEach((o, k) => { if (k && WORD[o.i - 1] === ' ') x += GAP; o.x = x; x += SLOT })
+letters.forEach((o, k) => {
+  const d = document.createElement('div'), last = k === letters.length - 1, c = last ? ['#B33024', 'rgba(255,236,214,.75)'] : COLS[k % 4]
+  d.className = 'tg'; d.textContent = o.ch; d.style.setProperty('--cl', c[0]); d.style.setProperty('--hem', c[1]); if (last) d.style.color = '#FFF6EE'
+  d.append(document.createElement('i')); box.append(d); o.d = d
+})
+const N = letters.length, LAST = letters[N - 1]
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const easeOut = p => 1 - Math.pow(1 - p, 3)
+const TC = 1.62, END = 2.35
+const poleY = (x, sag) => { const u = (x - (X0 + X1) / 2) / ((X1 - X0) / 2); return Y0 + sag * (1 - u * u) }
+const sagAt = t => {
+  let n = 0
+  for (let k = 0; k < N - 1; k++) n += clamp((t - (.08 + k * .12) - .25) / .2)
+  let s = 4 + n * 1.1
+  if (t > TC) { const u = t - TC; s += 10 * (1 - Math.exp(-5 * u)) + 15 * Math.exp(-3.4 * u) * Math.sin(10 * u) }
+  return s
+}
+const drawPole = sag => {
+  let d = ''
+  for (let xx = X0; xx <= X1; xx += 40) d += (d ? 'L' : 'M') + xx + ' ' + poleY(xx, sag).toFixed(1)
+  bam.setAttribute('d', d); nodes.setAttribute('d', d); sh.setAttribute('d', d); sh.setAttribute('transform', 'translate(-12 16)')
+  brs.forEach(b => b.setAttribute('y', (Y0 - 30).toFixed(1)))
+}
+const place = (o, x, y, rot, op) => { o.d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`; o.d.style.opacity = op }
+const BEAK = { x: 12, y: 74 }   /* Peggy mirrored: her peg-beak's tip in the 170 px image */
+const pose = t => {
+  const sag = sagAt(t)
+  drawPole(sag)
+  for (let k = 0; k < N - 1; k++) {
+    const o = letters[k], q = clamp((t - (.08 + k * .12)) / .55), y = poleY(o.x, sag) + 6
+    if (q <= 0) { o.d.style.opacity = 0; continue }
+    const drop = q < .45 ? -90 * (1 - easeOut(q / .45)) : 0, rot = 14 * Math.exp(-5 * q) * Math.cos(11 * q) * (q < 1 ? 1 : 0)
+    place(o, o.x, y + drop, (k % 2 ? 1 : -1) * rot, clamp(q * 6))
+  }
+  /* Peggy: flies in from the top right with the last tag, clips it at TC, hops to the pole's end and nods */
+  const ly = poleY(LAST.x, sag) + 6
+  if (t < .92) { bird.style.opacity = 0; nod.style.opacity = 0; LAST.d.style.opacity = 0 }
+  else if (t < TC) {
+    const q = clamp((t - .92) / (TC - .92)), e = 1 - Math.pow(1 - q, 2.2)
+    const bx = 2080 + (LAST.x - 2080) * e, by = 40 + (ly - 40) * e - 120 * Math.sin(Math.PI * e) * (1 - e)
+    const flap = Math.sin(t * 46) * 7
+    bird.style.opacity = 1; nod.style.opacity = 0
+    bird.style.transform = `translate(${(bx - BEAK.x).toFixed(1)}px,${(by - BEAK.y - 18).toFixed(1)}px) scaleX(-1) rotate(${(flap - 8 * (1 - q)).toFixed(1)}deg)`
+    place(LAST, bx, by - 8, 6 * Math.sin(t * 9), 1)
+  } else {
+    place(LAST, LAST.x, ly, 9 * Math.exp(-4 * (t - TC)) * Math.sin(12 * (t - TC)), 1)
+    const q = clamp((t - TC - .06) / .34), px = LAST.x + 40 + (1700 - LAST.x - 40) * easeOut(q)
+    const perch = poleY(Math.min(px, X1 - 30), sag) - 148, hop = -90 * Math.sin(Math.PI * q)
+    const img = q >= 1 && t > TC + .5 ? nod : bird
+    bird.style.opacity = img === bird ? 1 : 0; nod.style.opacity = img === nod ? 1 : 0
+    img.style.transform = `translate(${(px - 85).toFixed(1)}px,${(perch + hop).toFixed(1)}px) scaleX(-1)`
+  }
+}
+let raf = 0, played = false
+const show = mode => {
+  cancelAnimationFrame(raf)
+  played = mode !== 'empty'
+  if (mode !== 'play') return pose(mode === 'done' ? END + 2 : -1)
+  const t0 = performance.now()
+  const tick = () => { const t = (performance.now() - t0) / 1000; pose(t); if (t < END + 1.2) raf = requestAnimationFrame(tick) }
+  pose(0); raf = requestAnimationFrame(tick)
+}
+pose(-1)
+BLK.stop('s0')
+Deck.on('s0', {
+  steps: 1,
+  set: (n, ctx) => show(n ? (ctx.animate ? 'play' : 'done') : 'empty'),
+  enter: (_, ctx) => { if (ctx.from === 1) show('done') },
+  next: () => { if (!played) { Deck.step('s0', 1); return true } },
+  final: () => show('done'),
+})
+</script>

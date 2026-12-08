@@ -1,0 +1,43 @@
+<!-- 1 · The felt problem, two-sided. Two poles, two people: what each one is thinking gets pegged out left to right, and
+     the last piece on each pole has slipped a peg (left out, gone quiet). Marker on "push". -->
+<section class="slide" id="s1" aria-label="You'd save Kai a seat. You don't want to push.">
+  <h1 class="hl two">You'd save Kai a seat.<br>You don't want to <span class="mk draw">push</span>.</h1>
+
+  <div class="pole" style="left:90px;top:372px;width:1740px"></div>
+  <div class="cloth dark hang who" style="left:110px;top:381px;width:210px;--t:.05"><i class="pg c"></i><b class="big">Jie Wen</b></div>
+  <div class="cloth hang" style="left:390px;top:381px;width:430px;--t:.15"><i class="pg l"></i><i class="pg r"></i><span class="lbl">Kai texts</span><span class="big">“skip lunch today ya”</span></div>
+  <div class="arw" style="left:836px;top:452px"><svg viewBox="0 0 56 24"><path d="M2 12H50M40 3l11 9-11 9"/></svg></div>
+  <div class="cloth sky hang" style="left:910px;top:381px;width:410px;--t:.27"><i class="pg l"></i><i class="pg r"></i><span class="big">advice? company? space?</span></div>
+  <div class="arw" style="left:1336px;top:452px"><svg viewBox="0 0 56 24"><path d="M2 12H50M40 3l11 9-11 9"/></svg></div>
+  <div class="cloth pink hang slip" style="left:1410px;top:381px;width:400px;--t:.39"><i class="pg l"></i><i class="pg r"></i><span class="big">leaves Kai off the lunch plan</span></div>
+
+  <div class="pole" style="left:90px;top:640px;width:1740px"></div>
+  <div class="cloth dark hang who" style="left:110px;top:649px;width:210px;--t:.2"><i class="pg c"></i><b class="big">Kai</b></div>
+  <div class="cloth hang" style="left:390px;top:649px;width:430px;--t:.3"><i class="pg l"></i><i class="pg r"></i><span class="big">“don't want to be a burden”</span></div>
+  <div class="arw" style="left:836px;top:700px"><svg viewBox="0 0 56 24"><path d="M2 12H50M40 3l11 9-11 9"/></svg></div>
+  <div class="cloth sky hang" style="left:910px;top:649px;width:410px;--t:.42"><i class="pg l"></i><i class="pg r"></i><span class="big">goes quiet</span></div>
+  <div class="arw" style="left:1336px;top:700px"><svg viewBox="0 0 56 24"><path d="M2 12H50M40 3l11 9-11 9"/></svg></div>
+  <div class="cloth pink hang slip" style="left:1410px;top:649px;width:400px;--t:.54"><i class="pg l"></i><i class="pg r"></i><span class="big">stops being invited</span></div>
+
+  <div class="answer cloth red hang" style="--t:.75"><i class="pg l"></i><i class="pg r"></i><b>Care Label:</b> a tag that tells friends what helps.</div>
+  <div class="dd">Dramatised demo</div>
+  <aside class="notes"><b>Say</b> Meet Kai and Jie Wen. Kai texts "skip lunch today ya". Jie Wen wants to help, but advice? company? space? Pushing feels wrong, so next time Kai's left off the plan. Kai doesn't want to be a burden, goes quiet, and stops being invited. Care Label is a tag that tells friends what helps.
+    <br><b>Note</b> Kai and Jie Wen are fictional; every chat is scripted.</aside>
+</section>
+
+<style>
+#s1{--field:var(--f1)}
+#s1 .cloth{min-height:128px;display:flex;flex-direction:column;justify-content:center}
+#s1 .who{min-height:112px;align-items:center}
+#s1 .arw{color:#2B2620;width:58px;height:26px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+#s1 .slip{transform-origin:24px 0;transform:rotate(5deg)}
+#s1 .slip .pg.r{top:-10px;transform:rotate(28deg)}
+#s1.play .slip{animation:hang .62s cubic-bezier(.3,.7,.3,1) calc(var(--t)*1s) backwards,s1-slip .5s cubic-bezier(.3,1.6,.5,1) calc(var(--t)*1s + .7s) backwards}
+@keyframes s1-slip{from{transform:rotate(0)}}
+#s1 .answer{left:300px;top:900px;width:1320px;padding:26px 40px 36px;font:600 46px/1.1 var(--f);text-align:center}
+#s1 .answer b{font-weight:700}
+</style>
+
+<script>
+BLK.stop('s1')
+</script>

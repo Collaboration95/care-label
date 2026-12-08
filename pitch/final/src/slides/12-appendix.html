@@ -1,0 +1,120 @@
+<!-- Appendix (Q&A backup, never in the spoken path): ten cotton tags in a drawer of deep olive. Keys 1–9 and 0 open a
+     card: one small diagram or table, at most three short lines, the source. Esc or → closes. -->
+<section class="slide appendix" id="s12">
+  <h2>Appendix</h2>
+  <div class="tiles">
+    <button class="tile-q" data-card="1"><span class="k">1</span><div><b>Where the numbers come from</b><span>Every figure, its study and page.</span></div></button>
+    <button class="tile-q" data-card="2"><span class="k">2</span><div><b>Isn't this just ChatGPT?</b><span>The model only tidies the owner's own ramble; the friend never talks to an AI.</span></div></button>
+    <button class="tile-q" data-card="3"><span class="k">3</span><div><b>What if someone is in crisis?</b><span>A heavy ramble never becomes a tag; human help opens.</span></div></button>
+    <button class="tile-q" data-card="4"><span class="k">4</span><div><b>Data and consent</b><span>No accounts, no server database; tags stay on the phone.</span></div></button>
+    <button class="tile-q" data-card="5"><span class="k">5</span><div><b>How is it different?</b><span>Others give everyone tips or train a few; a tag gives any friend this person's words.</span></div></button>
+    <button class="tile-q" data-card="6"><span class="k">6</span><div><b>How will you know it worked?</b><span>The person who received the invitation says so.</span></div></button>
+    <button class="tile-q" data-card="7"><span class="k">7</span><div><b>Who pays?</b><span>Est. ≈ S$300 month one, ~S$0.01 a label (illustrative), S$0 hosting (free tier).</span></div></button>
+    <button class="tile-q" data-card="8"><span class="k">8</span><div><b>What if the tag says leave me alone?</b><span>The footer says ask what helps today; danger, call 995.</span></div></button>
+    <button class="tile-q" data-card="9"><span class="k">9</span><div><b>Who has agreed?</b><span>No one yet: host and copy review are proposed.</span></div></button>
+    <button class="tile-q" data-card="10"><span class="k">0</span><div><b>Links</b><span>Live app, scripted demo, code.</span></div></button>
+  </div>
+
+  <div class="acard" data-card="1"><h3>Where the numbers come from</h3>
+    <table class="tb">
+      <tr><td>94.1% aware (Beyond the Label FY2025 programme participants)</td><td>as cited in the official problem statement; press: The Flux Media (2,087 participants)</td></tr>
+      <tr><td>35.1% of 940 students, 14–18</td><td>Pang et al. 2017, BMJ Open, Table 4 · doi 10.1136/bmjopen-2017-016432 (surveyed 2016)</td></tr>
+      <tr><td>stigma, self-reliance, help as weakness</td><td>Chua &amp; Lee 2024, NUS FASS · doi 10.1080/29949769.2024.2442577</td></tr>
+      <tr><td>campaigns alone would not be effective; peers as touchpoints</td><td>National Mental Health and Well-Being Strategy 2023, p. 22 and p. 5</td></tr>
+      <tr><td>intended responses up; measured helping not significantly improved at 12 months</td><td>Hart et al. 2022, BMC Public Health · doi 10.1186/s12889-022-13554-6</td></tr>
+      <tr><td>peer-led disclosure support reduced stigma stress</td><td>Mulfinger et al. 2018, JCPP · doi 10.1111/jcpp.12853</td></tr>
+      <tr><td>"Handle with Care" care-label activity</td><td>PIAL (Parenting: It's a Life), Iowa State University curriculum, p. 1</td></tr>
+      <tr><td>"what helps" fields (inspiration only)</td><td>WRAP supporter worksheet; Cook 2012</td></tr>
+    </table></div>
+
+  <div class="acard" data-card="2"><h3>Isn't this just ChatGPT?</h3>
+    <div class="flow"><span class="b">ramble, 30 s</span><i></i><span class="b red">safety check</span><i></i><span class="b">one model call fills fixed fields, keeping the owner's phrasing</span><i></i><span class="b red">full draft checked again</span><i></i><span class="b">owner approves every line</span></div>
+    <p>The friend never talks to an AI: they see an image in a chat they already use.</p>
+    <p>Ready-made tags and the paper kit work with no AI at all.</p>
+    <p class="s">FAQ 1 · repo: server/api.mjs, src/safety.ts</p></div>
+
+  <div class="acard" data-card="3"><h3>What if someone is in crisis?</h3>
+    <div class="flow"><span class="b">on-device pre-screen</span><i></i><span class="b red">risk check of the full draft</span><i></i><span class="b">danger, unclear, failed or timed out</span><i></i><span class="b grey">no tag · Peggy goes still · help opens</span></div>
+    <p>995 first, then SOS 1767, SOS CareText WhatsApp 9151 1767, mindline 1771 (WhatsApp +65 6669 1771).</p>
+    <p>A passing check can't prove someone is safe, so every tag carries "Danger now? Call 995." and "talk to a person now" is on every screen.</p>
+    <p class="s">FAQ 2 · repo: src/safety.ts, CONTRACT</p></div>
+
+  <div class="acard" data-card="4"><h3>Data and consent</h3>
+    <div class="flow"><span class="b">tags, names, Did-it taps: stay on the phone</span><i></i><span class="b">an image (link keeps the tag after #, never sent to the server)</span><i></i><span class="b">the friend's chat</span></div>
+    <p>No accounts, no server database; only the owner's own ramble goes to the model in live mode, and owners are told to leave other names out.</p>
+    <p>Ages 13–17: consent follows PDPC guidance with the host's data-protection lead, with guardian consent where understanding is insufficient.</p>
+    <p class="s">FAQ 6 · pilot plan §8</p></div>
+
+  <div class="acard" data-card="5"><h3>How is it different?</h3>
+    <table class="tb">
+      <tr><td>Beyond the Label half steps</td><td>everyday actions, for everyone</td></tr>
+      <tr><td>MOE Peer Support Leaders · HPB-trained IHL peer supporters</td><td>a selected, trained few</td></tr>
+      <tr><td>Empact Chat Circles</td><td>scheduled chats with volunteer listeners</td></tr>
+      <tr><td>Kognito Friend2Friend</td><td>role-play simulation</td></tr>
+      <tr><td>mindline 1771 · SOS</td><td>professional help</td></tr>
+      <tr><td>PIAL × Iowa State "Handle with Care"</td><td>a one-off class worksheet (where the care-label idea comes from)</td></tr>
+      <tr class="me"><td>Care Label</td><td>one friend's own words, in the chat, and we ask whether a friend acted</td></tr>
+    </table>
+    <p class="s">FAQ 10 · PACK §7</p></div>
+
+  <div class="acard" data-card="6"><h3>How will you know it worked?</h3>
+    <div class="flow"><span class="b">wk 1 · co-review copy: Impart (proposed) + young people with lived experience</span><i></i><span class="b">wk 2 · 10-min session, ~40 consenting participants</span><i></i><span class="b">wk 3–4 · ask the person invited</span></div>
+    <p>Whole CCAs or intakes randomised: Care Label vs a generic tip card. Both arms: "In the past 14 days, did your friend offer company or invite you again in a way you wanted?"</p>
+    <p>Yes · No · No opportunity · Unwelcome · Prefer to skip, reported with denominators by arm.</p>
+    <p class="s">FAQ 11 · pilot plan §8 (proposed)</p></div>
+
+  <div class="acard" data-card="7"><h3>Who pays? (estimates)</h3>
+    <table class="tb num">
+      <tr><td>printing</td><td>≈ S$180</td></tr><tr><td>model tests</td><td>≤ S$15</td></tr><tr><td>materials + refreshments</td><td>≈ S$105</td></tr>
+      <tr class="me"><td>month one</td><td>≈ S$300</td></tr><tr><td>per stitched label (illustrative)</td><td>S$0.01 · 1,000 ≈ S$10</td></tr><tr><td>static hosting</td><td>S$0 (free tier)</td></tr>
+    </table>
+    <p>The paper kit is reusable at the next intake; we would ask PAYM about local funding and look at the NYC microgrant (eligibility to verify).</p>
+    <p class="s">FAQ 9 · pilot plan §8</p></div>
+
+  <div class="acard" data-card="8"><h3>What if the tag says leave me alone?</h3>
+    <div class="flow"><span class="b">“Everyday preference. Ask what helps today. Danger now? Call 995.”</span></div>
+    <p>A tag never overrides getting help: every reader is told to ask what helps today and to call 995 in danger.</p>
+    <p>The facilitator guide carries: "If I'm quiet much longer than usual, or you're worried, check in today and loop someone in."</p>
+    <p class="s">FAQ 3 · app copy (tag footer)</p></div>
+
+  <div class="acard" data-card="9"><h3>Who has agreed?</h3>
+    <div class="flow"><span class="b">host (proposed): PAYM Sengkang East Youth Network, Rivervale CC</span><i></i><span class="b">copy review (proposed): Impart</span></div>
+    <p>No one yet. Week one is outreach and co-review with young people with lived experience.</p>
+    <p class="s">FAQ 8 · pilot plan §8</p></div>
+
+  <div class="acard" data-card="10"><h3>Links</h3>
+    <table class="tb">
+      <tr><td>live app</td><td>care-label.54-251-104-130.sslip.io</td></tr>
+      <tr><td>scripted demo</td><td>…/?demo=1&amp;clean=1 · Stage view …/?stage=1</td></tr>
+      <tr><td>code</td><td>github.com/Collaboration95/care-label</td></tr>
+    </table>
+    <p class="s">BRIEF · Links</p></div>
+</section>
+
+<style>
+#s12{--field:var(--f12)}
+#s12 h2{left:100px;right:auto;top:60px;text-align:left}
+#s12 .tiles{position:absolute;left:100px;right:100px;top:200px;margin:0;grid-template-columns:repeat(5,1fr);gap:30px}
+#s12 .tile-q{background:var(--cotton);border:5px solid var(--ink);box-shadow:var(--sh-solid);border-radius:24px;min-height:340px;padding:24px 26px;position:relative;font-family:var(--f);justify-content:flex-start;gap:16px}
+#s12 .tile-q::before{content:"";position:absolute;inset:9px;border:3px dashed var(--thread);border-radius:16px;pointer-events:none}
+#s12 .tile-q .k{font:400 30px/1 var(--disp);width:52px;height:52px;border-radius:50%;background:#FBE7E2;color:var(--thread-d);box-shadow:0 0 0 3px var(--thread-d) inset}
+#s12 .tile-q b{font:700 30px/1.1 var(--f);letter-spacing:0}
+#s12 .tile-q span:not(.k){font:500 24px/1.22 var(--f);color:var(--ink-2);margin-top:10px}
+#s12 .acard{background:var(--cotton);border:5px solid var(--ink);box-shadow:var(--sh-solid);font-family:var(--f)}
+#s12 .acard::before{content:"";position:absolute;inset:12px;border:3px dashed var(--thread);border-radius:18px;pointer-events:none}
+#s12 .acard h3{font:400 56px/1.05 var(--disp);color:var(--thread-d);margin-bottom:30px;letter-spacing:0}
+#s12 .acard p{font:500 30px/1.3 var(--f);color:var(--ink);margin-top:16px;max-width:1500px}
+#s12 .acard p.s{font-size:24px;color:var(--ink-2);margin-top:22px}
+#s12 .flow{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:8px 0 22px}
+#s12 .flow.fail{margin-top:-6px}
+#s12 .flow .b{font:600 27px/1.2 var(--f);border:3.5px solid var(--ink);border-radius:16px;padding:14px 20px;background:#fff;max-width:560px}
+#s12 .flow .b.red{border-color:var(--thread-d);background:#FBE7E2;color:var(--thread-d)}
+#s12 .flow .b.grey{border-color:#7A7F86;background:#ECEDEF}
+#s12 .flow i{width:44px;height:4px;background:var(--thread);position:relative}
+#s12 .flow i::after{content:"";position:absolute;right:-2px;top:-7px;border-left:12px solid var(--thread);border-top:9px solid transparent;border-bottom:9px solid transparent}
+#s12 .tb{border-collapse:collapse;width:100%;font:500 26px/1.25 var(--f)}
+#s12 .tb td{padding:11px 16px;border-bottom:2px dashed #DDD3C1;vertical-align:top}
+#s12 .tb td:first-child{font-weight:600;width:40%}
+#s12 .tb.num td:last-child{font-family:var(--disp);font-weight:400}
+#s12 .tb tr.me td{color:var(--thread-d);font-weight:700}
+</style>

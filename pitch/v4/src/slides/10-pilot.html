@@ -1,0 +1,48 @@
+<!-- 10 · Feasibility. The stitches lay out a four-week strip, one block a day: week 1 in linen (co-review), week 2 in
+     Peggy's red (the ten-minute session), weeks 3–4 in cream (the friend invited is asked). -->
+<section class="slide" id="s10">
+  <h2>We'd start with a paper kit<br>at a community centre.</h2>
+  <p class="wk w1 px">wk 1</p><p class="wk w2 px">wk 2</p><p class="wk w3 px">wk 3–4</p>
+  <div class="step s-1"><b>co-review copy</b><p>Impart + young people with lived experience</p></div>
+  <div class="step s-2"><b>ten-minute session</b><p>~40 students · CCAs randomised vs a tip card</p></div>
+  <div class="step s-3"><b>the recipient question</b></div>
+  <p class="host">Host: PAYM Sengkang East Youth Network, Rivervale CC (proposed)</p>
+  <div class="cost"><p><span class="px">≈ S$300</span>month one, est.</p><p><span class="px">S$0.01</span>a label, illustrative</p><p><span class="px">S$0</span>hosting, free tier</p></div>
+  <p class="same">Paper, presets and app all run the same tag.</p>
+  <aside class="notes"><b>Say</b>We'd start small with a paper kit. Week one, co-review the copy with Impart and young people with lived experience. Week two, a ten-minute session, about forty students, CCAs randomised against a tip card. Weeks three and four, we ask the friends invited. About three hundred dollars for the month; paper, presets and the app all run the same tag.<b>Caveats</b>Host and partners are proposed, not confirmed. Costs are estimates: ≈ S$180 printing, ≤ S$15 model tests, ≈ S$105 materials and refreshments; S$0.01 a label is illustrative. Consent via the host's data-protection lead.</aside>
+</section>
+
+<style>
+#s10{--field:var(--f10)}
+#s10 h2{font-size:84px}
+#s10 .wk{position:absolute;top:304px;font-size:40px;color:#FFE6A6}
+#s10 .w1{left:100px} #s10 .w2{left:540px} #s10 .w3{left:980px}
+#s10 .step{position:absolute;top:452px;width:400px}
+#s10 .s-1{left:100px} #s10 .s-2{left:540px} #s10 .s-3{left:980px;width:780px}
+#s10 .step b{display:block;font:700 36px/1.1 var(--f)}
+#s10 .step p{font:500 28px/1.2 var(--f);opacity:.85;margin-top:8px}
+#s10 .host{position:absolute;left:100px;top:640px;font:500 30px/1 var(--f);opacity:.9}
+#s10 .cost{position:absolute;left:100px;top:716px;display:flex;gap:80px;align-items:baseline}
+#s10 .cost p{font:500 30px/1 var(--f);display:flex;flex-direction:column;gap:12px}
+#s10 .cost .px{font-size:96px;color:#FFE6A6;line-height:.9}
+#s10 .same{position:absolute;left:100px;top:950px;font:600 34px/1 var(--f)}
+#s10.play .step{animation:enter .35s var(--ease) backwards}
+#s10.play .s-1{animation-delay:.3s} #s10.play .s-2{animation-delay:.55s} #s10.play .s-3{animation-delay:.8s}
+#s10.play :is(.host,.cost,.same){animation:enter .35s var(--ease) 1.05s backwards}
+</style>
+
+<script>
+SF.slide('s10', {
+  d: (q, x) => x / 1920 * .7,
+  cells: () => {
+    const out = []
+    /* 28 days, 2 × 2 each, a gap between days, a wider gap between weeks */
+    for (let w = 0; w < 4; w++) for (let d = 0; d < 7; d++) {
+      const c = 5 + w * 22 + d * 3, k = w === 0 ? 'linen' : w === 1 ? 'red' : 'cream'
+      out.push(...SF.rect(c, 19, 2, 2, k))
+    }
+    out[out.length - 1].tail = true
+    return out
+  },
+})
+</script>

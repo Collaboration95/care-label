@@ -1,0 +1,55 @@
+<!-- 6 · Safety and help-seeking. Still and calm: storm slate, no sunbird, no bounce. The red thread does not pull
+     through here; it lies slack and greyed along the bottom, like Still Peggy's limp thread, and carries on. A heavy
+     ramble never becomes a tag: the tag stays an empty, unstitched outline and the help card opens. Arrival: a slow
+     fade, nothing springs. The crisis numbers read from the back of the room. -->
+<section class="slide" id="s6">
+  <svg class="thr limp" data-still data-d="M-20 412 C 30 416 34 980 190 1008 C 700 1036 1400 1000 1940 990"></svg>
+  <h2>A heavy ramble opens human help, not a tag.</h2>
+  <div class="flow calm" style="--t:0">
+    <div class="heavy" aria-label="a heavy ramble, not quoted"><i></i><i></i><i></i></div>
+    <i class="arr"></i>
+    <div class="held"><span>no tag</span></div>
+    <i class="arr"></i>
+  </div>
+  <div class="nums calm" style="--t:.15">
+    <div><b>995</b><span>danger now</span></div>
+    <div><b>SOS 1767</b><span>24/7 call</span></div>
+    <div><b>mindline 1771</b><span>24/7</span></div>
+  </div>
+  <p class="wa calm" style="--t:.2">SOS CareText WhatsApp 9151 1767 · mindline WhatsApp +65 6669 1771</p>
+  <div class="foot calm" style="--t:.3">
+    <p class="tagfoot">Everyday preference. Ask what helps today. Danger now? Call 995.</p>
+    <p class="loop">Who I'd want looped in: <b>bringing in an adult is loyalty, not snitching.</b></p>
+  </div>
+  <div class="phone p11 calm" style="--w:372px;--t:.05"><img src="../assets/screens/13-still-screen.png" alt="Still Peggy beside Talk to someone now"></div>
+  <aside class="notes"><b>Say</b>Safety comes first. A safety check reads the ramble and the full draft, and again after any edit. If a ramble sounds heavy, it never becomes a tag. Peggy goes still and "Talk to someone now" opens: 995 for immediate danger, SOS 1767, SOS CareText on WhatsApp, mindline 1771. "Talk to a person now" is on every screen. And the tag has a "who I'd want looped in" line: bringing in an adult is loyalty, not snitching.<b>Caveat</b>Care Label is not therapy or diagnosis. It doesn't monitor chats or detect distress; a failed or uncertain check shows human help, never a tag.</aside>
+</section>
+
+<style>
+#s6{--field:var(--f6)}
+#s6 h2{left:90px;right:560px;top:80px;text-align:left;font-size:84px}
+#s6 .flow{position:absolute;left:96px;top:330px;z-index:2;display:flex;align-items:center;gap:0}
+#s6 .heavy{display:flex;flex-direction:column;gap:14px;background:#E9E6E1;border:4px solid var(--ink);border-radius:26px 26px 26px 8px;padding:26px 30px;width:300px;box-shadow:6px 7px 0 rgba(20,22,28,.45)}
+#s6 .heavy i{display:block;height:10px;border-radius:6px;background:#A7A9AE}
+#s6 .heavy i:nth-child(2){width:80%}
+#s6 .heavy i:nth-child(3){width:55%}
+#s6 .arr{width:70px;height:30px;position:relative}
+#s6 .arr::after{content:"";position:absolute;left:22px;top:50%;width:18px;height:18px;border:solid #E8EAEE;border-width:5px 5px 0 0;transform:translateY(-50%) rotate(45deg)}
+#s6 .held{width:250px;height:150px;border:4px dashed rgba(232,234,238,.7);border-radius:24px;display:grid;place-items:center;position:relative}
+#s6 .held::before{content:"";position:absolute;top:-24px;left:50%;width:84px;height:24px;margin-left:-42px;border:4px dashed rgba(232,234,238,.7);border-bottom:0;border-radius:12px 12px 0 0}
+#s6 .held span{font:500 28px/1 var(--f);color:rgba(240,242,245,.85)}
+#s6 .nums{position:absolute;left:96px;top:560px;z-index:2;display:flex;gap:44px;align-items:flex-end}
+#s6 .nums div{display:flex;flex-direction:column;gap:10px}
+#s6 .nums b{font:400 86px/1 var(--disp);color:#fff;text-shadow:0 5px 0 rgba(20,22,28,.4);white-space:nowrap}
+#s6 .nums span{font:500 28px/1 var(--f);color:rgba(240,242,245,.82)}
+#s6 .wa{position:absolute;left:96px;top:700px;z-index:2;font:600 30px/1.2 var(--f);color:rgba(244,245,247,.92)}
+#s6 .foot{position:absolute;left:96px;top:790px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+#s6 .tagfoot{font:700 28px/1 var(--f);color:var(--ink);background:var(--cotton);border:4px solid var(--ink);border-radius:14px;padding:14px 22px;position:relative}
+#s6 .tagfoot::before{content:"";position:absolute;inset:5px;border:2.5px dashed var(--thread);border-radius:9px}
+#s6 .loop{font:500 32px/1.2 var(--f);color:rgba(244,245,247,.9)}
+#s6 .loop b{font-weight:700;color:#fff}
+#s6 .p11{position:absolute;left:1440px;top:170px;z-index:2}
+/* arrival: a slow, plain fade. Nothing bounces on this slide. */
+#s6.play .calm{animation:s6-fade .7s ease-out calc(var(--t)*1s) backwards}
+@keyframes s6-fade{from{opacity:0}}
+</style>

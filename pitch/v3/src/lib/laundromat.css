@@ -1,0 +1,88 @@
+/* The 24-hour laundromat: the deck's world grammar.
+   .hsign      the headline as an enamel sign hung above the machines (navy enamel, white condensed letters, 4 screws)
+   .plate      a white enamel instruction plate (navy pinstripe, screws), the deck's card
+   .sticker    a coin-op cycle sticker (sunbird yellow, one corner lifting)
+   .port       a front-loader door: steel face plate, chrome ring, perforated drum, tinted glass. Content goes in .glass.
+               The drum turns one tumble on every forward slide change (the carry) and creeps round on the deck clock. */
+
+/* ---------- the wall: square tiles with grout, the tube light's wash from above ---------- */
+.slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(70% 46% at 74% -8%,rgba(255,251,226,.20),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.075) 0 2px,rgba(0,0,0,.07) 2px 4px,transparent 4px 108px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 2px,rgba(0,0,0,.07) 2px 4px,transparent 4px 108px);
+  background-position:0 0,0 30px,30px 0}
+/* the floor line: machines stand on a darker kick strip */
+.slide>.floor{position:absolute;left:0;right:0;bottom:0;height:46px;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,.26));box-shadow:0 -2px 0 rgba(255,255,255,.08)}
+
+/* ---------- type ---------- */
+.slide{font-family:var(--f)}
+.sign-t{font-family:var(--sign);font-weight:800;letter-spacing:-.005em}
+
+/* ---------- headline sign ---------- */
+.hsign{position:absolute;left:var(--pad-x);top:52px;z-index:3;display:inline-block;max-width:1240px;padding:26px 52px 32px 52px;border-radius:18px;
+  background:var(--enamel);color:#fff;
+  box-shadow:inset 0 0 0 11px var(--enamel),inset 0 0 0 13px rgba(255,255,255,.5),inset 0 3px 0 13px rgba(255,255,255,.08),0 24px 40px -22px rgba(0,0,0,.65),0 3px 0 rgba(0,0,0,.25)}
+.hsign h2{font-family:var(--sign);font-weight:800;font-size:var(--t-h2);line-height:.98;letter-spacing:-.01em;color:#fff;text-wrap:balance}
+.hsign .mk{--mk-c:var(--marker)}
+.hsign .mk path{stroke-width:7}
+/* two wires hold the sign from the ceiling */
+.hsign::before,.hsign::after{content:"";position:absolute;bottom:100%;width:3px;height:60px;background:linear-gradient(180deg,rgba(255,255,255,.0),rgba(220,230,232,.55))}
+.hsign::before{left:22%}.hsign::after{right:22%}
+
+/* ---------- screws (injected by laundromat.js into .hsign, .plate) ---------- */
+.scr{position:absolute;width:16px;height:16px;border-radius:50%;z-index:2;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#FFFFFF,#C9D2D6 45%,#7D8A91 100%);box-shadow:0 1px 1px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.18)}
+.scr::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:2px;margin-top:-1px;background:#4A565D;border-radius:2px;transform:rotate(var(--a,20deg))}
+.scr.tl{left:20px;top:20px}.scr.tr{right:20px;top:20px}.scr.bl{left:20px;bottom:20px}.scr.br{right:20px;bottom:20px}
+.chip{position:absolute;width:26px;height:18px;z-index:1;pointer-events:none;background:#2C3A44;border-radius:40% 60% 55% 45%/50% 40% 60% 50%;opacity:.55;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+
+/* ---------- white enamel plate ---------- */
+.plate{position:relative;background:var(--plate);color:var(--plate-ink);border-radius:20px;
+  box-shadow:inset 0 0 0 10px var(--plate),inset 0 0 0 13px var(--plate-ink),inset 0 0 0 14px rgba(20,35,58,.25),var(--sh-card)}
+.plate .sign-t{color:var(--plate-ink)}
+.no{flex:none;display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--thread);color:#fff;font:800 36px/1 var(--sign);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+
+/* ---------- coin-op sticker ---------- */
+.sticker{position:relative;display:inline-block;background:var(--sun);color:var(--ink-brand);border-radius:12px;padding:12px 20px 14px;font:800 30px/1.05 var(--sign);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 8px 16px -8px rgba(0,0,0,.45);transform:rotate(var(--rot,-1.5deg))}
+.sticker::after{content:"";position:absolute;right:0;top:0;width:22px;height:22px;border-radius:0 12px 0 0;background:linear-gradient(225deg,transparent 50%,rgba(0,0,0,.16) 51%,#FBE7A4 60%);}
+
+/* ---------- the porthole ---------- */
+.port{--d:600px;position:absolute;width:var(--d);height:var(--d);z-index:2}
+.port>.face{position:absolute;inset:calc(var(--d) * -.07);border-radius:calc(var(--d) * .2);
+  background:linear-gradient(160deg,#F3F6F6 0%,#D5DDE0 55%,#BAC6CB 100%);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 rgba(0,0,0,.1),0 34px 60px -30px rgba(0,0,0,.7),0 8px 18px -10px rgba(0,0,0,.4)}
+.port>.drum{position:absolute;inset:calc(var(--d) * .085);border-radius:50%;overflow:hidden;background:radial-gradient(circle,#66737C 0%,#3B464E 62%,#20282E 100%);animation:amb-drum 96s linear infinite}
+.port>.drum>.drum-t{position:absolute;inset:0}
+.port>.drum svg{position:absolute;inset:0;width:100%;height:100%}
+.slide.play .port>.drum>.drum-t{animation:tumble 1.1s cubic-bezier(.3,.05,.15,1) backwards}
+@keyframes tumble{from{transform:rotate(-360deg)}}
+@keyframes amb-drum{to{transform:rotate(360deg)}}
+.port .glass{position:absolute;inset:calc(var(--d) * .085);border-radius:50%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;
+  background:radial-gradient(circle at 50% 52%,rgba(7,15,32,.80) 0%,rgba(7,15,32,.70) 48%,rgba(7,15,32,.34) 76%,rgba(7,15,32,.18) 100%)}
+.port .shine{position:absolute;inset:calc(var(--d) * .085);border-radius:50%;pointer-events:none;z-index:3;
+  background:radial-gradient(60% 40% at 30% 18%,rgba(255,255,255,.16),transparent 70%),radial-gradient(30% 18% at 74% 86%,rgba(255,255,255,.06),transparent 70%);
+  box-shadow:inset 0 0 0 calc(var(--d) * .012) rgba(255,255,255,.12),inset 0 0 calc(var(--d) * .06) rgba(0,0,0,.55)}
+.port .ring{position:absolute;inset:0;border-radius:50%;z-index:4;pointer-events:none;
+  background:conic-gradient(from 210deg,#FDFEFE,#A3AFB5 18%,#EEF2F3 34%,#7E8B92 52%,#E3E9EB 70%,#98A5AB 86%,#FDFEFE);
+  -webkit-mask:radial-gradient(closest-side,transparent 82.6%,#000 83.2%);mask:radial-gradient(closest-side,transparent 82.6%,#000 83.2%);
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.port .ring::after{content:"";position:absolute;inset:calc(var(--d) * .03);border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.18),inset 0 0 0 2px rgba(255,255,255,.6)}
+.port .handle{position:absolute;z-index:5;right:calc(var(--d) * -.035);top:50%;width:calc(var(--d) * .07);height:calc(var(--d) * .24);margin-top:calc(var(--d) * -.12);border-radius:999px;
+  background:linear-gradient(90deg,#8D999F,#EEF2F3 45%,#A7B2B7);box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.port>.hinge{position:absolute;z-index:5;left:calc(var(--d) * -.03);width:calc(var(--d) * .07);height:calc(var(--d) * .09);border-radius:8px;background:linear-gradient(90deg,#7E8A90,#DDE3E5 50%,#8F9BA1);box-shadow:0 3px 6px rgba(0,0,0,.3)}
+.port>.hinge.a{top:24%}.port>.hinge.b{bottom:24%}
+.port.still>.drum,.port.still>.drum>.drum-t{animation:none!important}
+.port.still>.drum{filter:grayscale(1) brightness(.92)}
+
+/* the fluorescent tube, a moth that keeps it company, one flicker now and then */
+.tube{position:absolute;right:150px;top:0;width:560px;height:30px;z-index:1;pointer-events:none}
+.tube i{position:absolute;left:0;right:0;top:6px;height:12px;border-radius:999px;background:linear-gradient(180deg,#FFFFFF,#E9FBF4);box-shadow:0 0 22px 6px rgba(225,255,240,.45),0 0 70px 20px rgba(225,255,240,.16)}
+.tube b{position:absolute;left:-14px;right:-14px;top:2px;height:20px;border-radius:6px;background:linear-gradient(180deg,#B9C4C8,#8E9AA0);z-index:-1}
+.moth{position:absolute;left:0;top:0;width:18px;height:12px;z-index:1;pointer-events:none;opacity:.8}
+.moth svg{width:100%;height:100%;display:block}
+html.print .moth{display:none}
+
+/* small quiet qualifier ("Dramatised demo") */
+.qual{font:600 24px/1 var(--sign);letter-spacing:.01em;color:var(--ink-auto);opacity:.72}

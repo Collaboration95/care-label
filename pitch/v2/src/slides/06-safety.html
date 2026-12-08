@@ -1,0 +1,64 @@
+<!-- 6 · Safety, still and calm. Grey-violet rain on block 215; the washing has been pulled in, the poles are bare, no
+     birds, no train, no slipping peg. A heavy ramble (never quoted: shown as greyed scribble) never becomes a tag: the
+     pole stays empty, Peggy goes Still and "Talk to someone now" opens. The crisis numbers are the biggest thing on the
+     slide, in the app's order. Arrival: slow fades only. -->
+<section class="slide" id="s6" aria-label="A heavy ramble opens human help, not a tag.">
+  <h1 class="hl two">A heavy ramble opens<br>human help, not a tag.</h1>
+
+  <div class="say heavy fade" style="--t:0"><span class="lbl">a heavy ramble</span><i style="width:300px"></i><i style="width:250px"></i><i style="width:180px"></i></div>
+  <div class="arw a1 fade" style="--t:.15"><svg viewBox="0 0 56 24"><path d="M2 12H50M40 3l11 9-11 9"/></svg></div>
+  <div class="held fade" style="--t:.2">
+    <div class="pole bare" style="left:0;top:24px;width:300px"></div>
+    <i class="peg1"></i>
+    <span>no tag</span>
+  </div>
+  <div class="arw a2 fade" style="--t:.35"><svg viewBox="0 0 56 24"><path d="M2 12H50M40 3l11 9-11 9"/></svg></div>
+
+  <div class="nums fade" style="--t:.45">
+    <div class="n"><b class="num">995</b><span>immediate danger</span></div>
+    <div class="n"><b class="num">SOS 1767</b><span>24/7 call</span></div>
+    <div class="n"><b class="num">mindline 1771</b><span>24/7 call</span></div>
+  </div>
+  <div class="wa fade" style="--t:.55"><span>SOS CareText · WhatsApp 9151 1767</span><span>mindline · WhatsApp +65 6669 1771</span></div>
+  <div class="foot fade" style="--t:.65">
+    <div class="tf">Everyday preference. Ask what helps today. Danger now? Call 995.</div>
+    <div class="loop"><b>Who I'd want looped in:</b> bringing in an adult is loyalty, not snitching.</div>
+  </div>
+
+  <div class="bleed">
+    <div class="phone p13 fade" style="--w:400px;--t:.3"><img src="../assets/screens/13-still-screen.png" alt="Still Peggy, grey, beside Talk to someone now: Immediate danger · Call 995, Call SOS 1767, SOS CareText, Call mindline 1771"></div>
+  </div>
+  <aside class="notes"><b>Say</b> Safety comes first. A heavy ramble never becomes a tag. Peggy goes still and "Talk to someone now" opens: 995 for immediate danger, SOS 1767, SOS CareText, mindline 1771. Every tag ends with "Danger now? Call 995." And Kai can name who they'd want looped in: bringing in an adult is loyalty, not snitching.
+    <br><b>Note</b> Never quote the heavy ramble. The safety check runs on the ramble and on the full draft, again after edits; a failed or uncertain check shows human help, never a tag. "Talk to a person now" is on every screen. Never IMH 6389 2222.</aside>
+</section>
+
+<style>
+#s6{--field:var(--f6)}
+#s6 .say.heavy{left:100px;top:338px;width:500px;background:#ECEAF2;display:flex;flex-direction:column;gap:12px;padding:20px 30px 26px}
+#s6 .say.heavy::after{border-top-color:#ECEAF2}
+#s6 .say.heavy .lbl{font-size:28px;color:#5A5576;opacity:1}
+#s6 .say.heavy i{display:block;height:14px;border-radius:7px;background:#B9B5CC}
+#s6 .a1{left:640px;top:410px;color:#FFFFFF}
+#s6 .a2{left:1110px;top:410px;color:#FFFFFF}
+#s6 .held{position:absolute;left:730px;top:370px;width:320px;height:150px;z-index:2}
+#s6 .held .pole{filter:saturate(.5) brightness(.85)}
+#s6 .peg1{position:absolute;left:142px;top:6px;width:16px;height:48px;border-radius:4px;background:linear-gradient(90deg,#9C8A72,#C5B39A 45%,#A8967C);box-shadow:0 0 0 1.5px rgba(80,66,50,.5) inset}
+#s6 .held span{position:absolute;left:0;right:0;top:92px;text-align:center;font:600 30px/1 var(--f);color:#FFFFFF;opacity:.9}
+#s6 .nums{position:absolute;left:100px;top:560px;display:flex;gap:20px;z-index:2}
+#s6 .n{background:#FFFFFF;color:#2B2620;border-radius:22px;padding:24px 28px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 24px -10px rgba(14,18,30,.4)}
+#s6 .n .num{font-size:70px;white-space:nowrap}
+#s6 .n span{font:600 30px/1 var(--f);color:#5A5146}
+#s6 .n:first-child{background:#B33024;color:#FFFFFF}#s6 .n:first-child span{color:#FFE7E2}
+#s6 .wa{position:absolute;left:100px;top:752px;display:flex;gap:20px;z-index:2}
+#s6 .wa span{font:600 30px/1 var(--f);color:#2B2620;background:rgba(255,255,255,.88);border-radius:16px;padding:14px 22px}
+#s6 .foot{position:absolute;left:100px;top:850px;display:flex;flex-direction:column;gap:22px;z-index:2}
+#s6 .tf{align-self:flex-start;font:600 28px/1 var(--f);color:#2B2620;background:#FFFDF7;border:3px dashed #C4473B;outline:4px solid #2B2620;outline-offset:6px;border-radius:12px;padding:16px 22px;margin:8px 0 0 8px}
+#s6 .loop{font:500 32px/1.2 var(--f);color:#FFFFFF;text-shadow:0 1px 10px rgba(30,28,60,.7)}
+#s6 .loop b{font-weight:700}
+#s6 .p13{position:absolute;left:1480px;top:250px}
+#s6.play .fade{animation-duration:.7s}
+</style>
+
+<script>
+BLK.stop('s6')
+</script>

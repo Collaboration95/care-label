@@ -1,0 +1,76 @@
+<!-- 4 · Demo beat 1, the wow: the messy ramble tumbles in the drum as scraps; red threads run out of the glass from
+     the owner's own phrases into the tag's fields. Real screens 02 → 03 stand at the right. Arrival: the scraps tumble
+     and settle, Peggy pulls the needle, three threads draw one after another into the move and keep-jio-ing-me fields. -->
+<section class="slide" id="s4">
+  <div class="hsign"><h2>Spill messy. Peggy stitches it neat.</h2></div>
+  <div class="port" style="--d:600px;left:96px;top:330px"><div class="glass">
+    <span class="scrap a" data-k="a">idk when I'm sian I just go MIA,</span>
+    <span class="scrap b" data-k="b">don't lecture me,</span>
+    <span class="scrap c" data-k="c">just bring bubble tea and sit.</span>
+    <span class="scrap d" data-k="d">if I skip lunch still ask me again lah</span>
+  </div></div>
+  <img class="peggy" src="../assets/art/peggy-stitch.png" alt="">
+  <div class="tag">
+    <div class="hd">Care label · Kai</div>
+    <p class="mv" data-f="mv">“Bring bubble tea and sit. No lectures.”</p>
+    <div class="fld" data-f="kj"><b>Keep jio-ing me</b><p>If I skip lunch, ask again.</p></div>
+    <div class="fld" data-f="pd"><b>Please don't</b><p>Lecture me.</p></div>
+  </div>
+  <svg class="threads" viewBox="0 0 1920 1080" aria-hidden="true"><path class="draw t1" style="--t:.45;--d:.5s"/><path class="draw t2" style="--t:.65;--d:.5s"/><path class="draw t3" style="--t:.85;--d:.55s"/></svg>
+  <div class="phone p1 rise" style="--w:236px;--t:.1;--r:-4deg"><img src="../assets/screens/02-voice-ramble.png" alt="Ramble screen"></div>
+  <div class="phone p2 rise" style="--w:236px;--t:.25;--r:3deg"><img src="../assets/screens/03-stitch.png" alt="Stitched tag"></div>
+  <p class="qual">Dramatised demo</p>
+  <aside class="notes"><b>Say</b>Kai, on a calm day, rambles thirty seconds: "idk when I'm sian I just go MIA, don't lecture me, just bring bubble tea and sit." A safety check runs first. Then the model turns it into short lines in Kai's own phrasing: bubble tea becomes the move, "don't lecture me" becomes please don't, "still ask me again lah" becomes keep jio-ing me. Kai approves every line. Just vibes needs no AI.<b>Do</b>Live demo optional: ?demo=1&amp;clean=1. "Go MIA" is why a friend needs the tag, so it has no field of its own.</aside>
+</section>
+
+<style>
+#s4{--field:var(--f4)}
+#s4 .hsign{max-width:1700px}
+#s4 .glass{display:block}
+#s4 .scrap{position:absolute;max-width:330px;padding:12px 18px 14px;border-radius:14px;font:500 30px/1.18 var(--f);text-align:left;color:#2B2620;background:#F7F4EC;
+  box-shadow:0 10px 16px -8px rgba(0,0,0,.65),inset 0 -3px 0 rgba(0,0,0,.08);transform:rotate(var(--r))}
+#s4 .scrap.a{left:84px;top:62px;--r:-6deg;background:#E7DED0}
+#s4 .scrap.b{left:236px;top:170px;--r:5deg;white-space:nowrap;max-width:none}
+#s4 .scrap.c{left:40px;top:244px;--r:-3deg}
+#s4 .scrap.d{left:110px;top:350px;--r:4deg;max-width:300px}
+#s4.play .scrap{animation:scrap-in .9s cubic-bezier(.3,1.2,.4,1) backwards}
+#s4.play .scrap.b{animation-delay:.05s}#s4.play .scrap.c{animation-delay:.1s}#s4.play .scrap.d{animation-delay:.15s}
+@keyframes scrap-in{from{transform:translate(60px,-90px) rotate(calc(var(--r) + 140deg));opacity:0}35%{opacity:1}}
+#s4 .peggy{position:absolute;left:560px;top:252px;width:170px;height:170px;z-index:5}
+#s4 .tag{position:absolute;left:840px;top:300px;width:590px;padding:36px 42px 26px;border-radius:28px;background:#FBF6E9;color:#2B2620;box-shadow:0 30px 50px -26px rgba(0,0,0,.7)}
+#s4 .tag::before{content:"";position:absolute;inset:14px;border:4px dashed var(--thread);border-radius:18px;pointer-events:none}
+#s4 .hd{font:700 26px/1 var(--f);letter-spacing:.03em;text-transform:uppercase;color:#5A5246;margin-bottom:16px}
+#s4 .mv{font:700 38px/1.15 var(--f);padding:8px 0 16px;border-bottom:3px dashed #D8CDB4}
+#s4 .fld{padding:14px 0;border-bottom:3px dashed #D8CDB4}
+#s4 .fld:last-child{border-bottom:0}
+#s4 .fld b{display:block;font:700 24px/1 var(--f);letter-spacing:.03em;text-transform:uppercase;color:#5A5246;margin-bottom:8px}
+#s4 .fld p{font:500 30px/1.2 var(--f)}
+#s4.play .mv,#s4.play .fld[data-f]{animation:land .4s ease-out backwards}
+#s4.play .mv{animation-delay:.8s}#s4.play .fld[data-f="pd"]{animation-delay:1s}#s4.play .fld[data-f="kj"]{animation-delay:1.25s}
+@keyframes land{from{background:rgba(179,48,36,.18)}}
+#s4 .threads{position:absolute;inset:0;width:1920px;height:1080px;z-index:4;pointer-events:none;overflow:visible}
+#s4 .threads path{fill:none;stroke:var(--thread);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+#s4 .phone{position:absolute}
+#s4 .p1{left:1470px;top:300px;transform:rotate(-4deg)}
+#s4 .p2{left:1630px;top:420px;transform:rotate(3deg);z-index:2}
+#s4 .qual{position:absolute;left:1500px;bottom:58px}
+</style>
+
+<script>
+const el = document.getElementById('s4')
+const off = e => { let x = 0, y = 0; while (e && e !== el) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent } return [x, y] }
+// thread endpoints: from the right edge of each phrase scrap, out through the glass, into the field it became
+const link = [['c', 'mv', '.t1'], ['b', 'pd', '.t2'], ['d', 'kj', '.t3']]
+const draw = () => {
+  for (const [k, f, cls] of link) {
+    const s = el.querySelector(`.scrap[data-k="${k}"]`), t = el.querySelector(`[data-f="${f}"]`)
+    const [sx, sy] = off(s), [tx, ty] = off(t)
+    const x0 = sx + s.offsetWidth - 12, y0 = sy + s.offsetHeight / 2, x1 = tx - 6, y1 = ty + (f === 'mv' ? 40 : 56)
+    const p = el.querySelector(cls)
+    p.setAttribute('d', `M${x0} ${y0} C ${x0 + 160} ${y0 - 40}, ${x1 - 200} ${y1 + 60}, ${x1} ${y1}`)
+    p.style.setProperty('--len', (p.getTotalLength() + 2).toFixed(0))
+  }
+}
+draw()
+document.fonts?.ready.then(draw)
+</script>

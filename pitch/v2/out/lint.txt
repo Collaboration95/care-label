@@ -1,0 +1,6 @@
+slide 2: 84 words on the slide (budget ~45, hard max 60)
+slide 3: 75 words on the slide (budget ~45, hard max 60)
+slide 3: label/eyebrow: "Keep jio-ing me" (no labels on slides)
+slide 3: label/eyebrow: "Please don't" (no labels on slides)
+slide 7: 61 words on the slide (budget ~45, hard max 60)
+slide 10: 61 words on the slide (budget ~45, hard max 60)

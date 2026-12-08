@@ -1,0 +1,84 @@
+<!-- 4 · Demo beat 1, the stitch (and the answer to "the AI looks thin"). The real ramble screen, the ramble pulled out
+     as a messy note, and red threads that run from Kai's own phrases to three neat fields and on into a large, upright
+     real stitched screen (cropped to the tag). Each field on the screen lights as its thread lands. The carry thread is
+     one of them: in through the ramble phone, out of "just bring bubble tea and sit", through the move, into the app.
+     Threads cross on the way: the stitch reorders the ramble, it doesn't invent. Routes come from the measured layout. -->
+<section class="slide" id="s4">
+  <svg class="thr" data-needle data-dur="900" data-d="M-20 470 L 1940 560"></svg>
+  <svg class="thr fine t2" data-t="120" data-dur="480" data-d="M0 0"></svg>
+  <svg class="thr fine t3" data-t="260" data-dur="480" data-d="M0 0"></svg>
+  <svg class="thr fine t4" data-t="520" data-dur="420" data-d="M0 0"></svg>
+  <svg class="thr fine t5" data-t="640" data-dur="420" data-d="M0 0"></svg>
+  <h2>Spill messy.<br>Peggy stitches it neat.</h2>
+  <div class="phone p02 rise" style="--w:300px"><img src="../assets/screens/02-voice-ramble.png" alt="Ramble screen with Kai's words typed in"></div>
+  <div class="note" data-enter style="--t:.05">
+    <span class="ph p1">idk when I'm sian I just go&nbsp;MIA,</span>
+    <span class="ph p2 on">don't lecture me,</span>
+    <span class="ph p3 on">just bring bubble tea and sit.</span>
+    <span class="ph p4 on">if I skip lunch still ask me again lah</span>
+  </div>
+  <div class="tag fx move pop" style="--t:.3;--o:0 50%"><p>“Bring bubble tea and sit. No lectures.”</p></div>
+  <div class="tag fx keep pop" style="--t:.5;--o:0 50%"><p class="fl">KEEP JIO-ING ME</p><p>If I skip lunch, ask again.</p></div>
+  <div class="tag fx dont pop" style="--t:.7;--o:0 50%"><p class="fl">PLEASE DON'T</p><p>Lecture me.</p></div>
+  <div class="phone p03 rise" style="--w:450px;--t:.1">
+    <div class="screen"><img src="../assets/screens/03-stitch.png" alt="The stitched care label in the app: Sound like you?"></div>
+    <i class="lit l-move" style="--t:.8"></i><i class="lit l-keep" style="--t:.95"></i><i class="lit l-dont" style="--t:1.08"></i>
+  </div>
+  <div class="demo">Dramatised demo</div>
+  <aside class="notes"><b>Say</b>Here's Kai on a calm day. Kai rambles for thirty seconds, in Singlish: "idk when I'm sian I just go MIA, don't lecture me, just bring bubble tea and sit." (point at the threads) Peggy, our sunbird, stitches that into a tag, in Kai's words. "Bring bubble tea and sit. No lectures." "If I skip lunch, ask again." Peggy asks, "Sound like you?" Kai can edit every line, or skip typing and use a ready-made tag.<b>Do</b>On the demo phone: Ramble → Play example or speak → Stitch → Sound like you? → Looks right.<b>Why a model</b>A safety check runs first; then one model call turns the ramble into short editable lines that keep Kai's own phrasing, and the full draft is checked again. Ready-made tags and the paper kit need no AI at all.</aside>
+</section>
+
+<style>
+#s4{--field:var(--f4)}
+#s4 h2{left:90px;right:560px;top:58px;text-align:left;font-size:88px}
+#s4 .phone{position:absolute;z-index:2}
+#s4 .p02{left:60px;top:300px}
+#s4 .p03{left:1405px;top:70px}
+/* the stitched screen, cropped to the tag: image x 36–744 fills the screen width, from image y 290 (below the header), the island over a plain cotton band */
+#s4 .p03 .screen{position:relative;background:var(--cotton)}
+#s4 .p03 .screen img{position:absolute;width:461px;max-width:none;height:auto;left:-21px;top:-110px}
+#s4 .p03 .screen::before{content:"";position:absolute;left:0;right:0;top:0;height:62px;background:var(--cotton);z-index:1}
+#s4 .lit{position:absolute;left:30px;width:390px;z-index:3;border:4px solid var(--thread);border-radius:14px;background:rgba(200,57,43,.1);box-shadow:0 0 0 5px rgba(200,57,43,.18)}
+#s4 .l-move{top:287px;height:50px}
+#s4 .l-keep{top:343px;height:58px}
+#s4 .l-dont{top:411px;height:54px}
+#s4.play .lit{animation:s4-lit .3s ease-out calc(var(--t)*1s) backwards}
+@keyframes s4-lit{from{opacity:0;transform:scale(1.04)}}
+#s4 .note{position:absolute;left:390px;top:300px;width:480px;z-index:2;padding:30px 34px;background:#F7EEDC;color:var(--ink);border:3px solid var(--ink);border-radius:10px 26px 14px 22px;
+  transform:rotate(-1.6deg);box-shadow:6px 8px 0 rgba(30,22,16,.35)}
+#s4 .ph{display:block;font:500 33px/1.28 var(--f);color:var(--ink-2)}
+#s4 .ph+.ph{margin-top:12px}
+#s4 .ph.on{color:var(--thread-d);font-weight:600}
+#s4 .p1{transform:rotate(-1deg)} #s4 .p3{transform:rotate(1.2deg)} #s4 .p4{transform:rotate(-.6deg)}
+#s4 .fx{position:absolute;left:935px;width:420px;padding:24px 30px}
+#s4 .fx p{font:700 31px/1.2 var(--f)}
+#s4 .fx .fl{font:600 24px/1.1 var(--f);margin-bottom:8px;color:var(--ink-2)}
+#s4 .keep p:not(.fl),#s4 .dont p:not(.fl){font-weight:600}
+#s4 .move{top:330px}
+#s4 .keep{top:545px}
+#s4 .dont{top:760px}
+#s4 .demo{left:60px;right:auto}
+</style>
+
+<script>
+const el = document.getElementById('s4')
+const [carry, t2, t3, t4, t5] = el.querySelectorAll('svg.thr')
+const q = s => el.querySelector(s)
+const route = () => {
+  const A = Thread.at, note = q('.note'), mv = q('.move'), kp = q('.keep'), dn = q('.dont'), ph = c => q('.' + c)
+  const nr = A(note, 'r')[0] - 14
+  const y = c => A(ph(c), 'c')[1]
+  const [mvL, mvY] = A(mv, 'l'), [mvR] = A(mv, 'r'), [kpL, kpY] = A(kp, 'l'), [kpR] = A(kp, 'r'), [dnL, dnY] = A(dn, 'l'), [dnR] = A(dn, 'r')
+  // field rows on the cropped stitched screen: the centres of the lit boxes (phone top + box top + half height)
+  const p03 = q('.p03'), [phL] = A(p03, 'l'), top = A(p03, 'c')[1] - p03.offsetHeight / 2
+  const box = c => { const b = q('.' + c); return Math.round(top + b.offsetTop + b.offsetHeight / 2) }
+  const sMove = box('l-move'), sKeep = box('l-keep'), sDont = box('l-dont'), land = phL + 34
+  const c = (x0, y0, x1, y1, k = .45) => `C${Math.round(x0 + (x1 - x0) * k)} ${y0} ${Math.round(x1 - (x1 - x0) * k)} ${y1} ${x1} ${y1}`
+  Thread.set(carry, `M-20 470 C 200 470 300 ${y('p3')} 600 ${y('p3')} L ${nr} ${y('p3')} ${c(nr, y('p3'), mvL + 20, mvY + 18)} L ${mvR - 20} ${mvY + 18} ${c(mvR - 20, mvY + 18, land, sMove)} L 1800 ${sMove} C 1870 ${sMove} 1890 560 1940 560`)
+  Thread.set(t2, `M${nr} ${y('p2')} ${c(nr, y('p2'), dnL + 20, dnY + 12)}`)
+  Thread.set(t3, `M${nr} ${y('p4')} ${c(nr, y('p4'), kpL + 20, kpY + 12)}`)
+  Thread.set(t4, `M${kpR - 20} ${kpY + 12} ${c(kpR - 20, kpY + 12, land, sKeep)}`)
+  Thread.set(t5, `M${dnR - 20} ${dnY + 12} ${c(dnR - 20, dnY + 12, land, sDont)}`)
+}
+route(); document.fonts?.ready.then(route)
+</script>

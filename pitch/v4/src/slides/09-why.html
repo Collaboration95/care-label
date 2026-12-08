@@ -1,0 +1,38 @@
+<!-- 9 · Evidence. Three embroidery hoops; in each the stitches work one small motif: a ticked box (choice), a clock
+     face at lunch (timing), a speech bubble (their words). One line and one source under each. -->
+<section class="slide" id="s9">
+  <h2>Why we think it could help.</h2>
+  <div class="hoop" style="--d:400px;left:200px;top:250px"></div>
+  <div class="hoop" style="--d:400px;left:760px;top:250px"></div>
+  <div class="hoop" style="--d:400px;left:1320px;top:250px"></div>
+  <div class="why k1"><b>Choice</b><p>the owner decides what to share</p><small>Mulfinger 2018, small adolescent trial: peer-led support for disclosure decisions reduced stigma stress</small></div>
+  <div class="why k2"><b>Timing</b><p>the move is in the chat when the plan comes up</p><small>Hart 2022: intended responses improved; measured helping not significantly better at 12 months</small></div>
+  <div class="why k3"><b>Their words</b><p>what helps this friend, not tips for everyone</p><small>WRAP supporter worksheet</small></div>
+  <aside class="notes"><b>Say</b>Why we think it could help. Choice: the owner decides what to share; peer support for disclosure decisions reduced stigma stress. Timing: the move is already in the chat when plans come up; training improved intended responses, but measured helping wasn't significantly better a year later. Their words: what helps this one friend, an idea from the WRAP supporter worksheet.<b>Caveats</b>Mulfinger was a small adolescent trial; WRAP is inspiration only, no effect claim.</aside>
+</section>
+
+<style>
+#s9{--field:var(--f9)}
+#s9 .why{position:absolute;top:690px;width:540px;text-align:center}
+#s9 .k1{left:130px} #s9 .k2{left:690px} #s9 .k3{left:1250px}
+#s9 .why b{display:block;font:700 52px/1 var(--f);color:#FFE6A6}
+#s9 .why p{font:500 30px/1.2 var(--f);margin:14px 0 14px}
+#s9 .why small{display:block;font:500 22px/1.25 var(--f);opacity:.7}
+#s9.play .why{animation:enter .35s var(--ease) backwards}
+#s9.play .k1{animation-delay:.6s} #s9.play .k2{animation-delay:.8s} #s9.play .k3{animation-delay:1s}
+</style>
+
+<script>
+SF.slide('s9', {
+  d: (q, x) => x / 1920 * .5,
+  cells: () => [
+    /* choice: a box, ticked */
+    ...SF.frame(15, 18, 11, 11, 'cream'),
+    ...[[17, 23], [18, 24], [19, 25], [20, 24], [21, 23], [22, 22], [23, 21], [24, 20]].map(([c, r]) => ({ c, r, k: 'gold' })),
+    /* timing: a clock at lunch */
+    ...SF.ring(48, 22.5, 6, 'cream'), ...SF.line(48, 22, 48, 18, 'gold'), ...SF.line(48, 22, 51, 22, 'gold'),
+    /* their words: a speech bubble with three stitches */
+    ...SF.pattern(['.###########.', '#...........#', '#...........#', '#..#..#..#..#', '#...........#', '#...........#', '.#####.#####.', '......#.#....', '......##.....'], 70, 18, { '#': 'cream' }).map(q => (q.r === 21 && q.c > 70 && q.c < 82) ? { ...q, k: 'gold' } : q),
+  ],
+})
+</script>

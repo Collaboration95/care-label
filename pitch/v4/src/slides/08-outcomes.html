@@ -1,0 +1,39 @@
+<!-- 8 · PS-outcome mapping + the measure. The stitches become three cross-stitched numerals heading three columns, then
+     a 14-day strip (one 2 × 2 block a day), the window the friend invited is asked about. -->
+<section class="slide" id="s8">
+  <h2>Three outcomes.<br>The friend invited says if it worked.</h2>
+  <div class="col c1"><b>Respectful action</b><p>→ offer company in their words</p><small>barrier: uncertainty</small></div>
+  <div class="col c2"><b>Inclusive spaces</b><p>→ keep jio-ing me</p><small>barrier: stigma, leaving people out</small></div>
+  <div class="col c3"><b>Help as strength</b><p>→ who I'd want looped in</p><small>barrier: self-reliance</small></div>
+  <p class="qq">“In the past 14 days, did your friend offer company<br>or invite you again in a way you wanted?”</p>
+  <div class="chips"><span class="tagchip">Yes</span><span class="tagchip">No</span><span class="tagchip">No opportunity</span><span class="tagchip">Unwelcome</span><span class="tagchip">Prefer to skip</span></div>
+  <aside class="notes"><b>Say</b>Three outcomes from the problem statement. Respectful action: offer company in their words, against uncertainty. Inclusive spaces: keep jio-ing me, against leaving people out. Help as strength: who I'd want looped in, against self-reliance. And we measure it from the other side: the friend who was invited answers one question about the past 14 days.<b>Caveat</b>Same question in both arms of the pilot; proposed, not yet run.</aside>
+</section>
+
+<style>
+#s8{--field:var(--f8)}
+#s8 h2{font-size:84px}
+#s8 .col{position:absolute;top:262px;width:430px}
+#s8 .c1{left:240px} #s8 .c2{left:820px} #s8 .c3{left:1400px}
+#s8 .col b{display:block;font:700 40px/1.05 var(--f);min-height:84px}
+#s8 .col p{font:500 32px/1.2 var(--f);margin:12px 0 10px}
+#s8 .col small{display:block;font:500 26px/1.2 var(--f);opacity:.72}
+#s8 .qq{position:absolute;left:100px;top:680px;font:600 40px/1.25 var(--f)}
+#s8 .chips{position:absolute;left:100px;top:830px;display:flex;gap:18px}
+#s8 .chips .tagchip{font-size:30px}
+#s8.play .col{animation:enter .35s var(--ease) backwards}
+#s8.play .c1{animation-delay:.35s} #s8.play .c2{animation-delay:.55s} #s8.play .c3{animation-delay:.75s}
+#s8.play :is(.qq,.chips){animation:enter .35s var(--ease) 1.05s backwards}
+</style>
+
+<script>
+SF.slide('s8', {
+  d: 'wave-x',
+  cells: () => {
+    const out = [...SF.digits('1', 5, 13, { k: 'gold' }), ...SF.digits('2', 34, 13, { k: 'gold' }), ...SF.digits('3', 63, 13, { k: 'gold' })]
+    for (let d = 0; d < 14; d++) out.push(...SF.rect(5 + d * 3, 29, 2, 2, 'cream'))
+    out[out.length - 1].tail = true
+    return out
+  },
+})
+</script>

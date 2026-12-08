@@ -1,0 +1,44 @@
+<!-- 1 · The two-sided problem. The sign above the machines carries the claim; the drum holds last week's chat;
+     the white enamel plate shows both sides running down to the same empty seat. Arrival: the drum tumbles (carry),
+     the two bubbles drop into the glass, each side steps down, the yellow loop draws round "push". -->
+<section class="slide" id="s1">
+  <div class="hsign"><h2>You'd save Kai a seat.<br>You don't want to <span class="mk">push.</span></h2></div>
+  <div class="port" style="--d:540px;left:120px;top:390px"><div class="glass">
+    <div class="bub in pop" style="--t:.2;--o:0 100%"><span>skip lunch today ya</span><small>12:14</small></div>
+    <div class="bub out pop" style="--t:.45;--o:100% 100%"><span>ok! next time</span><small>12:16</small></div>
+  </div></div>
+  <div class="plate sides" data-enter style="--t:.1">
+    <div class="side"><b class="who sign-t">Jie Wen</b>
+      <span class="q" data-enter style="--t:.25">“skip lunch today ya”</span><i class="dn"></i>
+      <span class="ask sign-t" data-enter style="--t:.45">advice? company? space?</span><i class="dn"></i>
+      <span class="end sign-t" data-enter style="--t:.65">leaves Kai off the lunch plan</span></div>
+    <div class="side"><b class="who sign-t">Kai</b>
+      <span class="q" data-enter style="--t:.35">“don't want to be a burden”</span><i class="dn"></i>
+      <span class="ask sign-t" data-enter style="--t:.55">goes quiet</span><i class="dn"></i>
+      <span class="end sign-t" data-enter style="--t:.75">stops being invited</span></div>
+  </div>
+  <p class="answer" data-enter style="--t:.9"><b>Care Label:</b> a tag that tells friends what helps.</p>
+  <p class="qual" style="left:150px">Dramatised demo</p>
+  <aside class="notes"><b>Say</b>Meet Kai. Last week Kai texted Jie Wen, "skip lunch today ya." Jie Wen wants to help, but what helps: advice, company, or space? So Jie Wen leaves Kai off the next lunch plan. And Kai, not wanting to be a burden, goes quiet and stops being invited. Care Label is a tag that tells friends what helps.<b>Do</b>Kai and Jie Wen are fictional; every chat is scripted (dramatised demo).</aside>
+</section>
+
+<style>
+#s1{--field:var(--f1)}
+#s1 .bub{position:relative;max-width:330px;padding:16px 22px 12px;border-radius:24px;font:500 32px/1.15 var(--f);text-align:left;color:#2B2620;box-shadow:0 10px 18px -10px rgba(0,0,0,.6)}
+#s1 .bub small{display:block;margin-top:4px;font:600 22px/1 var(--f);color:#6B6458;text-align:right}
+#s1 .bub.in{align-self:flex-start;margin-left:56px;background:#F7F4EC;border-bottom-left-radius:8px}
+#s1 .bub.out{align-self:flex-end;margin-right:56px;margin-top:22px;background:#DCEBD2;border-bottom-right-radius:8px}
+#s1 .glass{align-items:stretch}
+#s1 .sides{position:absolute;left:780px;right:84px;top:360px;height:500px;display:grid;grid-template-columns:1fr 1fr;padding:44px 48px 40px;gap:40px}
+#s1 .side{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+#s1 .side+.side{padding-left:40px;border-left:3px dashed rgba(20,35,58,.2)}
+#s1 .who{font-size:46px;color:var(--thread);margin-bottom:4px}
+#s1 .q{font:500 32px/1.15 var(--f);background:#E9EEF0;border-radius:18px;padding:10px 18px}
+#s1 .ask{font-size:42px;font-weight:700}
+#s1 .end{font-size:42px;color:var(--thread)}
+#s1 .dn{width:3px;height:34px;margin-left:24px;background:var(--plate-ink);position:relative;opacity:.55}
+#s1 .dn::after{content:"";position:absolute;left:50%;bottom:-2px;width:12px;height:12px;border:solid var(--plate-ink);border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}
+#s1 .answer{position:absolute;left:780px;top:906px;font:500 40px/1.1 var(--f);color:var(--ink-auto)}
+#s1 .answer b{font:400 44px/1 var(--brandface)}
+#s1 .qual{position:absolute;bottom:60px}
+</style>

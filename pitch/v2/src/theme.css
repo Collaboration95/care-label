@@ -1,0 +1,94 @@
+/* Care Label · v2 "Laundry day, block 2xx". The field is the sky over one long HDB laundry façade (lib/20-block.js);
+   the colour journey is the hour: Saturday-morning blue → noon cyan → grey-violet rain (safety) → after-rain gold →
+   sunset → dusk teal with lit kitchens. Cards are washing pegged on bamboo poles; speech comes out of windows.
+   Fredoka 700 for headlines and text (the app's UI face), Titan One only for numerals and the wordmark. */
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Titan One";src:url("assets/fonts/titan-one-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+
+:root{
+  /* the sky at each stop's headline zone (the pan paints the real sky; these keep ink and print sane) */
+  --f0:#4E9FDF; --f1:#4A9EDF; --f2:#3C9BE0; --f3:#2A9ED6; --f4:#1E9ED2; --f5:#1FA3D4; --f6:#5B5880;
+  --f7:#6E80BC; --f8:#6C82BE; --f9:#6578B6; --page:#0E2430;
+  --accent:#B33024; --marker:#B33024; --deck-brand:#B33024; --deck-brand-2:#F2C94C;
+  --ink:#2B2620; --ink-2:#5A5146; --ink-3:#8B8174; --line:#E6DFD2; --soft:#F6F1E6;
+  --wood:#D0A978; --wood-2:#B98E5C; --bamboo:#CBB585; --olive:#7E8F3A; --olive-2:#5F6E28; --sun:#F2C94C; --thread:#B33024;
+  --f:Fredoka,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --n:"Titan One",Fredoka,system-ui,sans-serif;
+  --t-body:34px; --t-small:28px; --t-label:24px;
+  --sx:-12px; --sy:16px;   /* the sun's cast shadow on the wall: moves and lengthens with the hour */
+}
+body{font-family:var(--f)}
+.slide{font-family:var(--f);color:var(--ink-auto,#fff)}
+#s0,#s1,#s2{--sx:-12px;--sy:16px} #s3,#s4,#s5{--sx:-4px;--sy:18px} #s6{--sx:0px;--sy:10px}
+#s7,#s8{--sx:-18px;--sy:16px} #s9,#s10{--sx:-26px;--sy:14px} #s11,#s12{--sx:0px;--sy:12px}
+
+/* headline: in the sky, one claim */
+.hl{position:absolute;left:100px;top:62px;margin:0;font:700 96px/1.02 var(--f);letter-spacing:-.012em;color:var(--ink-auto);max-width:1720px;text-wrap:balance;z-index:3}
+.hl.two{font-size:92px}
+.num{font-family:var(--n);font-weight:400;letter-spacing:0;line-height:.9}
+
+/* the bamboo pole: nodes every 176 px, a cast shadow, steel brackets at both ends */
+.pole{position:absolute;height:18px;border-radius:9px;z-index:1;
+  background:repeating-linear-gradient(90deg,transparent 0 172px,rgba(110,84,40,.55) 172px 175px,rgba(255,240,200,.5) 175px 177px,transparent 177px 220px),
+    linear-gradient(180deg,#EFE2BB 0%,#D3BE8C 38%,#B59C64 82%,#9C8450 100%);
+  box-shadow:var(--sx) calc(var(--sy) * .8) 10px -4px rgba(18,26,34,.32)}
+.pole::before,.pole::after{content:"";position:absolute;top:-10px;width:10px;height:38px;border-radius:3px;background:linear-gradient(90deg,#55606A,#8E9AA4 50%,#4D5760);box-shadow:var(--sx) var(--sy) 8px -4px rgba(18,26,34,.3)}
+.pole::before{left:26px}.pole::after{right:26px}
+.pole.bare::before,.pole.bare::after{display:none}
+
+/* washing: a card is a cloth pegged to a pole. Cotton with a woven hem, a soft fold, the sun's shadow on the wall */
+.cloth{position:absolute;z-index:2;background:var(--cl,#FFFFFF);color:var(--ink);border-radius:3px 3px 12px 12px;padding:30px 30px 34px;
+  background-image:linear-gradient(90deg,rgba(40,30,20,.05),transparent 14%,transparent 64%,rgba(40,30,20,.06) 84%,transparent),
+    linear-gradient(0deg,transparent 18px,var(--hem,rgba(179,48,36,.55)) 18px 22px,transparent 22px 27px,var(--hem,rgba(179,48,36,.55)) 27px 29px,transparent 29px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),var(--sx) var(--sy) 18px -6px rgba(14,22,30,.34),calc(var(--sx) * .3) 3px 4px -1px rgba(14,22,30,.18)}
+.cloth.plain{background-image:linear-gradient(90deg,rgba(40,30,20,.05),transparent 14%,transparent 64%,rgba(40,30,20,.06) 84%,transparent)}
+.pg{position:absolute;top:-30px;width:15px;height:48px;border-radius:4px 4px 3px 3px;background:linear-gradient(90deg,#B98E5C,#E3C08F 45%,#C9A06A);box-shadow:0 0 0 1.5px rgba(110,80,40,.55) inset,var(--sx) 6px 6px -3px rgba(14,22,30,.3)}
+.pg::after{content:"";position:absolute;left:-2px;right:-2px;top:20px;height:4px;border-radius:2px;background:#8E99A2}
+.pg.l{left:22px}.pg.r{right:22px}.pg.c{left:calc(50% - 7px)}
+.cloth.dark{--cl:#2B3654;color:#FFF8EC;--hem:rgba(242,201,76,.8)}
+.cloth.sun{--cl:#F2C94C;--hem:rgba(126,143,58,.8)}
+.cloth.olive{--cl:#7E8F3A;color:#FFFDF2;--hem:rgba(242,201,76,.85)}
+.cloth.red{--cl:#B33024;color:#FFF6EE;--hem:rgba(255,236,214,.7)}
+.cloth.sky{--cl:#CFEAF6;--hem:rgba(43,54,84,.45)}
+.cloth.pink{--cl:#F7C8D2;--hem:rgba(179,48,36,.5)}
+.lbl{display:block;font:600 24px/1.15 var(--f);opacity:.78}
+.big{font:700 40px/1.12 var(--f)}
+.body{font:500 var(--t-body)/1.2 var(--f)}
+
+/* speech from a window: a bubble with a tail toward where it came from */
+.say{position:absolute;z-index:2;background:#FFFFFF;color:var(--ink);font:600 34px/1.2 var(--f);padding:20px 30px;border-radius:30px;
+  box-shadow:var(--sx) var(--sy) 18px -8px rgba(14,22,30,.34)}
+.say::after{content:"";position:absolute;left:34px;bottom:-16px;border:18px solid transparent;border-top-color:#FFFFFF;border-bottom:0;border-left-width:4px}
+.say.green{background:#DCEFD2}.say.green::after{border-top-color:#DCEFD2}
+
+/* an arrow between cloths on a pole */
+.arw{position:absolute;z-index:2;width:56px;height:24px;color:var(--ink-auto)}
+.arw svg{width:100%;height:100%;overflow:visible}
+.arw path{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+
+/* "Dramatised demo": small, quiet, ≥ 22 px */
+.dd{position:absolute;z-index:4;right:44px;bottom:30px;font:500 22px/1 var(--f);letter-spacing:.02em;color:#FFFFFF;background:rgba(18,26,36,.42);padding:9px 16px;border-radius:999px}
+
+/* phones on this deck: a warm-graphite bezel, a soft shadow on the wall */
+.phone{background:#1E1C1A;box-shadow:0 0 0 2px #3A3631 inset,var(--sx) calc(var(--sy) + 10px) 30px -10px rgba(10,16,24,.5)}
+.phone>img{background:#FFFDF7}
+
+/* arrival motion: washing is pegged on (drops, overshoots, settles); ambient sway on a wrapper */
+@keyframes hang{0%{transform:translateY(-70px) rotate(-5deg);opacity:0}25%{opacity:1}58%{transform:translateY(6px) rotate(1.6deg)}80%{transform:translateY(-1px) rotate(-.6deg)}100%{transform:none}}
+.slide.play .hang{transform-origin:50% 0;animation:hang .62s cubic-bezier(.3,.7,.3,1) calc(var(--t,0)*1s) backwards}
+@keyframes amb-sway{from{transform:rotate(-.45deg)}to{transform:rotate(.45deg)}}
+.sway{transform-origin:50% 0;animation:amb-sway var(--sw,5.2s) ease-in-out infinite alternate}
+@keyframes fadein{from{opacity:0}}
+.slide.play .fade{animation:fadein .5s ease calc(var(--t,0)*1s) backwards}
+@media print{.sway{animation:none}}
+html.print .sway{animation:none}
+
+/* things that bleed off the slide edge (a big phone rising from below) live in a clipping layer */
+.bleed{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+
+/* depth of field: behind the content the façade sits a touch soft and hazed, so washing in front reads first */
+.slide:not(#s0) .cy-pan::after{content:"";position:absolute;left:0;right:0;top:300px;bottom:0;z-index:50;backdrop-filter:blur(2.2px) saturate(.82);-webkit-backdrop-filter:blur(2.2px) saturate(.82);background:rgba(255,255,255,.08);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 60px);mask-image:linear-gradient(180deg,transparent 0,#000 60px)}

@@ -1,0 +1,51 @@
+<!-- 2 · Singapore needs. The drum fills to 94.1 % (awareness), while the two things that matter drain; the plate holds
+     the 35.1 % and NUS's three barriers. Arrival: water rises with the count-up, the two arrows drop, the loop draws round "weak". -->
+<section class="slide" id="s2">
+  <div class="hsign"><h2>Awareness is high.<br>Needing help still feels <span class="mk">weak.</span></h2></div>
+  <div class="port" style="--d:590px;left:100px;top:372px"><div class="glass">
+    <div class="water"><i class="wave"></i></div>
+    <div class="big sign-t"><span class="count" data-to="94.1" data-dec="1" data-from="60">94.1</span>%</div>
+    <div class="sub">of Beyond the Label programme participants</div>
+    <div class="sub s2">were aware of support and resources</div>
+    <div class="fall sign-t" data-enter style="--t:.7">positive attitudes <em>↓</em></div>
+    <div class="fall sign-t" data-enter style="--t:.85">willingness to seek help <em>↓</em></div>
+  </div></div>
+  <div class="plate stat" data-enter style="--t:.2">
+    <div class="n sign-t"><span class="count" data-to="35.1" data-dec="1" data-from="10">35.1</span>%</div>
+    <p class="who">of 940 Singapore students aged 14–18</p>
+    <p class="what">expected most friends to see them as <b>weak</b> if they thought they had a mental illness</p>
+  </div>
+  <div class="plate nus" data-enter style="--t:.4">
+    <span class="sticker" style="--rot:-2deg">stigma</span><span class="sticker" style="--rot:1.5deg">self-reliance</span><span class="sticker" style="--rot:-1deg">help as weakness</span>
+    <small>barriers to help-seeking</small>
+  </div>
+  <p class="src">Beyond the Label FY2025, as cited in the problem statement · Pang et al. 2017 · NUS FASS 2024 · 2023 National Mental Health and Well-Being Strategy: campaigns alone would not be effective</p>
+  <aside class="notes"><b>Say</b>In Beyond the Label's FY2025 programme, as cited in the problem statement, 94.1% were aware of support, yet attitudes and willingness to seek help both fell. In a school sample, 35.1% of 940 students expected friends to see them as weak. NUS names stigma, self-reliance and help as weakness; the national strategy says campaigns alone would not be effective.<b>Do</b>94.1% is programme participants as cited, not "Singapore youth", and not a verified trend. Pang 2017 = 2016 school sample.</aside>
+</section>
+
+<style>
+#s2{--field:var(--f2)}
+#s2 .glass{justify-content:flex-start;padding-top:62px}
+#s2 .water{position:absolute;left:0;right:0;bottom:0;height:94.1%;background:linear-gradient(180deg,rgba(94,196,214,.38),rgba(40,120,170,.5));z-index:-1}
+#s2 .wave{position:absolute;left:0;top:-14px;width:200%;height:28px;background:radial-gradient(14px 10px at 50% 100%,rgba(140,220,235,.55) 98%,transparent) 0 0/56px 28px repeat-x;animation:amb-wave 7s linear infinite}
+@keyframes amb-wave{to{transform:translateX(-50%)}}
+#s2.play .water{animation:fill-up .95s cubic-bezier(.3,.6,.3,1) .05s backwards}
+@keyframes fill-up{from{height:20%}}
+#s2 .big{font-size:136px;line-height:.9;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.4)}
+#s2 .sub{max-width:360px;font:500 27px/1.12 var(--f);color:#E3F4F7;margin-top:6px;text-wrap:balance}
+#s2 .sub.s2{margin-bottom:16px}
+#s2 .fall{font-size:33px;font-weight:700;color:#FFD889;line-height:1.25}
+#s2 .fall em{font-style:normal;display:inline-block;color:#FF9C7A;font-size:40px}
+#s2.play .fall em{animation:drop .5s cubic-bezier(.5,0,.8,.6) calc(var(--t)*1s + .3s) backwards}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}}
+#s2 .stat{position:absolute;left:780px;right:84px;top:370px;padding:40px 54px 44px;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:36px;row-gap:14px}
+#s2 .stat .n{font-size:156px;line-height:.86;color:var(--thread);flex:none}
+#s2 .stat p{font:500 34px/1.2 var(--f);text-wrap:balance}
+#s2 .stat .what{grid-column:1/3;font-size:33px;font-weight:600}
+#s2 .stat b{font-weight:700;color:var(--thread)}
+#s2 .nus{position:absolute;left:780px;right:84px;top:700px;padding:30px 54px;display:flex;align-items:center;gap:22px}
+#s2 .nus .sticker{font-size:38px}
+#s2 .nus small{margin-left:auto;font:700 26px/1 var(--sign);color:#5A6675}
+#s2 .nus small{margin-left:auto;font:700 26px/1 var(--sign);color:#5A6675}
+#s2 .src{position:absolute;left:780px;right:84px;top:890px;font:500 24px/1.3 var(--sign);color:var(--ink-auto);opacity:.82;text-wrap:balance}
+</style>

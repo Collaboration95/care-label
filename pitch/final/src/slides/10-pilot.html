@@ -1,0 +1,61 @@
+<!-- 10 · Feasibility. A ribbon of three woven labels, uncut, like a roll of care labels: week 1, week 2, weeks 3–4.
+     The red thread stitches along the ribbon's top edge as the timeline, then drops a string to the one hero: a cotton
+     price tag, est. ≈ S$300 for month one, that swings in on arrival. Everything else is small: where (proposed host),
+     the per-label and hosting costs, and "paper, presets, app: one tag" with a paper tag that stirs in a draught. -->
+<section class="slide" id="s10" data-amb>
+  <svg class="thr" data-needle data-d="M-20 600 C 50 600 70 330 150 330 L 1770 330 C 1850 330 1870 470 1940 470"></svg>
+  <h2>We'd start with a paper kit at a community centre.</h2>
+  <div class="ribbon">
+    <div class="lab" data-enter style="--t:.2"><b>Week 1</b><p class="w">co-review copy</p><p class="d">Impart (proposed) + young people with lived experience</p></div>
+    <div class="lab" data-enter style="--t:.4"><b>Week 2</b><p class="w">ten-minute session</p><p class="d">~40 students, CCAs randomised vs tip card</p></div>
+    <div class="lab" data-enter style="--t:.6"><b>Weeks 3–4</b><p class="w">ask the friend</p><p class="d">14-day question, same in both arms</p></div>
+  </div>
+  <div class="where" data-enter style="--t:.5">
+    <p class="cc">Rivervale CC <span>(proposed)</span></p>
+    <p class="d">host: PAYM Sengkang East Youth Network</p>
+  </div>
+  <div class="swing">
+    <i class="string"></i>
+    <div class="price">
+      <i class="eye"></i>
+      <p class="hero">est. ≈ S$<span class="count" data-to="300">300</span></p>
+      <p class="m1">month one</p>
+      <p class="sm">~S$0.01 a label (illustrative)</p><p class="sm">S$0 hosting (free tier)</p>
+    </div>
+  </div>
+  <aside class="notes"><b>Say</b>We'd start small. Week one, we'd ask Impart and young people with lived experience to review the wording. Week two, a ten-minute session with about forty students at Rivervale CC, with PAYM Sengkang East as our proposed host. Weeks three and four, we ask the recipients. We estimate about three hundred dollars for the first month, and about a cent per stitched label.<b>Caveat</b>PAYM Sengkang East Youth Network and Impart are proposed partners, not confirmed. Costs are estimates: ≈ S$180 printing, ≤ S$15 model tests, ≈ S$105 materials and refreshments; S$0.01 a label is illustrative; static hosting free within a free tier. Paper, presets and the app all make the same tag.</aside>
+</section>
+
+<style>
+#s10{--field:var(--f10)}
+#s10 .ribbon{position:absolute;left:120px;right:120px;top:296px;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);background:var(--cotton);color:var(--ink);
+  border:5px solid var(--ink);border-radius:18px;box-shadow:var(--sh-solid);padding-top:44px}
+#s10 svg.thr{z-index:3}
+#s10 .ribbon::before{content:"";position:absolute;left:12px;right:12px;bottom:12px;border-bottom:3.5px dashed var(--thread)}
+#s10 .lab{padding:14px 40px 40px;min-height:210px}
+#s10 .lab+.lab{border-left:3px dashed #CFC4AF}
+#s10 .lab b{font:400 46px/1 var(--disp);color:var(--thread-d)}
+#s10 .w{font:600 32px/1.15 var(--f);margin-top:12px}
+#s10 .d{font:500 26px/1.2 var(--f);color:var(--ink-2);margin-top:8px}
+#s10 .where{position:absolute;left:120px;top:660px;z-index:2;color:var(--ink);background:var(--cotton);border:5px solid var(--ink);border-radius:24px;padding:30px 38px 32px;box-shadow:var(--sh-solid)}
+#s10 .cc{font:400 54px/1 var(--disp);color:var(--thread-d)}
+#s10 .cc span{font:600 30px/1 var(--f);color:var(--ink-2)}
+#s10 .where .d{color:var(--ink-2);margin-top:12px;font-size:28px}
+#s10 .one{display:flex;align-items:center;gap:14px;font:600 30px/1 var(--f);margin-top:26px;padding-top:22px;border-top:3px dashed #DDD3C1}
+#s10 .ptag{width:34px;height:46px;flex:none;background:#F3EADA;border:3px solid var(--ink);border-radius:4px 4px 8px 8px;position:relative;transform-origin:50% 0;animation:amb-s10tag 5.5s ease-in-out infinite}
+#s10 .ptag::after{content:"";position:absolute;left:50%;top:5px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink)}
+@keyframes amb-s10tag{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(6deg)}}
+/* the hero: a cotton price tag on a short red string from the ribbon, swinging to rest */
+#s10 .swing{position:absolute;left:1420px;top:556px;width:0;height:0;z-index:3;transform-origin:0 0;transform:rotate(-3deg)}
+#s10 .string{position:absolute;left:-4px;top:0;width:8px;height:96px;background:var(--thread);border:2px solid var(--ink);border-radius:4px}
+#s10 .price{position:absolute;left:-400px;top:90px;width:700px;padding:44px 40px 34px 56px;background:var(--cotton);color:var(--ink);border:5px solid var(--ink);
+  border-radius:20px 28px 28px 20px;box-shadow:var(--sh-solid);clip-path:none}
+#s10 .price::before{content:"";position:absolute;inset:11px;border:3.5px dashed var(--thread);border-radius:14px;pointer-events:none}
+#s10 .eye{position:absolute;left:386px;top:-12px;width:30px;height:30px;border-radius:50%;background:var(--f10);background:#B89A44;border:5px solid var(--ink)}
+#s10 .hero{font:400 84px/1 var(--disp);color:var(--thread-d);white-space:nowrap}
+#s10 .m1{font:600 34px/1 var(--f);margin-top:8px}
+#s10 .sm{font:500 26px/1.25 var(--f);color:var(--ink-2);margin-top:18px}
+#s10 .sm+.sm{margin-top:6px}
+#s10.play .swing{animation:s10-swing 1.1s cubic-bezier(.3,0,.3,1) .3s backwards}
+@keyframes s10-swing{0%{transform:rotate(10deg)}35%{transform:rotate(-9deg)}62%{transform:rotate(5deg)}84%{transform:rotate(-4deg)}100%{transform:rotate(-3deg)}}
+</style>

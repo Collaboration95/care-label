@@ -1,0 +1,61 @@
+CARE LABEL: JUDGE Q&A (3 minutes)
+Each answer: the one-line answer first, then how it works. [A n] = appendix card n.
+
+1. Isn't this just ChatGPT? [A2]
+One line: the model only tidies the owner's own ramble into a fixed tag; the friend never talks to an AI.
+  1. The owner rambles 30 s (voice or text).
+  2. A safety check runs on the ramble, then one model call fills fixed fields (symbol, move, keep jio-ing me, please don't), keeping the owner's phrasing.
+  3. The full draft is checked again, and again after any edit; the owner approves every line.
+  4. Ready-made tags and the paper kit work with no AI at all.
+
+2. What if someone is in crisis? [A3]
+One line: a heavy ramble never becomes a tag; human help opens instead, and help is one tap away on every screen.
+  1. On-device pre-screen of the ramble, then a risk check of the full draft before it is shown, saved or shared.
+  2. Danger, uncertain transcription, a failed check or a timeout: no tag, Peggy goes still, help card opens.
+  3. 995 first, then SOS 1767, SOS CareText WhatsApp 9151 1767, mindline 1771 (WhatsApp +65 6669 1771).
+  4. Every tag carries "Everyday preference. Ask what helps today. Danger now? Call 995."
+  A passing check can't prove someone is safe, which is why the footer and the help link are always there.
+
+3. What if the tag says "leave me alone"? [A8]
+One line: the footer tells every reader to ask what helps today and call 995 in danger; a tag never overrides getting help.
+  The facilitator guide and the tag carry: "If I'm quiet much longer than usual, or you're worried, check in today and loop someone in."
+
+4. Why would youths keep using it after week one? [A6]
+One line: they don't have to open the app again; the tag is an image that stays in the chat they already use.
+  The owner makes it once on a calm day. The friend scrolls up when the next plan comes up. Saving to the Clothesline is optional.
+
+5. How do you know youths want this? [A1, A6]
+One line: we don't yet, so the pilot asks the person who received the invite.
+  The need is documented (Beyond the Label as cited in the brief, Pang 2017, NUS FASS). Student interviews and the pilot are still ahead.
+
+6. What data do you collect? Is it PDPA-compliant? [A4]
+One line: no accounts, no server database; tags, names and Did-it taps stay on the phone.
+  1. Only the owner's own ramble goes to the model in live mode; the pilot uses typed text or presets locally.
+  2. Owners are prompted to leave other people's names out.
+  3. Link sharing keeps the tag in the URL fragment (#), which browsers don't send to the server.
+  4. For 13–17-year-olds, consent follows PDPC guidance with the host's data-protection lead; guardian consent where understanding is insufficient.
+  Shared images can be forwarded, like any message; we say so.
+
+7. Doesn't this single out the person who's struggling? [A6]
+One line: everyone makes one, so a tag says nothing about anyone's health.
+  Anyone can try a fictional example, keep a private draft, share later or pass invisibly. Facilitators never ask who shared.
+
+8. Who has agreed to take part? [A9]
+One line: no one yet; PAYM Sengkang East Youth Network (host, Rivervale CC) and Impart (copy review) are proposed.
+  Week one is outreach and co-review with young people with lived experience.
+
+9. Who pays after the hackathon? [A7]
+One line: it costs almost nothing to run: about S$300 for the first month (mostly printing), about a cent per stitched label, static hosting free.
+  The paper kit is reusable at the next intake; we would ask PAYM about local funding and look at the NYC microgrant (eligibility to verify).
+
+10. How is this different from Beyond the Label or peer supporters? [A5]
+One line: they give everyone the same good tips or train a few people; a tag gives any friend this person's own words at the moment a plan comes up.
+  Credit: the care-label activity comes from PIAL (Parenting: It's a Life), an Iowa State University partnership, "Handle with Care". Theirs is a one-off class worksheet; ours is stitched from your words, lives in the chat, and counts whether a friend acted.
+
+11. How will you know it worked? [A6]
+One line: the person who received the invitation says so.
+  Whole CCAs or intakes are randomised to Care Label or a generic tip card. Both arms answer: "In the past 14 days, did your friend offer company or invite you again in a way you wanted?" Yes / No / No opportunity / Unwelcome / Prefer to skip, reported with denominators by arm. Optional attitude and help-seeking willingness items cover themes similar to Beyond the Label.
+
+12. Doesn't the friend become the rescuer? [A3]
+One line: no; for anything heavy the tag points to adults and services, and the friend can get help without waiting for anyone.
+  "Who I'd want looped in" starts blank and offers school counsellor, mindline 1771, or a trusted adult the owner names. "Bringing in an adult is loyalty, not snitching."

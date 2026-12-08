@@ -1,0 +1,42 @@
+/* v3 · The 24-hour laundromat. A self-service laundromat at the foot of an HDB block, through one night.
+   Journey: laundromat teal tile → machine-window indigo → (still, grey: safety) → warm sodium-lamp amber → pale mint dawn.
+   Never cream/paper, never the app's own cotton / sage / help-grey. */
+@font-face{font-family:"Barlow Condensed";src:url("assets/fonts/barlow-condensed-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"Barlow Condensed";src:url("assets/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:"Barlow Condensed";src:url("assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Barlow Condensed";src:url("assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");font-weight:800;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Titan One";src:url("assets/fonts/titan-one-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+
+:root{
+  /* one night in the laundromat: each field's top continues from the previous field's middle */
+  --f0:linear-gradient(180deg,#0A3B43 0%,#0D4B53 100%);
+  --f1:linear-gradient(180deg,#0D4B53 0%,#0F5960 100%);
+  --f2:linear-gradient(180deg,#0F5960 0%,#145067 100%);
+  --f3:linear-gradient(180deg,#145067 0%,#1D4373 100%);
+  --f4:linear-gradient(180deg,#1D4373 0%,#28397C 100%);
+  --f5:linear-gradient(180deg,#28397C 0%,#33347F 100%);
+  --f6:linear-gradient(180deg,#3A3E62 0%,#434759 100%);        /* safety: the drum stops, the colour drains to slate */
+  --f7:linear-gradient(180deg,#434759 0%,#6E4E55 100%);        /* the sodium lamp outside starts to warm the glass */
+  --f8:linear-gradient(180deg,#8A5A4A 0%,#B6763A 100%);
+  --f9:linear-gradient(180deg,#C0833A 0%,#D79B44 100%);
+  --f10:linear-gradient(180deg,#DCA24A 0%,#D9BE72 62%,#BCD9B0 100%); /* last of the lamp, first of the dawn */
+  --f11:linear-gradient(180deg,#BEDDBA 0%,#A9DCC6 100%);       /* pale mint dawn */
+  --f12:linear-gradient(180deg,#A9DCC6 0%,#8CCDB6 100%);
+  --page:#061E23;
+
+  --thread:#B33024; --ink-brand:#2B2620; --olive:#7E8F3A; --sun:#F2C94C; --sun-2:#E0AE2E; --peg:#D0A978;
+  --enamel:#13253D; --enamel-2:#1C3352;          /* the sign enamel: deep navy, white letters */
+  --plate:#F2F5F4; --plate-ink:#14233A;           /* white enamel instruction plates */
+  --accent:#F2C94C; --marker:#F2C94C;             /* the one warm mark: a yellow grease-pencil loop on the signs */
+
+  --f:Fredoka,system-ui,sans-serif;
+  --sign:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --brandface:"Titan One",Fredoka,sans-serif;
+  --t-display:112px; --t-h2:100px; --t-body:36px; --t-small:28px; --t-label:24px;
+  --pad-x:84px; --pad-y:64px;
+  --sh-card:0 2px 0 rgba(255,255,255,.7) inset,0 -3px 0 rgba(20,35,58,.12) inset,0 26px 50px -24px rgba(5,14,26,.6),0 6px 14px -6px rgba(5,14,26,.35);
+}

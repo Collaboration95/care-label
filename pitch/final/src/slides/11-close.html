@@ -1,0 +1,51 @@
+<!-- 11 · Close bookend. Warm gold, two cups on the table (bubble tea and iced teh), Peggy nodding. The red thread that
+     never broke comes in from the left one last time and ends in Peggy's beak: she has pulled it through the whole
+     deck. The QR is a cotton tag. Marker: a thread loop round "A care label." Ambient: a bead of condensation runs
+     down the iced teh every 19 s; Peggy's loose end sways. -->
+<section class="slide" id="s11" data-amb>
+  <svg class="thr" data-needle data-dur="900" data-d="M-20 470 C 220 470 330 486 450 540 C 560 590 590 690 742 692"></svg>
+  <h2>Not a diagnosis.<br><span class="mk">A care label.</span></h2>
+  <div class="cups" data-enter style="--t:.1">
+    <svg class="bt" viewBox="0 0 150 230" aria-hidden="true">
+      <path d="M74 2 L92 74" stroke="#2B2620" stroke-width="16" stroke-linecap="round"/><path d="M74 2 L92 74" stroke="#C8392B" stroke-width="9" stroke-linecap="round"/>
+      <path d="M14 70 Q75 28 136 70 Z" fill="#FFFDF7" stroke="#2B2620" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M14 74 L30 222 H120 L136 74 Z" fill="#E9CFA4" stroke="#2B2620" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M17 100 L133 100 L131 118 L19 118 Z" fill="#F2C94C" opacity=".9"/>
+      <g fill="#3A2A22"><circle cx="46" cy="200" r="9"/><circle cx="66" cy="206" r="9"/><circle cx="88" cy="201" r="9"/><circle cx="106" cy="206" r="8"/><circle cx="56" cy="186" r="8"/><circle cx="96" cy="186" r="8"/></g>
+      <path d="M36 92 L44 200" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+    </svg>
+    <svg class="teh" viewBox="0 0 140 200" aria-hidden="true">
+      <path d="M12 16 L26 192 H114 L128 16 Z" fill="#D7EEF2" fill-opacity=".55" stroke="#2B2620" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M17 62 L28 186 H112 L123 62 Z" fill="#C57B3A"/>
+      <rect x="34" y="40" width="30" height="30" rx="6" fill="#F4FBFC" stroke="#2B2620" stroke-width="4" transform="rotate(-12 49 55)"/>
+      <rect x="72" y="48" width="28" height="28" rx="6" fill="#F4FBFC" stroke="#2B2620" stroke-width="4" transform="rotate(10 86 62)"/>
+      <path d="M30 80 L38 176" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+      <ellipse class="bead" cx="104" cy="70" rx="4" ry="6" fill="#fff" opacity=".85"/>
+    </svg>
+  </div>
+  <div class="peggy pn"><div class="pg-bob"><img src="../assets/art/peggy-nod.png" alt=""></div></div>
+  <p class="say pop" style="--t:.95;--o:0 100%">Seat saved.</p>
+  <div class="tag qrt rise" style="--t:.05">
+    <div class="tab"></div>
+    <img class="qr" src="../assets/qr.svg" alt="QR code to the live Care Label app">
+    <p class="try"><b>Care Label</b> · try it</p>
+  </div>
+  <aside class="notes"><b>Say</b>Next time Kai goes quiet, a friend knows what to do. Not a diagnosis. A care label. Scan to try it.<b>Do</b>Leave this up through Q&amp;A. Appendix: End, then 1–9, 0.</aside>
+</section>
+
+<style>
+#s11{--field:var(--f11)}
+#s11 h2{left:90px;right:820px;top:120px;text-align:left;font-size:104px}
+#s11 .mk{--mk-c:#C8392B}
+#s11 .cups{position:absolute;left:150px;top:640px;z-index:2;display:flex;align-items:flex-end;gap:30px}
+#s11 .bt{width:150px;height:230px}
+#s11 .teh{width:140px;height:200px}
+#s11 .bead{animation:amb-s11bead 19s ease-in infinite}
+@keyframes amb-s11bead{0%,84%{transform:translateY(0);opacity:.85}96%{transform:translateY(96px);opacity:.85}100%{transform:translateY(100px);opacity:0}}
+#s11 .pn{left:720px;top:560px;width:300px;transform:scaleX(-1)}
+#s11 .say{position:absolute;left:800px;top:452px;z-index:3;font:400 54px/1 var(--disp);color:var(--ink);background:var(--cotton);border:5px solid var(--ink);border-radius:30px 30px 30px 8px;padding:18px 30px;box-shadow:var(--sh-solid)}
+#s11 .qrt{position:absolute;left:1214px;top:130px;width:560px;padding:56px 56px 34px;display:flex;flex-direction:column;align-items:center}
+#s11 .qr{width:446px;height:446px;display:block;image-rendering:pixelated;padding:0;border-radius:0;box-shadow:none;background:none}
+#s11 .try{font:600 36px/1 var(--f);margin-top:26px;color:var(--ink-2)}
+#s11 .try b{font:400 44px/1 var(--disp);color:var(--thread-d)}
+</style>

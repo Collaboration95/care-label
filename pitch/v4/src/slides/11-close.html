@@ -1,0 +1,38 @@
+<!-- 11 · Close bookend on gold cloth. The last carry: the stitches become the QR to the live app, cross-stitched in ink
+     inside an embroidery hoop (dense modules, scannable), plus two cups of tea; Peggy nods. -->
+<section class="slide" id="s11">
+  <h2>Not a diagnosis.<br>A care label.</h2>
+  <div class="hoop" style="--d:900px;left:960px;top:100px"></div>
+  <img class="peggy" src="../assets/art/peggy-nod.png" alt="Peggy nodding">
+  <p class="saved">Seat saved.</p>
+  <p class="try">Try it <span>→</span></p>
+  <aside class="notes"><b>Say</b>Say what helps on a calm day, so friends can show up on a rough one. Not a diagnosis. A care label. Scan the stitches and try it: it runs on your phone now, no account.<b>Do</b>Leave this up for Q&amp;A. The QR is stitched from the same thousand stitches and opens care-label.54-251-104-130.sslip.io.</aside>
+</section>
+
+<style>
+#s11{--field:var(--f11)}
+#s11 h2{font-size:104px}
+#s11 .peggy{position:absolute;left:84px;top:430px;width:300px}
+#s11 .saved{position:absolute;left:110px;top:780px;font:400 76px/1 "Titan One";color:#2B2620;letter-spacing:.01em}
+#s11 .try{position:absolute;left:110px;top:900px;font:600 44px/1 var(--f)}
+#s11 .try span{display:inline-block;margin-left:10px;color:#8E2219}
+#s11.play .peggy{animation:ph-in .5s var(--spring) .3s backwards}
+#s11.play .saved{animation:enter .35s var(--ease) 1s backwards}
+</style>
+
+<script>
+{
+  const D = SF.data()
+  const CUP = ['........r..', '.......r...', '......r....', '.#########.', '.#.......#.', '.#ttttttt#.', '.#ttttttt#.', '..#ttttt#..', '..#ttttt#..', '..#ttttt#..', '...#####...']
+  SF.slide('s11', {
+    d: (q, x, y) => q.qr ? .08 + (q.c - 56) / 29 * .14 + (q.r - 13) / 29 * .1 : x / 1920 * .2,
+    cells: () => {
+      const out = []
+      D.qr.bits.forEach((row, r) => [...row].forEach((v, c) => { if (v === '1') out.push({ c: 56 + c, r: 13 + r, k: 'ink', full: true, qr: true, noTail: true }) }))
+      out.push(...SF.pattern(CUP, 20, 25, { '#': 'indigo', r: 'red', t: 'woodD' }), ...SF.pattern(CUP, 32, 25, { '#': 'indigo', r: 'red', t: 'woodD' }))
+      out[out.length - 1].tail = true
+      return out
+    },
+  })
+}
+</script>

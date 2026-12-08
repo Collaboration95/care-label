@@ -1,0 +1,23 @@
+/* Ambient life at the edge of attention, all on the engine's one clock (amb-* keyframes start at load).
+   - Peggy bobs and blinks (6.5 s), the loose end of her thread sways.
+   - A far-off olive-backed sunbird crosses high on every lively slide once every 47 s, at the same moment
+     on every slide (one sky). Hidden on the Still slide and in print.
+   - A wooden peg slips and is re-clipped (s2), a paper tag stirs in a draught (s10), a bead of condensation
+     runs down the iced teh (s11): each defined on its slide. */
+.pg-bob{animation:amb-bob 3.4s ease-in-out infinite}
+@keyframes amb-bob{50%{transform:translateY(-6px)}}
+.pg-eyes{transform-box:fill-box;transform-origin:50% 55%;animation:amb-blink 6.5s infinite}
+@keyframes amb-blink{0%,94%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+.pg-thr{transform-box:fill-box;transform-origin:0 0;animation:amb-sway 4.2s ease-in-out infinite}
+@keyframes amb-sway{50%{transform:rotate(9deg)}}
+
+.sunbird{position:absolute;left:0;top:0;width:58px;height:34px;z-index:0;pointer-events:none;opacity:0;animation:amb-cross 47s linear infinite}
+.sunbird i{position:absolute;inset:0;animation:amb-dip 1.4s ease-in-out infinite}
+.sunbird svg{width:58px;height:34px;overflow:visible}
+.sunbird .w{transform-box:fill-box;transform-origin:50% 100%;animation:amb-flap .16s linear infinite alternate}
+/* it flies high above the headline, hovers once mid-sky (as sunbirds do at a flower), and flies on */
+@keyframes amb-cross{0%{opacity:0;transform:translate(-80px,34px)}1%{opacity:.8}15%{opacity:.8;transform:translate(820px,18px)}16.5%{transform:translate(905px,22px)}
+  19%{transform:translate(910px,20px)}33%{opacity:.8;transform:translate(2000px,8px)}34%,100%{opacity:0;transform:translate(2000px,8px)}}
+@keyframes amb-dip{50%{transform:translateY(9px)}}
+@keyframes amb-flap{to{transform:scaleY(-.6)}}
+html.print .sunbird{display:none}

@@ -1,0 +1,75 @@
+/* Care Label · v1 "Peggy's red thread". Every slide is a piece of dyed cotton Peggy is stitching; one red thread
+   runs edge to edge through every slide's figure and never breaks. Colours are the brand's own dyes:
+   madder (thread red) → olive (Peggy's back) → sunbird gold (her belly) at the demo → storm slate (Still Peggy)
+   → olive → warm gold at the close. Cards are the product's cotton tags: chunky ink outline, running-stitch
+   border, solid offset shadow, never a blur. */
+@font-face{font-family:"Titan One";src:url("assets/fonts/titan-one-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:block}
+
+:root{
+  /* the dye journey: each slide's top picks up the previous slide's bottom */
+  --f0:linear-gradient(180deg,#5E1A15 0%,#7A2319 100%);
+  --f1:linear-gradient(180deg,#7A2319 0%,#8E2D20 100%);
+  --f2:linear-gradient(180deg,#8E2D20 0%,#6E3A1C 100%);
+  --f3:linear-gradient(180deg,#5F4A20 0%,#5C6826 100%);
+  --f4:linear-gradient(180deg,#C89A2A 0%,#E2B23A 100%);
+  --f5:linear-gradient(180deg,#E2B23A 0%,#EDC24E 100%);
+  --f6:linear-gradient(180deg,#5C6470 0%,#434C57 100%);
+  --f7:linear-gradient(180deg,#46514F 0%,#4F5F38 100%);
+  --f8:linear-gradient(180deg,#56662C 0%,#5F6E28 100%);
+  --f9:linear-gradient(180deg,#506428 0%,#3F5322 100%);
+  --f10:linear-gradient(180deg,#4F5A22 0%,#97782A 100%);
+  --f11:linear-gradient(180deg,#B88B2C 0%,#DDAA36 100%);
+  --f12:linear-gradient(180deg,#3E4E22 0%,#2F3B1B 100%);
+  --page:#1C1310;
+
+  --thread:#C8392B; --thread-d:#8E2219; --thread-hi:#F59A84;
+  --ink:#2B2620; --ink-2:#5B5247; --ink-3:#8C8273;
+  --cotton:#FFFDF7; --cotton-2:#F3EADA; --peg:#D0A978; --peg-d:#B98E5C;
+  --olive:#7E8F3A; --olive-d:#5F6E28; --gold:#F2C94C; --gold-d:#E0AE2E; --slate:#4A535E;
+  --accent:#C8392B; --marker:#D8412F;
+  --f:Fredoka,system-ui,sans-serif; --disp:"Titan One",Fredoka,sans-serif;
+  --grain:url("assets/weave.svg");
+  --sh-solid:7px 9px 0 rgba(30,22,16,.55);
+}
+
+.slide{font-family:var(--f);color:var(--ink-auto,#fff)}
+.slide::after{opacity:.42}
+/* light gold fields take brand ink, not the engine's blue-black */
+#s4,#s5,#s11{--ink-auto:#2B2620}
+
+/* headline: Titan One (one weight; never faux-bold), centred, a solid ink shadow like the app's buttons */
+.slide h2{font-family:var(--disp);font-weight:400;font-size:88px;line-height:1.06;letter-spacing:0;text-align:center;
+  position:absolute;left:80px;right:80px;top:64px;z-index:3;text-wrap:balance;text-shadow:0 5px 0 rgba(30,22,16,.32)}
+#s4 h2,#s5 h2,#s11 h2{text-shadow:0 4px 0 rgba(255,246,220,.45)}
+
+/* the cotton tag: the product's card grammar */
+.tag{position:relative;z-index:2;background:var(--cotton);color:var(--ink);border:5px solid var(--ink);border-radius:30px;box-shadow:var(--sh-solid)}
+.tag::before{content:"";position:absolute;inset:11px;border:3.5px dashed var(--thread);border-radius:20px;pointer-events:none}
+.tag>.tab{position:absolute;top:-31px;left:50%;width:118px;height:34px;margin-left:-59px;background:#EFE5D0;border:5px solid var(--ink);border-bottom:0;border-radius:16px 16px 0 0}
+.tag>.tab::after{content:"";position:absolute;left:24px;right:24px;top:11px;border-top:3px dashed var(--thread)}
+.tag.plain::before{display:none}
+.fl{font:600 24px/1.1 var(--f);letter-spacing:.06em;color:var(--ink-2)}   /* a field name printed on the tag (literal caps) */
+.chip{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font:600 28px/1 var(--f);padding:12px 22px;border-radius:999px;
+  background:var(--cotton);color:var(--ink);border:4px solid var(--ink);box-shadow:4px 5px 0 rgba(30,22,16,.5)}
+.chip.red{background:#FBE7E2;color:var(--thread-d);border-color:var(--thread-d)}
+.wash{display:grid;place-items:center;gap:6px;border:3px solid #D9D0BE;background:#F4EEE2;border-radius:18px;font:600 24px/1 var(--f);color:var(--ink-2)}
+.wash img,.wash svg{width:58px;height:58px}
+.wash.on{border-color:var(--thread);background:#FBE7E2;color:var(--thread-d);box-shadow:0 0 0 2px var(--thread) inset}
+.demo{position:absolute;left:60px;bottom:32px;z-index:4;font:500 24px/1 var(--f);color:var(--ink-auto);opacity:.88}
+.peggy{position:absolute;z-index:3;pointer-events:none}
+.peggy img,.peggy svg{display:block;width:100%;height:auto}
+
+/* phones keep their real bezel; add the world's solid shadow */
+.phone{box-shadow:0 0 0 2px #2A2A31 inset,10px 14px 0 rgba(30,22,16,.4)}
+.phone>img{background:var(--cotton)}
+
+/* the marker is a loop of the same red thread, with its solid shadow */
+.mk{--mk-c:var(--marker)}
+.mk path{stroke-width:9px;filter:drop-shadow(3px 4px 0 rgba(30,22,16,.6))}
+
+/* notes panel in the brand */
+#notes b{color:#F2C94C}

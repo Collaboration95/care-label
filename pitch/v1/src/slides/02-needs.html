@@ -1,0 +1,70 @@
+<!-- 2 · Singapore needs. The red thread becomes a clothesline: three cotton tags are pegged to it with wooden pegs.
+     Arrival: the tags drop onto the line and swing to rest (the hero tag first), 94.1 counts up, the two falling
+     arrows slide down. Ambient: every 31 s the middle peg slips a little and the tag is re-clipped. -->
+<section class="slide" id="s2" data-amb>
+  <svg class="thr" data-needle data-d="M-20 440 Q 960 520 1940 440"></svg>
+  <h2>Awareness is high.<br>Needing help still feels weak.</h2>
+  <div class="hang h1" style="--x:440px;--y:468px;--t:.05;--w:580px">
+    <i class="peg"></i>
+    <div class="tag t1">
+      <p class="big"><span class="count" data-to="94.1" data-dec="1" data-suf="%">94.1%</span></p>
+      <p class="sub">aware of support and resources</p>
+      <p class="fall"><i></i>positive attitudes</p>
+      <p class="fall"><i></i>willingness to seek help</p>
+      <p class="cite">Beyond the Label FY2025 participants, as cited in the problem statement</p>
+    </div>
+  </div>
+  <div class="hang h2" style="--x:1010px;--y:479px;--t:.2;--w:470px">
+    <i class="peg"></i>
+    <div class="amb"><div class="tag t2">
+      <p class="big">35.1%</p>
+      <p class="sub">of 940 Singapore students, 14–18</p>
+      <p class="sub2">expected most friends would see them as weak</p>
+      <p class="sub3">if they thought they had a mental illness</p>
+      <p class="cite">Pang et al. 2017</p>
+    </div></div>
+  </div>
+  <div class="hang h3" style="--x:1530px;--y:466px;--t:.35;--w:440px">
+    <i class="peg"></i>
+    <div class="tag t3">
+      <p class="fl">NUS FASS</p>
+      <span class="chip">stigma</span><span class="chip">self-reliance</span><span class="chip red">help as weakness</span>
+    </div>
+  </div>
+  <p class="src">2023 National Mental Health and Well-Being Strategy: campaigns alone would not be effective</p>
+  <aside class="notes"><b>Say</b>Singapore is not short of awareness. In the problem statement, 94.1% of Beyond the Label participants knew where support was, yet positive attitudes and willingness to seek help both fell. In a 2016 school survey, about a third of students expected most friends would see them as weak if they thought they had a mental illness. NUS researchers describe stigma, self-reliance and seeing help as weakness as barriers, and the national strategy says campaigns alone would not be effective in changing attitudes. Awareness isn't the gap; what friends do is.<b>Caveat</b>94.1% is as cited in the problem statement for Beyond the Label FY2025 participants, not all Singapore youth, and not a verified trend. Pang et al. is a 2016 school sample of 940 students aged 14–18.</aside>
+</section>
+
+<style>
+#s2{--field:var(--f2)}
+#s2 .hang{position:absolute;left:var(--x);top:var(--y);z-index:2;transform-origin:50% 0}
+#s2 .hang>.tag,#s2 .hang>.amb{position:relative;margin-top:14px;margin-left:calc(var(--w)/-2);width:var(--w)}
+#s2 .amb>.tag{width:var(--w)}
+#s2 .peg{position:absolute;left:-16px;top:-46px;width:32px;height:92px;z-index:4;border-radius:7px;
+  background:linear-gradient(90deg,#D0A978 0 46%,#B98E5C 46% 54%,#D0A978 54%);border:4px solid var(--ink);box-shadow:4px 5px 0 rgba(30,22,16,.45)}
+#s2 .peg::after{content:"";position:absolute;left:50%;top:32px;width:24px;height:12px;margin-left:-12px;border-radius:50%;background:#C9C4B8;border:3px solid var(--ink)}
+#s2 .t1{padding:30px 46px 34px;text-align:center}
+#s2 .t2{padding:30px 40px 36px;text-align:center}
+#s2 .t3{padding:34px 36px 38px;display:flex;flex-direction:column;align-items:center;gap:16px}
+#s2 .big{font:400 150px/1 var(--disp);color:var(--ink);letter-spacing:-.01em}
+#s2 .t2 .big{font-size:118px}
+#s2 .sub{font:600 34px/1.15 var(--f);margin-top:8px}
+#s2 .t2 .sub{font-size:30px;margin-top:14px}
+#s2 .t1 .sub{font-size:30px}
+#s2 .sub2{font:600 27px/1.2 var(--f);color:var(--thread-d);margin-top:12px}
+#s2 .fall{display:flex;align-items:center;justify-content:center;gap:12px;font:600 30px/1.1 var(--f);color:var(--thread-d);margin-top:14px}
+#s2 .fall i{width:30px;height:34px;flex:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M15 3v24M5 18l10 11 10-11' fill='none' stroke='%23A7281C' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#s2 .sub3{font:500 25px/1.2 var(--f);color:var(--ink-2);margin-top:6px}
+#s2 .cite{font:500 22px/1.25 var(--f);color:var(--ink-2);margin-top:18px}
+#s2 .hold{font:600 30px/1.15 var(--f);color:var(--ink);margin-bottom:4px}
+#s2 .t3 .chip{font-size:30px}
+#s2 .src{position:absolute;left:100px;right:100px;bottom:40px;text-align:center;font:500 22px/1.3 var(--f);color:rgba(255,246,236,.82)}
+/* arrival: each tag drops onto the line and swings to rest from its peg */
+#s2.play .hang{animation:s2-drop .8s cubic-bezier(.3,1.2,.5,1) calc(var(--t)*1s) backwards}
+@keyframes s2-drop{0%{opacity:0;transform:translateY(-70px) rotate(-6deg)}45%{opacity:1;transform:rotate(3deg)}72%{transform:rotate(-1.5deg)}}
+#s2.play .fall i{animation:s2-fall .45s cubic-bezier(.4,0,.4,1.5) .7s backwards}
+@keyframes s2-fall{from{transform:translateY(-14px);opacity:0}}
+/* ambient: the middle peg slips and is re-clipped, once every 31 s */
+#s2 .amb{transform-origin:50% 0;animation:amb-s2peg 31s ease-in-out infinite}
+@keyframes amb-s2peg{0%,88%,100%{transform:none}90%{transform:translateY(9px) rotate(4deg)}92.5%{transform:rotate(-1.5deg)}94%{transform:none}}
+</style>

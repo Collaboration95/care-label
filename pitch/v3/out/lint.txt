@@ -1,0 +1,3 @@
+slide 2: 86 words on the slide (budget ~45, hard max 60)
+slide 9: 65 words on the slide (budget ~45, hard max 60)
+slide 10: 62 words on the slide (budget ~45, hard max 60)
