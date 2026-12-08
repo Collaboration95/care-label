@@ -21,7 +21,7 @@ Live AI needs `OPENAI_API_KEY` in a gitignored `.env.local` (copied from the eve
 ## Media (all 1920×1080, H.264)
 | File | Length | Rebuild |
 |---|---|---|
-| [media/care-label-presentation.mp4](../media/care-label-presentation.mp4) | 3:51 | `bash scripts/media/build-presentation.sh` (deck pages + ElevenLabs VO "Sarah" per slide + demo clips; VO cached by text hash) |
+| [media/care-label-presentation.mp4](../media/care-label-presentation.mp4) | 3:50 | `bash scripts/media/build-presentation.sh` (deck pages + ElevenLabs VO "Sarah" per slide + demo clips; VO cached by text hash) |
 | [media/care-label-demo.mp4](../media/care-label-demo.mp4) | 0:39 | `bash scripts/media/build-demo.sh` (needs :8787 up) |
 | [media/care-label-walkthrough.mp4](../media/care-label-walkthrough.mp4) | 1:07 | `bash scripts/media/build-walkthrough.sh` (needs :8787 up) |
 | [media/deck.pdf](../media/deck.pdf) | 13 pp | owned by the slides thread (`pitch/`) |
@@ -40,7 +40,8 @@ Shot list and rules: [media/SHOTLIST.md](../media/SHOTLIST.md). Credits (ElevenL
 | R9 | 8.59 | 9.2 | 9.0 | 9.0 |
 | R10 | 8.80 | 9.3 | 9.2 | 9.2 |
 | R11 | 8.90 | 9.4 | — | — |
-Videos (Sol / Astra): demo 9 / 9, walkthrough 8 / 9, presentation 7.5 / 8 before the last polish pass. Full notes: [docs/EVAL.md](EVAL.md); round log: [docs/LOOP.md](LOOP.md).
+| R13 | 8.98 | 9.4 | 9.2 | — |
+Videos (Sol / Astra): demo 9 / 9, walkthrough 8 / 9, presentation 7.5 / 8 before the last polish pass. Final cut: demo + walkthrough recaptured on main@62fc4ab; presentation rebuilt from the final deck (c2a5a56). Full notes: [docs/EVAL.md](EVAL.md); round log: [docs/LOOP.md](LOOP.md).
 
 ## Problem-statement outcomes → product
 | Outcome | Where it shows up |
@@ -57,7 +58,11 @@ On-device Singlish risk screen before anything leaves the phone (Basket, name, e
 - The Stage's phone focus animation (1.25× / 0.8×) is part of the app UI and appears in the demo footage; the edit itself adds no zoom.
 - Pitch-side gaps flagged by judges: primary youth quotes, a validated outcome proxy, a named pilot partner.
 
-## Final steps (Wed)
-1. ~06:30 final deploy `deploy/deploy.sh main`, then re-run `build-demo.sh` and `build-walkthrough.sh` on that build and commit.
-2. After the slides thread's final `media/deck.pdf` + `pitch/script.txt` push (by 09:30): `build-presentation.sh`, check frames, commit.
-3. The user adds the real team name to `pitch/script.txt` ("[team]" is read as "the Care Label team").
+## Final state (Wed)
+- Build frozen at `main@62fc4ab` (live). Final live UAT passed: scripted flow, Talk-to-a-person sheet, heavy text → still screen, live AI stitch 5.4 s, Stage autoplay → "See you at lunch.", 0 console errors.
+- All three videos are final and committed; deck is final (slides thread, `c2a5a56`).
+
+## Left for the team
+1. Replace "[team]" in `pitch/script.txt` with the real team name (the VO reads it as "the Care Label team"; re-run `build-presentation.sh` after, VO is cached so only that line is regenerated).
+2. Listen once to `media/music.mp3` and the VO's "sian", "jio" and "PIAL".
+3. Submit before 12:00: live link, repo, and the three videos + deck from `media/`.
