@@ -7,12 +7,12 @@
 | Final deck (self-contained, double-click) | `pitch/final/index.html` |
 | Final PDF | `pitch/final/out/deck.pdf` → copied to `media/deck.pdf` |
 | Slide PNGs + contact sheet | `pitch/final/out/NN.png`, `pitch/final/out/sheet.png` |
-| Speaker script (spoken path, ~620 words, ~4:45) | `pitch/script.txt` (identical to each slide's `<b>Say</b>` notes) |
+| Speaker script (spoken path, ~577 words, ~4:16) | `pitch/script.txt` (identical to each slide's `<b>Say</b>` notes) |
 | Judge Q&A (12 questions → appendix cards) | `pitch/faq.txt` |
 | Hub brief: ethos, claims with sources, spine, world bible, feedback tracker | `pitch/BRIEF.md` |
-| Audits | `pitch/audits/` (R0 fact check, R1 critic, R1 legibility, R2 final) |
+| Audits | `pitch/audits/` (R0 fact check, R1 critic, R1 legibility, R2 final, R4 critic, R7 final, R10 audit, R13 final: ship) |
 | The four variant decks (reference only) | `pitch/v1` … `pitch/v4`, filmstrip `pitch/compare/compare.png` |
-| Screen capture tools | `pitch/tools/capture.mjs` (phone screens), `pitch/tools/capture-stage.mjs` (two-phone Stage run) |
+| Screen capture tools | `pitch/tools/regen-capture.py` (rebuilds `capture.mjs` from the app's `scripts/shots.mjs`), `pitch/tools/capture.mjs` (phone screens), `pitch/tools/capture-stage.mjs` (two-phone Stage run) |
 
 ## Presenting
 
@@ -35,10 +35,12 @@
 - **R9**: app c3351a9: slide 3 tag + YOU COULD ASK row; slide 4 stitch screen + lit rows; slide 5 back phone is screens/05-swap.png (new preview); script slide 5 "Jie Wen uses the line on the tag".
 - **R10 (01:10)**: app deploy after 6282d00: Stage chat tag now carries YOU COULD ASK; slide 5 friend phone recropped so both phones match.
 - **R11 (01:50)**: Neon audit audits/R10-audit.md → ship (doc nits fixed). Media thread notes: slides 1–3 narration trimmed (~32 words), cues re-timed to ~4:16; slide 6 loop-in line now matches the app ("If you're worried, you can ask my school counsellor."). Script block headers and the anchors "Peggy", "Want me to save", "If a ramble" are kept for the video pipeline.
-- **R12**: media review (Astra): slide 2 headline read as our judgment → now "Awareness is high. A third fear looking weak." (35.1% card carries the exact wording and source).
+- **R12 (01:40)**: media review (Astra): slide 2 headline read as our judgment → now "Awareness is high. A third fear looking weak." (35.1% card carries the exact wording and source).
+- **R13 FINAL (02:45 SGT Wed)**: app frozen at 62fc4ab → final recapture (only change: slide 4 ramble screen "No writing needed."). Neon final audit audits/R13-final.md → **ship** (notes = script word for word, numbers verified, no 6389 2222, PDF 3.6 MB / 13 pages). Last two stale "loyalty, not snitching" spec lines in BRIEF fixed. Final PDF → `media/deck.pdf`; build thread pinged to rebuild the presentation video; heartbeat paused.
 
 ## Open / for the user
 
 - Team names (not in the repo by design).
 - One physical QR scan from a projector or the PDF.
-- If the app changes its demo copy again (last deploy before media ~06:30), rerun `node pitch/tools/capture.mjs` and `node pitch/tools/capture-stage.mjs`, then swap slides 3–6.
+- The app is frozen at 62fc4ab. If it changes anyway: `python3 pitch/tools/regen-capture.py && node pitch/tools/capture.mjs && node pitch/tools/capture-stage.mjs`, swap slides 3–6 (paths in R8–R10 above), re-export with the pitch-deck skill's `scripts/export.mjs pitch/final`, run `python3 tools/pdf-title.py out/deck.pdf "Care Label"` in `pitch/final`, copy to `media/deck.pdf`.
+- The media thread's video pipeline maps one script block per page and anchors on "Peggy", "Want me to save" and "If a ramble"; tell it if those change.
