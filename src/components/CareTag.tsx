@@ -24,22 +24,24 @@ export interface CareTagProps {
 
 type RowId = 'move' | 'jio' | 'dont';
 
-// Sequential single-thread sewing timeline after check resolves (~3.20s for 3 rows):
+// Sequential single-thread sewing timeline after check resolves (~3.30s for 3 rows):
 //   0.00–0.48s: perimeter stitch + silver needle (0.50s)
 //   0.24–0.48s: header wipe; 0.34–0.56s: symbol chip stamp
-//   Per active row (700 ms beat stride, zero overlap between threads):
-//     +0.00–0.12s (120 ms): source phrase highlights (stays highlighted at the end)
-//     +0.12–0.50s (380 ms): 5px red thread draws down left gutter into row
-//     +0.50s:               row reveals on contact (260 ms wipe)
-//     +0.52–0.66s (140 ms): thread fades out completely before the next beat starts (+0.70s)
-//   After last row: footer fades in, gentle settle, onStitched() fires once (~3.20s) and holds.
+//   Per active row (740 ms beat stride, zero overlap between threads):
+//     +0.00–0.12s (120 ms): source phrase activates (2px solid #B33024 underline + light red bg)
+//     +0.12–0.46s (340 ms): 5px red thread draws down left gutter into row
+//     +0.46s:               row reveals on contact (240 ms wipe); thread holds contact for 120 ms
+//     +0.58–0.70s (120 ms): thread fades out & phrase transitions to DONE (1px dotted muted underline)
+//                           completely before the next beat starts (+0.74s)
+//   After last row: footer fades in, gentle settle, onStitched() fires once (~3.30s) and holds
+//   with all phrases in DONE state.
 const QUICK_DURATION_MS = 360;
 
-const BEAT_START_SEC = 0.58;
+const BEAT_START_SEC = 0.56;
 const PHRASE_HIGHLIGHT_SEC = 0.12;
-const THREAD_DRAW_SEC = 0.38;
-const THREAD_CONTACT_HOLD_SEC = 0.02;
-const THREAD_FADE_SEC = 0.14;
+const THREAD_DRAW_SEC = 0.34;
+const THREAD_CONTACT_HOLD_SEC = 0.12;
+const THREAD_FADE_SEC = 0.12;
 const BEAT_GAP_SEC = 0.04;
 const BEAT_STRIDE_SEC =
   PHRASE_HIGHLIGHT_SEC + THREAD_DRAW_SEC + THREAD_CONTACT_HOLD_SEC + THREAD_FADE_SEC + BEAT_GAP_SEC;
@@ -545,9 +547,9 @@ export function CareTag({
       RowId,
       { phraseDelay: number; threadDelay: number; rowDelay: number; fadeDelay: number }
     > = {
-      move: { phraseDelay: 0.58, threadDelay: 0.7, rowDelay: 1.08, fadeDelay: 1.1 },
-      jio: { phraseDelay: 1.28, threadDelay: 1.4, rowDelay: 1.78, fadeDelay: 1.8 },
-      dont: { phraseDelay: 1.98, threadDelay: 2.1, rowDelay: 2.48, fadeDelay: 2.5 },
+      move: { phraseDelay: 0.56, threadDelay: 0.68, rowDelay: 1.02, fadeDelay: 1.14 },
+      jio: { phraseDelay: 1.3, threadDelay: 1.42, rowDelay: 1.76, fadeDelay: 1.88 },
+      dont: { phraseDelay: 2.04, threadDelay: 2.16, rowDelay: 2.5, fadeDelay: 2.62 },
     };
 
     activeRows.forEach((id, idx) => {
@@ -748,7 +750,7 @@ export function CareTag({
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
-  // Orchestrate the <=3.2s stitch timeline (or <400ms quick clip-on) and fire onStitched once
+  // Orchestrate the ~3.3s stitch timeline (or <400ms quick clip-on) and fire onStitched once
   useEffect(() => {
     if (pending) {
       hasFiredRef.current = false;
@@ -783,7 +785,7 @@ export function CareTag({
 
   const isFullStitch = !pending && stitching && size === 'full' && !isQuickMode && !reduced && !done;
   const isQuickAnim = !pending && stitching && size === 'full' && isQuickMode && !reduced && !done;
-  const showStaticHighlights = !pending && !isFullStitch;
+  const showStaticDone = !pending && !isFullStitch;
 
   const inset = size === 'mini' ? 5 : 6;
   const innerRadius = size === 'mini' ? 8 : size === 'chat' ? 10 : 12;
@@ -813,6 +815,9 @@ export function CareTag({
     .join(' ');
 
   const stageStyle = {
+    '--phrase-highlight-dur': `${PHRASE_HIGHLIGHT_SEC}s`,
+    '--thread-draw-dur': `${THREAD_DRAW_SEC}s`,
+    '--thread-fade-dur': `${THREAD_FADE_SEC}s`,
     '--footer-delay': `${timingPlan.footerDelay}s`,
     '--ramble-soften-delay': `${timingPlan.rambleSoftenDelay}s`,
     '--settle-delay': `${timingPlan.settleDelay}s`,
@@ -831,7 +836,7 @@ export function CareTag({
       {showRambleNote && (
         <div
           ref={rambleRef}
-          className={`care-tag__ramble${showStaticHighlights ? ' is-settled' : ''}`}
+          className={`care-tag__ramble${showStaticDone ? ' is-settled' : ''}`}
           aria-label="Your original note"
           data-testid="care-tag-ramble"
         >
@@ -848,11 +853,12 @@ export function CareTag({
                       ref={(el) => {
                         phraseRefs.current[seg.id] = el;
                       }}
-                      className={`care-tag__phrase${showStaticHighlights ? ' is-highlighted' : ''}`}
+                      className={`care-tag__phrase${showStaticDone ? ' is-done' : ''}`}
                       data-phrase-row={seg.id}
                       style={
                         {
                           '--phrase-delay': `${timingPlan.rows[seg.id].phraseDelay}s`,
+                          '--phrase-done-delay': `${timingPlan.rows[seg.id].fadeDelay}s`,
                         } as CSSProperties
                       }
                     >
