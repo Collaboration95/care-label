@@ -218,7 +218,7 @@ export function FriendChat({
             data-testid="chat-sticker"
           >
             <div className="fc-sticker-wrap">
-              <CareTag label={receivedLabel} size="chat" />
+              <CareTag label={receivedLabel} size="chat" showAsk />
             </div>
             <span className="fc-meta">9:14 pm</span>
           </div>
