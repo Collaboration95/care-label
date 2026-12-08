@@ -89,6 +89,8 @@ if [ "$state" != "running" ]; then
   exit 1
 fi
 
+# 3. Static IP: yih-care-label-ip (optional; the account is at its static-IP quota, so default off)
+if [ "${USE_STATIC_IP:-0}" = "1" ]; then
 # 3. Static IP: yih-care-label-ip
 echo "==> Checking Lightsail static IP: ${STATIC_IP_NAME}"
 if AWS_PROFILE=rewind-terraform-apply aws lightsail get-static-ip \
@@ -123,6 +125,8 @@ else
   exit 1
 fi
 
+fi
+
 # 4. Firewall ports: 22 (SSH), 80 (HTTP), 443 (HTTPS) on yih-care-label ONLY
 echo "==> Setting public ports (22, 80, 443 TCP) on '${INSTANCE_NAME}'..."
 guard_resource_name "$INSTANCE_NAME"
@@ -154,12 +158,8 @@ STATIC_IP_ARN="$(AWS_PROFILE=rewind-terraform-apply aws lightsail get-static-ip 
   --region ap-southeast-1 \
   --static-ip-name "$STATIC_IP_NAME" \
   --query 'staticIp.arn' \
-  --output text)"
-STATIC_IP_ADDR="$(AWS_PROFILE=rewind-terraform-apply aws lightsail get-static-ip \
-  --region ap-southeast-1 \
-  --static-ip-name "$STATIC_IP_NAME" \
-  --query 'staticIp.ipAddress' \
-  --output text)"
+  --output text 2>/dev/null || echo 'none (static IP quota reached; using instance public IP)')"
+STATIC_IP_ADDR="$(get_care_label_ip)"
 KEY_PAIR_ARN="$(AWS_PROFILE=rewind-terraform-apply aws lightsail get-key-pair \
   --region ap-southeast-1 \
   --key-pair-name "$KEY_PAIR_NAME" \

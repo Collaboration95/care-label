@@ -61,6 +61,14 @@ get_care_label_ip() {
     --query 'staticIp.ipAddress' \
     --output text 2>/dev/null || true)"
   if [ -z "$ip" ] || [ "$ip" = "None" ]; then
+    guard_resource_name "$INSTANCE_NAME"
+    ip="$(AWS_PROFILE=rewind-terraform-apply aws lightsail get-instance \
+      --region ap-southeast-1 \
+      --instance-name "$INSTANCE_NAME" \
+      --query 'instance.publicIpAddress' \
+      --output text 2>/dev/null || true)"
+  fi
+  if [ -z "$ip" ] || [ "$ip" = "None" ]; then
     echo "ERROR: Static IP '${STATIC_IP_NAME}' not found in ${AWS_REGION}. Run ./deploy/create.sh first." >&2
     exit 1
   fi
