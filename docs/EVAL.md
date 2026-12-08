@@ -47,3 +47,16 @@ Landed: CHECK_IN + 2-line 995 footer on tag and PNG, chosen-symbols-only tag, ra
 - Screen decoded `#l=` labels (fail closed); "Ask now" on the shared-tag view; hide empty `dont`; fix vibes/demo `dont` lines; "Name on tag" prompt before sharing an unnamed live tag.
 - Basket privacy line; replace "I checked in" with a 14-day nudge (.ics) + local note; drop Jie Wen's own card from her clothesline.
 - Stage: neutral acceptance for non-demo labels; a "Safety gate" beat (heavy ramble → Still Peggy) in the Stage replay.
+
+## Round 5 (23:45 Tue) · panel 7.57 / 10 (+0.34) · PS 8.6 · Sol 7.6 · Astra 8.0
+Judges: NYC 7.73 · counsellor 7.45 · AI founder 7.45 · funder 7.10 · poly student 8.13.
+Landed (R4+R5): stitch polish, Stage live mode + payoff caption + focus zoom + safety beat, QR, draft restore, paper kit, inline loop-in row, shared-link screening, Ask now, friend-view names, fresh ask, 2-week reminder, heading focus, Basket privacy line, Preview my tag, empty rows hidden, footer clearance, even help rows. Deployed main@0c0d0bc.
+
+**Top 3 weaknesses**
+1. Stage undermines its own proof: the Safety gate fires in 120 ms under "Kai · calm day"; Live AI only via URL.
+2. Unnamed shares + scripted ask mismatch: "MY CARE LABEL" reaches friends; anonymous saves collide on one id; scripted ask uses the symbol, not the move; QR clipped (S3 in flight).
+3. Repeat use + pilot parity: .ics is clunky; the blank paper tag lacks the loop-in line; third-party names still reach /api/stitch.
+
+**Next plan (R6 in flight + R7)**
+- R6 S1 continuous stitch + phrase→row threads; S2 Stage headline, safety framing ("Kai · rough day"), handoff pulse; S3 private .ics, QR sheet, stacked-sheet inert, chat dedupe.
+- R7: Safety gate types the heavy ramble visibly (~1.5 s) before submitting; Scripted/Live toggle on Stage; Stage last exchange shows Kai's request then Jie Wen's offer; "Name on tag" prompt on preview when unnamed + unique ids for anonymous saves; scripted ask via deriveAsk; loop-in line on the blank paper tag; loop-in on the tag in the owner's voice (drop loyalty line); client-side name scrub (@handles, capitalised mid-sentence names) with a "names removed" note before /api/stitch.
