@@ -1,13 +1,13 @@
 <!-- 8 · Problem-statement outcomes + the measure. Three rows, each threaded: outcome → the tag field that does it →
-     the barrier it pulls out (struck through). The red thread runs as the seam right above the rows. Below: the one question asked of the friend invited, with its five answer chips.
-     Arrival: rows enter, the barriers are struck one by one, the chips pop. -->
+     the barrier it works on (a plain chip: the pilot tests it). The red thread runs as the seam right above the rows. Below: the one question asked of the friend invited, with its five answer chips.
+     Arrival: rows enter, the barrier chips pop one by one, the answer chips pop. -->
 <section class="slide" id="s8" data-amb>
   <svg class="thr" data-needle data-d="M-20 380 C 30 380 40 690 130 690 L 1940 690"></svg>
-  <h2>Three outcomes. The friend invited says if it worked.</h2>
+  <h2>Three outcomes. The person invited tells us if it worked.</h2>
   <div class="rows">
-    <div class="r" data-enter style="--t:0"><b>Respectful action</b><i class="arr"></i><span class="f">offer company in Kai's words</span><i class="arr"></i><s class="bar strike" style="--t:.55">uncertainty</s></div>
-    <div class="r" data-enter style="--t:.1"><b>Inclusive spaces</b><i class="arr"></i><span class="f">keep jio-ing me</span><i class="arr"></i><s class="bar strike" style="--t:.75">stigma, leaving people out</s></div>
-    <div class="r" data-enter style="--t:.2"><b>Help as strength</b><i class="arr"></i><span class="f">who I'd want looped in</span><i class="arr"></i><s class="bar strike" style="--t:.95">self-reliance</s></div>
+    <div class="r" data-enter style="--t:0"><b>Respectful action</b><i class="arr"></i><span class="f">offer company in Kai's words</span><i class="arr"></i><span class="bar pop" style="--t:.55">uncertainty</span></div>
+    <div class="r" data-enter style="--t:.1"><b>Inclusive spaces</b><i class="arr"></i><span class="f">keep jio-ing me</span><i class="arr"></i><span class="bar pop" style="--t:.75">norms: leaving people out</span></div>
+    <div class="r" data-enter style="--t:.2"><b>Help as strength</b><i class="arr"></i><span class="f">who I'd want looped in</span><i class="arr"></i><span class="bar pop" style="--t:.95">stigma, self-reliance</span></div>
   </div>
   <div class="tag days pop" style="--t:.2;--o:0 50%"><b>14 days</b></div>
   <svg class="stitches" viewBox="0 0 1220 40" aria-hidden="true"><g class="st" style="--i:0"><path d="M8 20 H66"/><path class="c" d="M8 20 H66"/></g><g class="st" style="--i:1"><path d="M95 20 H153"/><path class="c" d="M95 20 H153"/></g><g class="st" style="--i:2"><path d="M182 20 H240"/><path class="c" d="M182 20 H240"/></g><g class="st" style="--i:3"><path d="M269 20 H327"/><path class="c" d="M269 20 H327"/></g><g class="st" style="--i:4"><path d="M356 20 H414"/><path class="c" d="M356 20 H414"/></g><g class="st" style="--i:5"><path d="M443 20 H501"/><path class="c" d="M443 20 H501"/></g><g class="st" style="--i:6"><path d="M530 20 H588"/><path class="c" d="M530 20 H588"/></g><g class="st" style="--i:7"><path d="M617 20 H675"/><path class="c" d="M617 20 H675"/></g><g class="st" style="--i:8"><path d="M704 20 H762"/><path class="c" d="M704 20 H762"/></g><g class="st" style="--i:9"><path d="M791 20 H849"/><path class="c" d="M791 20 H849"/></g><g class="st" style="--i:10"><path d="M878 20 H936"/><path class="c" d="M878 20 H936"/></g><g class="st" style="--i:11"><path d="M965 20 H1023"/><path class="c" d="M965 20 H1023"/></g><g class="st" style="--i:12"><path d="M1052 20 H1110"/><path class="c" d="M1052 20 H1110"/></g><g class="st" style="--i:13"><path d="M1139 20 H1197"/><path class="c" d="M1139 20 H1197"/></g></svg>
@@ -15,7 +15,7 @@
     <p class="qq">“In the past 14 days, did your friend offer company or invite you again in a way you wanted?”</p>
     <div class="ans"><span class="chip pop" style="--t:.9">Yes</span><span class="chip pop" style="--t:.97">No</span><span class="chip pop" style="--t:1.04">No opportunity</span><span class="chip pop" style="--t:1.11">Unwelcome</span><span class="chip pop" style="--t:1.18">Prefer to skip</span></div>
   </div>
-  <aside class="notes"><b>Say</b>Each outcome in the brief becomes something a friend does. Respectful action: offer company in Kai's words. Inclusion: keep jio-ing. Help-seeking: someone to loop in. And we ask the person who got the invite: in the past 14 days, did your friend offer company in a way you wanted?<b>Caveat</b>The measure is proposed for the pilot; it is the same question in both arms.</aside>
+  <aside class="notes"><b>Say</b>Each outcome in the brief becomes something a friend does. Respectful action: offer company in Kai's words. Inclusion: keep jio-ing. Help-seeking: someone to loop in. Then we ask the person invited: in the past 14 days, did your friend offer company or invite you again in a way you wanted?<b>Caveat</b>The measure is proposed for the pilot; it is the same question in both arms.</aside>
 </section>
 
 <style>
@@ -27,14 +27,12 @@
 #s8 .f::before{content:"";position:absolute;inset:5px;border:2.5px dashed var(--thread);border-radius:12px}
 #s8 .arr{flex:none;width:110px;position:relative;height:30px}
 #s8 .arr::after{content:"";position:absolute;left:calc(50% - 14px);top:50%;width:18px;height:18px;border:solid #FFF6E6;border-width:5px 5px 0 0;transform:translateY(-50%) rotate(45deg)}
-#s8 .bar{flex:none;text-decoration:none;font:500 30px/1 var(--f);color:var(--ink-2);opacity:1;background-color:#F3EADA;border:3px solid #6B6257;border-radius:14px;padding:14px 20px;box-shadow:4px 5px 0 rgba(30,22,16,.35);background-image:linear-gradient(var(--thread),var(--thread));background-size:calc(100% - 40px) 2.5px;background-position:20px 54%;background-repeat:no-repeat}
+#s8 .bar{flex:none;text-decoration:none;font:500 30px/1 var(--f);color:var(--ink-2);opacity:1;background-color:#F3EADA;border:3px solid #6B6257;border-radius:14px;padding:14px 20px;box-shadow:4px 5px 0 rgba(30,22,16,.35);white-space:nowrap}
 #s8 .r:first-child .arr::before{content:none}
 #s8 .ask{position:absolute;left:150px;right:150px;top:790px;padding:34px 48px 32px;z-index:2}
 #s8 .qq{font:600 36px/1.25 var(--f);text-align:center;text-wrap:balance}
 #s8 .ans{display:flex;justify-content:center;gap:16px;margin-top:22px}
 #s8 .ans .chip{font-size:27px;padding:10px 20px}
-#s8.play .strike{animation:s8-strike .4s var(--ease) calc(var(--t)*1s) backwards}
-@keyframes s8-strike{from{background-size:0 2.5px}}
 #s8 .days{position:absolute;left:120px;top:624px;padding:18px 34px 16px;z-index:2}
 #s8 .days b{font:400 92px/1 var(--disp);color:var(--thread-d);white-space:nowrap}
 /* fourteen stitches on the thread, one a day */

@@ -28,6 +28,8 @@
 - **R2 (22:40)**: merge into `pitch/final`: v4's cross-stitched wordmark in the reveal, v3's bold consequences on slide 1, one hero per slide (94.1%, 14 days, est. ≈ S$300), v2's wash-symbol decode (3), lit fields on a big real screen (4), red 995 card (6) and swing price tag (10), v4's chair and cups (5); thread routed clear of all text; nothing under 24 px; notes = script; appendix cards filled.
 - **R3 (23:00)**: Neon final audit fixes: "aged 14–18", proposed wording spoken on slide 10, weeks 3–4 detail, free tier, "← Back" crop, QR ≥ 420 px, citation contrast, appendix typos, reveal exit thread.
 
+- **R5 (23:25)**: fresh Fable critic (7.7/10) → script rewritten to 566 words ("This is the live app; Kai and the chat are made up", "never reads that chat", fair comparison, exact 14-day question); slide 10 gets a "Today: live web app" cell, paper kit → app row, 1,000 labels ≈ S$10; slide 7 fair axes, thread to mindline · SOS; slide 8 no strike-throughs, "The person invited tells us if it worked."; slide 6 "A heavy ramble opens human help." + loop-in strip; slide 2 strategy band; slide 9 Hart wording; "room to say no". Slide 2 runs 69 words (lint max 60) on purpose: every word is required claim wording or a citation.
+
 ## Open / for the user
 
 - Team names (not in the repo by design).

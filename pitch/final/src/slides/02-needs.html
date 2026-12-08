@@ -1,11 +1,12 @@
 <!-- 2 · Singapore needs. The red thread becomes a clothesline; three cotton tags hang from it on wooden pegs. One hero:
-     94.1% on the big tag; 35.1% at half its size; the NUS barriers as small chips. Arrival: the tags drop onto the
-     line and swing to rest (the hero first), 94.1 counts up, the two falling arrows slide down. Ambient: every 31 s
-     the middle peg slips a little and the tag is re-clipped. -->
+     94.1% on the big tag; 35.1% beside it; the NUS barriers as three chips on their own tag. Along the bottom hem, a
+     printed strip: the 2023 national strategy line. Arrival: the tags drop onto the line and swing to rest (the hero
+     first), 94.1 counts up, the two falling arrows slide down, the strip rises. Ambient: every 31 s the middle peg
+     slips a little and the tag is re-clipped. -->
 <section class="slide" id="s2" data-amb>
   <svg class="thr" data-needle data-d="M-20 440 C 300 392 700 372 960 372 C 1220 372 1620 392 1940 440"></svg>
   <h2>Awareness is high.<br>Needing help still feels weak.</h2>
-  <div class="hang h1" style="--x:560px;--y:378px;--t:.05;--w:820px">
+  <div class="hang h1" style="--x:500px;--y:382px;--t:.05;--w:780px">
     <i class="peg"></i>
     <div class="tag t1">
       <p class="big"><span class="count" data-to="94.1" data-dec="1" data-suf="%">94.1%</span></p>
@@ -14,7 +15,7 @@
       <p class="cite">Beyond the Label FY2025 programme participants, as cited in the problem statement</p>
     </div>
   </div>
-  <div class="hang h2" style="--x:1300px;--y:380px;--t:.2;--w:470px">
+  <div class="hang h2" style="--x:1180px;--y:375px;--t:.2;--w:520px">
     <i class="peg"></i>
     <div class="amb"><div class="tag t2">
       <p class="mid">35.1%</p>
@@ -24,14 +25,15 @@
       <p class="cite">Pang 2017</p>
     </div></div>
   </div>
-  <div class="hang h3" style="--x:1700px;--y:404px;--t:.35;--w:300px">
+  <div class="hang h3" style="--x:1668px;--y:398px;--t:.35;--w:350px">
     <i class="peg"></i>
     <div class="tag t3">
-      <p class="fl">NUS</p>
       <span class="chip">stigma</span><span class="chip">self-reliance</span><span class="chip red">help as weakness</span>
+      <p class="cite">NUS FASS 2024</p>
     </div>
   </div>
-  <aside class="notes"><b>Say</b>This isn't an awareness problem. The problem statement cites Beyond the Label: 94.1% of participants knew about support, yet positive attitudes and willingness to seek help both fell. In a survey of 940 Singapore students aged 14 to 18, 35.1% expected most friends would see them as weak if they thought they had a mental illness. NUS researchers describe the same barriers to seeking help: stigma, self-reliance, help as weakness. And the national strategy says campaigns alone would not be effective in changing attitudes.<b>Caveat</b>94.1% is as cited in the problem statement for Beyond the Label FY2025 participants, not all Singapore youth, and not a verified trend. Pang et al. 2017 (BMJ Open) is a 2016 school sample of 940 Singapore students aged 14–18. NUS: Chua &amp; Lee 2024, NUS FASS. The 2023 National Mental Health and Well-Being Strategy says campaigns alone would not be effective in changing societal attitudes (p. 22).</aside>
+  <p class="band" data-enter style="--t:.6">National strategy, 2023: campaigns alone would not be effective.</p>
+  <aside class="notes"><b>Say</b>This isn't an awareness problem. The problem statement cites Beyond the Label: 94.1% of participants knew about support, yet positive attitudes and willingness to seek help both fell. Among 940 Singapore students aged 14 to 18, 35.1% expected most friends would see them as weak if they thought they had a mental illness. And the national strategy says campaigns alone would not be effective in changing attitudes.<b>Caveat</b>94.1% is as cited in the problem statement for Beyond the Label FY2025 participants, not all Singapore youth, and not a verified trend. Pang et al. 2017 (BMJ Open) is a 2016 school sample of 940 Singapore students aged 14–18. NUS: Chua &amp; Lee 2024, NUS FASS. The 2023 National Mental Health and Well-Being Strategy says campaigns alone would not be effective in changing societal attitudes (p. 22).</aside>
 </section>
 
 <style>
@@ -42,21 +44,27 @@
 #s2 .peg{position:absolute;left:-16px;top:-46px;width:32px;height:92px;z-index:4;border-radius:7px;
   background:linear-gradient(90deg,#D0A978 0 46%,#B98E5C 46% 54%,#D0A978 54%);border:4px solid var(--ink);box-shadow:4px 5px 0 rgba(30,22,16,.45)}
 #s2 .peg::after{content:"";position:absolute;left:50%;top:32px;width:24px;height:12px;margin-left:-12px;border-radius:50%;background:#C9C4B8;border:3px solid var(--ink)}
-#s2 .t1{padding:40px 54px 40px;text-align:center}
-#s2 .t2{padding:34px 34px 36px;text-align:center}
-#s2 .t3{padding:34px 26px 34px;display:flex;flex-direction:column;align-items:center;gap:14px}
-#s2 .big{font:400 230px/.95 var(--disp);color:var(--ink);letter-spacing:-.01em}
+#s2 .t1{padding:34px 54px 36px;text-align:center}
+#s2 .t2{padding:36px 34px 38px;text-align:center}
+#s2 .t3{padding:44px 26px 40px;display:flex;flex-direction:column;align-items:center;gap:20px}
+#s2 .big{font:400 206px/.92 var(--disp);color:var(--ink);letter-spacing:-.01em}
 #s2 .mid{font:400 115px/1 var(--disp);color:var(--ink)}
-#s2 .sub{font:600 44px/1.1 var(--f);margin-top:6px}
-#s2 .falls{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:20px}
+#s2 .sub{font:600 42px/1.1 var(--f);margin-top:6px}
+#s2 .falls{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px}
 #s2 .fall{display:flex;align-items:center;gap:10px;font:600 34px/1.1 var(--f);color:var(--thread-d)}
 #s2 .fall i{width:30px;height:36px;flex:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M15 3v24M5 18l10 11 10-11' fill='none' stroke='%23A7281C' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-#s2 .sub4{font:600 28px/1.2 var(--f);margin-top:14px}
-#s2 .sub2{font:600 29px/1.2 var(--f);color:var(--thread-d);margin-top:8px}
-#s2 .sub3{font:500 26px/1.2 var(--f);color:var(--ink-2);margin-top:10px}
-#s2 .cite{font:500 24px/1.25 var(--f);color:var(--ink-2);margin-top:18px}
-#s2 .t3 .fl{font-size:26px}
-#s2 .t3 .chip{font-size:24px;padding:9px 16px;border-width:3px}
+#s2 .sub4{font:600 30px/1.2 var(--f);margin-top:14px}
+#s2 .sub2{font:600 31px/1.2 var(--f);color:var(--thread-d);margin-top:8px}
+#s2 .sub3{font:500 28px/1.2 var(--f);color:var(--ink-2);margin-top:10px}
+#s2 .cite{font:500 27px/1.25 var(--f);color:var(--ink-2);margin-top:16px}
+#s2 .t3 .cite{margin-top:2px}
+#s2 .t3 .chip{font-size:31px;padding:12px 22px;border-width:4px}
+/* the national strategy line: a printed cotton strip along the bottom hem */
+#s2 .band{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);z-index:2;white-space:nowrap;font:600 34px/1 var(--f);color:var(--ink);background:var(--cotton);
+  border:5px solid var(--ink);border-radius:16px;padding:22px 34px;box-shadow:var(--sh-solid)}
+#s2 .band::before{content:"";position:absolute;inset:6px;border:2.5px dashed var(--thread);border-radius:10px;pointer-events:none}
+#s2.play .band{animation-name:s2-band}
+@keyframes s2-band{from{opacity:0;transform:translate(-50%,16px)}}
 #s2.play .hang{animation:s2-drop .8s cubic-bezier(.3,1.2,.5,1) calc(var(--t)*1s) backwards}
 @keyframes s2-drop{0%{opacity:0;transform:translateY(-70px) rotate(-6deg)}45%{opacity:1;transform:rotate(3deg)}72%{transform:rotate(-1.5deg)}}
 #s2.play .fall i{animation:s2-fall .45s cubic-bezier(.4,0,.4,1.5) .7s backwards}

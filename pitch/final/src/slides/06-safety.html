@@ -5,7 +5,7 @@
      slide's bottom edge. Arrival: a slow fade, nothing springs. -->
 <section class="slide" id="s6">
   <svg class="thr limp" data-still data-d="M-20 412 C 18 424 22 990 120 1038 C 600 1066 1400 1044 1940 1034"></svg>
-  <h2>A heavy ramble opens human help, not a tag.</h2>
+  <h2>A heavy ramble opens human help.</h2>
   <div class="flow calm" style="--t:0">
     <div class="heavy" aria-label="a heavy ramble, not quoted"><i></i><i></i><i></i></div>
     <i class="arr"></i>
@@ -20,10 +20,10 @@
   <p class="wa calm" style="--t:.2">SOS CareText WhatsApp 9151 1767 · mindline WhatsApp +65 6669 1771</p>
   <div class="foot calm" style="--t:.3">
     <p class="tagfoot">Everyday preference. Ask what helps today. Danger now? Call 995.</p>
-    <p class="loop">Who I'd want looped in: <b>bringing in an adult is loyalty, not snitching.</b></p>
+    <div class="loop"><p class="tagfoot lp"><span class="fn">WHO I'D WANT LOOPED IN</span><span class="dot">·</span>School counsellor</p><p class="ly">loyalty, not snitching</p></div>
   </div>
   <div class="crop calm" style="--t:.05"><div class="phone p13" style="--w:500px"><img src="../assets/screens/13-still-screen.png" alt="Still Peggy beside Talk to someone now"></div></div>
-  <aside class="notes"><b>Say</b>Some days are heavier. Every tag carries a footer: "Danger now? Call 995." If a ramble sounds heavy, no tag is made. Peggy goes still and human help opens: 995 first, then SOS 1767 and mindline 1771, by call or WhatsApp. And on the tag, Kai can name who they'd want looped in: a school counsellor, mindline, or a trusted adult. Loyalty, not snitching.<b>Caveat</b>Care Label is not therapy or diagnosis. It doesn't monitor chats or detect distress; a failed or uncertain check shows human help, never a tag. The heavy ramble is never quoted on a slide.</aside>
+  <aside class="notes"><b>Say</b>Some days are heavier. Every tag says: "Danger now? Call 995." If a ramble sounds heavy, no tag is made. Peggy goes still and human help opens: 995 first, then SOS 1767 and mindline 1771, by call or WhatsApp. And Kai can name who they'd want looped in, like a school counsellor. Loyalty, not snitching.<b>Caveat</b>Care Label is not therapy or diagnosis. It doesn't monitor chats or detect distress; a failed or uncertain check shows human help, never a tag. The heavy ramble is never quoted on a slide.</aside>
 </section>
 
 <style>
@@ -46,7 +46,7 @@
 #s6 .nums{position:absolute;left:96px;top:330px;z-index:2;display:flex;gap:52px;align-items:flex-end}
 #s6 .nums div{display:flex;flex-direction:column;gap:10px}
 #s6 .nums b{font:400 80px/1 var(--disp);color:#fff;text-shadow:0 5px 0 rgba(20,22,28,.4);white-space:nowrap;letter-spacing:.02em}
-#s6 .nums span{font:500 28px/1 var(--f);color:rgba(240,242,245,.85)}
+#s6 .nums span{font:600 30px/1 var(--f);color:#F4F5F7}
 #s6 .nums .red{background:#B33024;border:5px solid var(--ink);border-radius:24px;padding:22px 30px 20px;box-shadow:7px 9px 0 rgba(20,22,28,.45)}
 #s6 .nums .red b{font-size:112px;text-shadow:0 5px 0 rgba(60,10,6,.45)}
 #s6 .nums .red span{color:#fff;font-weight:600}
@@ -54,8 +54,11 @@
 #s6 .foot{position:absolute;left:96px;top:730px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:30px}
 #s6 .tagfoot{font:700 30px/1 var(--f);color:var(--ink);background:var(--cotton);border:4px solid var(--ink);border-radius:14px;padding:16px 24px;position:relative}
 #s6 .tagfoot::before{content:"";position:absolute;inset:5px;border:2.5px dashed var(--thread);border-radius:9px}
-#s6 .loop{font:500 32px/1.2 var(--f);color:rgba(244,245,247,.9)}
-#s6 .loop b{font-weight:700;color:#fff}
+#s6 .loop{display:flex;align-items:center;gap:30px}
+#s6 .lp{display:flex;align-items:center;gap:14px;white-space:nowrap}
+#s6 .lp .fn{font:600 26px/1 var(--f);letter-spacing:.06em;color:var(--ink-2)}
+#s6 .lp .dot{color:var(--ink-3)}
+#s6 .ly{font:600 32px/1.2 var(--f);color:#fff;white-space:nowrap}
 /* the help screen from the top; the slide's bottom edge crops it to the buttons */
 #s6 .crop{position:absolute;left:1340px;top:520px;width:560px;height:560px;overflow:hidden;z-index:2}
 #s6 .p13{position:absolute;left:20px;top:0}
