@@ -1,18 +1,44 @@
-# Care Label — AWS Lightsail Resources
+# AWS resources: Care Label
 
-Recorded by `deploy/create.sh` on 2026-12-08T13:29:04Z. No secrets are stored in this file.
+No secrets in this file. Care Label's own instance `yih-care-label` became the shared host;
+static IP `yih-care-label-ip` was never created (quota full).
 
-- **AWS Profile:** `rewind-terraform-apply`
-- **Region / AZ:** `ap-southeast-1` / `ap-southeast-1a`
-- **Project tag:** `project=yih-2026`
-- **Public IP (instance, not static):** `18.143.177.0`
-- **Default HTTPS domain:** `https://18-143-177-0.sslip.io`
-- **Bundle:** `micro_3_0` ($7.00/month, 1 GB RAM, 2 vCPU, 40 GB SSD, 1 public IPv4)
-- **Blueprint:** `ubuntu_24_04`
-- **Open ports:** TCP 22, 80, 443
+## Shared host (since 2026-12-08 21:40 SGT)
 
-| Resource Type | Name | ARN | Notes |
+All three yih apps run on one instance. AWS profile `rewind-terraform-apply`, region `ap-southeast-1`.
+
+| Type | Name | Details |
+|---|---|---|
+| Lightsail instance | `yih-care-label` | `micro_3_0` (1 GB RAM, 2 vCPU, 40 GB, US$7/mo), `ubuntu_24_04`, ap-southeast-1a, tag `project=yih-2026`, firewall TCP 22/80/443. 2 GB swap. |
+| Lightsail static IP | `yih-hi-lite-ip` | 54.251.104.130, **attached to `yih-care-label`** (moved from `yih-hi-lite`). Keep it: every URL depends on it. |
+| Lightsail key pair | `yih-care-label-key` | the instance's launch key |
+
+On the host: Caddy (`/etc/caddy/Caddyfile` = landing page + `import /etc/caddy/sites/*.caddy`),
+landing page `/var/www/yih/index.html`, and per app `/opt/yih/<slug>`, `/etc/yih/<slug>.env` (600),
+`/etc/caddy/sites/<slug>.caddy`, `yih-<slug>.service`:
+
+| App | URL | Port | user |
 |---|---|---|---|
-| Instance | `yih-care-label` | `arn:aws:lightsail:ap-southeast-1:<account>:Instance/48dd7208-b599-49f1-9a07-318da4cec588` | Tagged `project=yih-2026` |
-| Static IP | `yih-care-label-ip` | `none (static IP quota reached; using instance public IP)` | Attached to `yih-care-label` (`18.143.177.0`); Lightsail StaticIps do not support tags |
-| Key Pair | `yih-care-label-key` | `arn:aws:lightsail:ap-southeast-1:<account>:KeyPair/0fec15c3-7017-4118-9d03-89f9acc7c63b` | Tagged `project=yih-2026`; private key stored locally in gitignored `deploy/.ssh/` |
+| landing | https://54-251-104-130.sslip.io/ | (static) | caddy |
+| care-label | https://care-label.54-251-104-130.sslip.io/ | 3001 | `carelabel` |
+| plus-one | https://plus-one.54-251-104-130.sslip.io/ | 3002 | `plusone` |
+| hi-lite | https://hi-lite.54-251-104-130.sslip.io/ | 3003 | `hilite` |
+
+## Safe to delete after the hackathon
+
+Still RUNNING but unused; nothing points at them. Delete only after the event:
+
+| Type | Name | Notes |
+|---|---|---|
+| Lightsail instance | `yih-plus-one` | `nano_3_0`, public IP 56.10.183.89 (old plus-one URL) |
+| Lightsail instance | `yih-hi-lite` | `nano_3_0`, now dynamic IP 47.128.152.13 (lost the static IP) |
+| Lightsail key pairs | `yih-plus-one-key`, `yih-hi-lite-key` | Not needed by Lightsail any more; the private keys stay authorized on the shared host for deploys. |
+
+```sh
+export AWS_PROFILE=rewind-terraform-apply AWS_REGION=ap-southeast-1
+aws lightsail delete-instance --instance-name yih-plus-one
+aws lightsail delete-instance --instance-name yih-hi-lite
+# Whole stack, only when every app is retired:
+#   aws lightsail detach-static-ip --static-ip-name yih-hi-lite-ip && aws lightsail release-static-ip --static-ip-name yih-hi-lite-ip
+#   aws lightsail delete-instance --instance-name yih-care-label
+```

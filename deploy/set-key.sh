@@ -70,7 +70,8 @@ ssh_base_opts
 
 echo "==> Writing OPENAI_API_KEY to /etc/care-label.env on ${STATIC_IP} over SSH stdin..."
 REMOTE_CMD='sudo bash -c '\''set -euo pipefail; umask 077; tmp=$(mktemp /etc/care-label.env.XXXXXX); cleanup() { rm -f "$tmp"; }; trap cleanup EXIT; cat > "$tmp"; chown root:root "$tmp"; chmod 600 "$tmp"; mv -f "$tmp" /etc/care-label.env; trap - EXIT; if [ -f /opt/care-label/server/index.mjs ]; then systemctl restart care-label.service; systemctl is-active --quiet care-label.service; echo "[remote] Updated /etc/care-label.env (mode 600, root) and restarted care-label.service."; else echo "[remote] Updated /etc/care-label.env (mode 600, root). Run ./deploy/ship.sh to deploy and start care-label.service."; fi'\'''
-printf '%s=%s\n' 'OPENAI_API_KEY' "$openai_key" | ssh "${SSH_OPTS[@]}" "${SSH_USER}@${STATIC_IP}" "$REMOTE_CMD"
+DOMAIN="${DOMAIN:-$(ip_to_sslip_domain "$STATIC_IP")}"
+{ printf '%s=%s\n' 'OPENAI_API_KEY' "$openai_key"; printf 'ALLOWED_ORIGINS=https://%s,http://localhost:5184,http://127.0.0.1:5184,http://localhost:8787\n' "$DOMAIN"; } | ssh "${SSH_OPTS[@]}" "${SSH_USER}@${STATIC_IP}" "$REMOTE_CMD"
 
 # Clear key from shell variable immediately.
 unset openai_key
