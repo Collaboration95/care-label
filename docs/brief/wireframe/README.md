@@ -1,0 +1,5 @@
+# Care Label — Phone Wireframe
+- **1 · Basket:** Two equal first-class doors — `Ramble 30 s` or ready-made `Just vibes` — plus a quiet `Pass · keep private draft` option, with Peggy stitching (`Spill messy. I'll stitch neat.`).
+- **2 · Stitch (wow):** Ramble stitches into a large cotton laundry tag with 3 wash-symbol care icons (`Just Listen`, `Help Me Sort`, `Distract Me`), un-prefilled `Who I'd want looped in` (`School counsellor · mindline 1771 · Trusted adult`), and the chat-legible `995` safety footer.
+- **3–4 · Swap & Clothesline:** Owner-only sticker lands in a WhatsApp-like private chat bubble (`#fragment`, inline `Edit`, friend-side `Save to my clothesline +`), then friends' tags hang on an HDB bamboo pole with real wash-symbol icons.
+- **5 · Move card & Safety Still:** Shows friend's preference, visible move (`"Want me to save you a seat again?"`), `Did it ✓` (`Seat saved.`), `This feels heavy` loop-in sheet, `995` footer, and persistent `talk to a person now` (`995 · SOS 1767 · CareText 9151 1767 · mindline 1771`).

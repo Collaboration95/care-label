@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Care Label — Wireframe</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23B33024'/></svg>">
+<style>
+:root {
+  --page:#F2EFE8; --screen:#FBF9F4; --surface:#F1ECE1; --card:#FFFDF9; --ink:#1F1E1B; --muted:#524F47; --line:#D9D2C4;
+  --accent:#B33024; --accent-dark:#93251B; --accent-soft:#FCECE9; --bamboo:#CBB585; --wood:#D0A978;
+  --still-bg:#F3F2EF; --chat-bg:#ECEFE6; --wa-out:#E4EEDB;
+  --font: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--page); color: var(--ink); font-family: var(--font); display: grid; place-items: center; padding: 16px; -webkit-font-smoothing: antialiased; }
+.phone { width: min(390px, 100vw - 24px); height: min(780px, 100dvh - 32px); background: var(--screen); border: 1.5px solid #D6CFC0; border-radius: 36px; display: flex; flex-direction: column; overflow: hidden; position: relative; user-select: none; transition: background-color .28s ease; }
+.phone.is-still { background: var(--still-bg); }
+.viewport { flex: 1; position: relative; overflow: hidden; }
+.screen { position: absolute; inset: 0; padding: 16px 20px 10px; display: flex; flex-direction: column; align-items: center; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+.screen.active { opacity: 1; pointer-events: auto; }
+.voice { font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; margin: 0; text-align: center; }
+
+button, a.btn { font: inherit; color: var(--ink); cursor: pointer; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); padding: 10px 14px; font-size: 14px; font-weight: 700; text-decoration: none; transition: transform .12s ease, background-color .15s ease, border-color .15s ease; }
+button:hover, a.btn:hover { background: var(--surface); }
+button:active, a.btn:active { transform: scale(.97); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #FFF; }
+.btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.btn-row { display: flex; gap: 9px; width: 100%; } .btn-row > * { flex: 1; text-align: center; }
+.tiny-link { border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 8px; text-decoration: underline; text-underline-offset: 3px; }
+.tiny-link:hover { background: transparent; color: var(--ink); }
+.care-svg { stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.safety-foot { font-size: 11px; font-weight: 700; color: #3E3A33; line-height: 1.3; text-align: center; margin: 0; letter-spacing: -0.005em; }
+
+/* Peggy SVG mascot & 4 poses */
+.peggy-wrap { position: relative; display: grid; place-items: center; }
+.peggy-btn { border: 0; background: transparent; padding: 0; border-radius: 16px; display: grid; place-items: center; }
+.peggy-btn:hover { background: transparent; }
+.peggy { width: 148px; height: 120px; overflow: visible; }
+.peggy.sm { width: 82px; height: 68px; }
+.peggy.md { width: 126px; height: 102px; }
+.p-body { transform-origin: 96px 86px; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.p-wing { transform-origin: 72px 86px; transition: transform .35s ease; }
+.p-peg-top { transform-origin: 120px 67px; transition: transform .25s ease; }
+.p-peg-bot { transform-origin: 120px 73px; transition: transform .25s ease; }
+.p-thread { transition: opacity .25s ease, transform .3s ease; transform-origin: 146px 70px; }
+.p-eyes-nod, .p-eyes-still { opacity: 0; transition: opacity .2s ease; }
+
+.peggy.pose-stitch.is-stitching .p-body { animation: pegBob .46s ease-in-out 3; }
+.peggy.pose-stitch.is-stitching .p-peg-top { animation: pegTop .46s ease-in-out 3; }
+.peggy.pose-stitch.is-stitching .p-peg-bot { animation: pegBot .46s ease-in-out 3; }
+.peggy.pose-stitch.is-stitching .p-thread { animation: threadPull .46s ease-in-out 3; }
+.peggy.pose-clip .p-body { transform: rotate(9deg) translate(2px, 3px); }
+.peggy.pose-clip .p-wing { transform: rotate(-18deg) translate(2px, -2px); }
+.peggy.pose-clip .p-peg-top { transform: rotate(-8deg); } .peggy.pose-clip .p-peg-bot { transform: rotate(8deg); }
+.peggy.pose-clip .p-shadow { opacity: 0; }
+.peggy.pose-nod .p-eyes-open { opacity: 0; } .peggy.pose-nod .p-eyes-nod { opacity: 1; }
+.peggy.pose-nod .p-wing { transform: rotate(10deg) translate(4px, 3px); }
+.peggy.pose-nod .p-body { animation: pegNod .68s cubic-bezier(.22,1,.36,1) 1; }
+.peggy.pose-still .p-torso { fill: #B8B5AE; stroke: #524F47; } .peggy.pose-still .p-belly { fill: #D1CEC8; }
+.peggy.pose-still .p-wing, .peggy.pose-still .p-tail { fill: #A8A59E; stroke: #524F47; }
+.peggy.pose-still .p-peg-top, .peggy.pose-still .p-peg-bot { fill: #A6A39C; stroke: #524F47; }
+.peggy.pose-still .p-leg, .peggy.pose-still .p-tuft, .peggy.pose-still .p-coil { stroke: #524F47; }
+.peggy.pose-still .p-cheek, .peggy.pose-still .p-eyes-open, .peggy.pose-still .p-thread { opacity: 0; }
+.peggy.pose-still .p-eyes-still { opacity: 1; } .peggy.pose-still .p-wing { transform: translate(2px, 2px); }
+@keyframes pegBob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(5px) rotate(6deg); } }
+@keyframes pegTop { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-14deg); } }
+@keyframes pegBot { 0%,100% { transform: rotate(0); } 50% { transform: rotate(14deg); } }
+@keyframes threadPull { 0%,100% { transform: translateX(0); } 50% { transform: translate(5px, 3px); } }
+@keyframes pegNod { 0% { transform: rotate(0); } 38% { transform: rotate(11deg) translateY(4px); } 100% { transform: rotate(0); } }
+
+/* Screen 1: Basket */
+.s1 { justify-content: center; gap: 18px; }
+.basket-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.doors { width: 100%; display: flex; flex-direction: column; gap: 11px; }
+.door-card { width: 100%; background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.door-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.door-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+.mic-btn { padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+.mic-btn.rec { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.mic-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.ramble-in { width: 100%; min-height: 80px; resize: none; border: 1.5px solid var(--line); border-radius: 13px; background: var(--screen); padding: 10px 12px; font: inherit; font-size: 14px; line-height: 1.4; color: var(--ink); }
+.ramble-in:focus { border-color: var(--ink); }
+.or-rule { width: 100%; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.or-rule::before, .or-rule::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.vibes-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 16px; border-radius: 20px; background: var(--card); border: 1.5px solid var(--ink); text-align: left; }
+.vibes-btn:hover { background: var(--surface); }
+.vibes-copy { display: flex; flex-direction: column; gap: 2px; }
+.vibes-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+.vibes-sub { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.vibes-icons { display: flex; align-items: center; gap: 4px; color: var(--accent); }
+.vibes-icons svg { width: 22px; height: 22px; }
+.pass-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 2px; }
+.pass-btn { border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; padding: 5px 10px; border-radius: 99px; }
+.pass-btn:hover { background: var(--surface); color: var(--ink); }
+.pass-note { font-size: 12px; font-weight: 700; color: var(--muted); min-height: 16px; margin: 0; }
+
+/* Screen 2: Stitch (WOW — big tactile cotton care label, zero dead space) */
+.s2 { justify-content: space-between; gap: 12px; padding: 12px 18px 10px; }
+.s2-head { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; position: relative; flex: 0 0 auto; }
+.ramble-ghost { position: absolute; left: 50%; top: 44px; transform: translate(-50%, 0); max-width: 300px; background: #FFF; border: 1.5px solid var(--ink); border-radius: 12px; padding: 7px 11px; font-size: 12px; font-weight: 600; color: var(--ink); opacity: 0; pointer-events: none; z-index: 4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s2.animating .ramble-ghost { animation: collapseRamble .75s cubic-bezier(.22,1,.36,1) forwards; }
+@keyframes collapseRamble { 0% { opacity: 1; transform: translate(-50%, -8px) scale(1); } 75% { opacity: 1; transform: translate(-50%, 34px) scale(.84); } 100% { opacity: 0; transform: translate(-50%, 54px) scale(.35); } }
+
+.cotton-tag { width: 100%; flex: 1; background: var(--card); border: 2px solid var(--ink); border-radius: 20px; padding: 18px 16px 14px; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.cotton-tag::before { content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 64px; height: 11px; background: var(--surface); border: 2px solid var(--ink); border-bottom: 0; border-radius: 7px 7px 0 0; }
+.cotton-tag::after { content: ''; position: absolute; inset: 6px; border: 1.5px dashed var(--accent); border-radius: 14px; pointer-events: none; opacity: .5; }
+.tag-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.tag-pill { background: var(--accent-soft); color: var(--accent); padding: 3px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800; letter-spacing: 0; text-transform: none; }
+.wash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.wash-btn { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 15px 4px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--screen); color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; position: relative; }
+.wash-btn svg { width: 40px; height: 40px; }
+.wash-btn.mine { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.wash-btn.mine::after { content: ''; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.tag-row { border-top: 1px dashed var(--line); padding-top: 11px; display: flex; flex-direction: column; gap: 4px; }
+.tag-k { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; justify-content: space-between; align-items: baseline; }
+.tag-k small { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 11.5px; }
+.tag-v { font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.32; margin: 0; }
+.loop-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
+.loop-opt { padding: 5px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: var(--screen); border: 1.5px solid var(--line); color: var(--ink); }
+.loop-opt.picked { background: var(--ink); border-color: var(--ink); color: #FFF; }
+.trusted-in { display: none; margin-top: 5px; width: 100%; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--screen); font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.trusted-in.show { display: block; }
+.tag-foot-box { border-top: 1px dashed var(--line); padding-top: 9px; display: flex; flex-direction: column; gap: 3px; align-items: center; }
+.fine-print { font-size: 11px; font-weight: 600; color: var(--muted); text-align: center; margin: 0; }
+.s2.animating .stitch-line { opacity: 0; animation: stitchIn .34s ease forwards; }
+.s2.animating .stitch-line:nth-child(2) { animation-delay: .22s; } .s2.animating .stitch-line:nth-child(3) { animation-delay: .38s; }
+.s2.animating .stitch-line:nth-child(4) { animation-delay: .54s; } .s2.animating .stitch-line:nth-child(5) { animation-delay: .7s; }
+.s2.animating .stitch-line:nth-child(6) { animation-delay: .86s; }
+@keyframes stitchIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+/* Screen 3: Swap — chat-bubble sticker + friend-side clothesline import + inline edit */
+.s3 { justify-content: space-between; gap: 9px; padding: 12px 18px 10px; }
+.s3-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.s3-title { display: flex; align-items: center; gap: 6px; }
+.edit-toggle { padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+.edit-toggle[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #FFF; }
+.friend-chips { width: 100%; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.chip { padding: 6px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--card); }
+.chip.picked { background: var(--ink); border-color: var(--ink); color: #FFF; }
+
+.chat-frame { width: 100%; flex: 1; background: var(--chat-bg); border: 1.5px solid var(--line); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; }
+.chat-bar { background: var(--card); border-bottom: 1px solid var(--line); padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chat-who { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.chat-av { width: 24px; height: 24px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 10.5px; font-weight: 800; color: var(--ink); }
+.owner-pill { font-size: 10.5px; font-weight: 800; color: var(--muted); background: var(--surface); padding: 2px 8px; border-radius: 99px; }
+.chat-body { flex: 1; padding: 14px 12px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.wa-bubble { align-self: flex-end; width: 100%; flex: 1; background: var(--wa-out); border: 1.5px solid #C8D4BE; border-radius: 18px 4px 18px 18px; padding: 9px 9px 7px; display: flex; flex-direction: column; gap: 6px; }
+.sticker-card { flex: 1; background: var(--card); border: 1.5px solid var(--ink); border-radius: 14px; padding: 14px 13px 11px; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 9px; }
+.sticker-card::after { content: ''; position: absolute; inset: 5px; border: 1px dashed var(--accent); border-radius: 10px; pointer-events: none; opacity: .5; }
+.st-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.st-name { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.st-syms { display: flex; gap: 7px; flex-wrap: wrap; }
+.st-sym { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); border: 1.5px solid var(--accent); color: var(--accent); border-radius: 11px; padding: 6px 10px; font-size: 12.5px; font-weight: 800; }
+.st-sym svg { width: 26px; height: 26px; flex: 0 0 auto; }
+.st-line { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.32; margin: 0; border-top: 1px dashed var(--line); padding-top: 8px; }
+.st-line span { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px; }
+.st-foot { border-top: 1px dashed var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 2px; }
+.wa-meta { align-self: flex-end; font-size: 11px; font-weight: 700; color: var(--muted); padding-right: 3px; }
+.friend-import { align-self: flex-start; width: 100%; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.friend-import-label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.import-btn { padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 800; border-color: var(--ink); background: var(--screen); color: var(--ink); white-space: nowrap; }
+.import-btn.saved { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+.edit-drawer { display: none; width: 100%; flex: 1; background: var(--card); border: 1.5px solid var(--ink); border-radius: 18px; padding: 13px; flex-direction: column; justify-content: space-between; gap: 8px; }
+.edit-drawer.open { display: flex; }
+.chat-frame.hidden { display: none; }
+.sym-pills { display: flex; gap: 6px; }
+.sym-pill { flex: 1; padding: 7px 4px; border-radius: 10px; font-size: 11.5px; font-weight: 700; text-align: center; color: var(--muted); background: var(--screen); }
+.sym-pill.mine { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.edit-field { display: flex; flex-direction: column; gap: 3px; }
+.edit-field label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.edit-field input, .edit-field textarea { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--screen); font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.3; resize: none; }
+.edit-field input:focus, .edit-field textarea:focus { border-color: var(--ink); }
+.share-box { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.status-line { font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center; min-height: 16px; margin: 0; }
+
+/* Screen 4: Clothesline (HDB bamboo pole) */
+.s4 { justify-content: center; gap: 14px; }
+.pole-scene { width: 100%; position: relative; display: flex; flex-direction: column; gap: 24px; }
+.pole-tier { position: relative; width: 100%; padding-top: 18px; }
+.pole-tier.top { padding-top: 64px; }
+.pole-bird { position: absolute; left: 8px; top: 0; z-index: 3; pointer-events: none; }
+.bamboo-bar { position: absolute; left: -12px; right: -12px; height: 11px; border-radius: 6px; background: var(--bamboo); border: 1.5px solid var(--ink); z-index: 2; transform: rotate(-1deg); }
+.pole-tier.top .bamboo-bar { top: 60px; }
+.pole-tier.bot .bamboo-bar { top: 12px; transform: rotate(0.8deg); }
+.bamboo-bar::before, .bamboo-bar::after { content: ''; position: absolute; top: -1px; bottom: -1px; width: 4px; background: #9F895B; border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); }
+.bamboo-bar::before { left: 32%; } .bamboo-bar::after { left: 72%; }
+.hang-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 10px 2px 0; position: relative; z-index: 1; }
+.hang-tag { position: relative; background: var(--card); border: 1.5px solid var(--ink); border-radius: 16px; padding: 24px 10px 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; transform-origin: top center; }
+.hang-tag::after { content: ''; position: absolute; inset: 5px; border: 1px dashed var(--line); border-radius: 11px; pointer-events: none; }
+.hang-tag.urgent::after { border-color: var(--accent); opacity: .5; }
+.hang-tag:nth-child(odd) { transform: rotate(-1.3deg); } .hang-tag:nth-child(even) { transform: rotate(1.2deg); }
+.hang-tag:hover { transform: rotate(0deg) translateY(-2px); background: #FFF; }
+.hang-tag::before { content: ''; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); width: 13px; height: 22px; background: var(--wood); border: 1.5px solid var(--ink); border-radius: 4px; z-index: 2; }
+.hang-tag.urgent { border-color: var(--accent); background: #FFFDFB; }
+.hang-badge { background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-top: -2px; }
+.hang-icon { width: 46px; height: 46px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.hang-icon svg { width: 34px; height: 34px; }
+.hang-icon.self { background: var(--surface); color: var(--ink); }
+.hang-name { font-size: 14.5px; font-weight: 800; color: var(--ink); line-height: 1.15; }
+.hang-ctx { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.hang-mode { font-size: 11.5px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 99px; }
+.hang-mode.self { color: var(--ink); background: var(--surface); }
+
+/* Screen 5: Move card (friend's decision visible + heavy loop-in sheet) */
+.s5 { justify-content: center; gap: 18px; padding: 14px 18px 10px; }
+.move-stack { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.move-card { width: 100%; background: var(--card); border: 1.5px solid var(--ink); border-radius: 20px; padding: 16px 16px 13px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+.move-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.move-who { font-size: 14px; font-weight: 800; }
+.done-stamp { font-size: 11.5px; font-weight: 800; color: var(--accent); background: var(--accent-soft); border: 1.5px solid var(--accent); padding: 2px 9px; border-radius: 99px; opacity: 0; transform: scale(.88); transition: opacity .22s ease, transform .22s ease; }
+.move-card.is-done .done-stamp { opacity: 1; transform: scale(1); }
+.move-sym { display: flex; align-items: center; gap: 10px; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 13px; padding: 8px 11px; color: var(--accent); }
+.move-sym svg { width: 32px; height: 32px; flex: 0 0 auto; }
+.move-sym-label { font-size: 15px; font-weight: 800; }
+.move-quote { font-size: 17px; font-weight: 800; line-height: 1.28; letter-spacing: -0.015em; margin: 0; color: var(--ink); }
+.move-dont { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 0; border-top: 1px dashed var(--line); padding-top: 7px; }
+.decision-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 13px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
+.decision-k { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.move-picks { display: flex; flex-direction: column; gap: 5px; }
+.move-pick { text-align: left; padding: 7px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700; background: var(--card); border: 1.5px solid var(--line); color: var(--ink); }
+.move-pick.picked { background: var(--ink); border-color: var(--ink); color: #FFF; }
+.move-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.heavy-toggle { border: 0; background: transparent; padding: 2px 0; font-size: 12.5px; font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.heavy-toggle:hover { background: transparent; color: var(--accent-dark); }
+.move-foot { border-top: 1px dashed var(--line); padding-top: 7px; }
+.act-row { width: 100%; display: flex; gap: 9px; }
+.act-row .btn-primary, .act-row .btn-done { flex: 1.25; } .act-row .wa-btn { flex: 1; text-align: center; }
+.btn-done { background: var(--surface); border-color: var(--ink); color: var(--ink); }
+.payoff-peggy { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+
+/* Heavy loop-in sheet (grounded modal sheet inside Screen 5) */
+.heavy-scrim { position: absolute; inset: 0; background: rgba(31,30,27,.26); display: none; align-items: flex-end; padding: 16px 14px 10px; z-index: 6; }
+.heavy-scrim.open { display: flex; }
+.heavy-sheet { width: 100%; background: var(--card); border: 2px solid var(--ink); border-radius: 22px; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 13px; }
+.hs-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.hs-title { font-size: 16px; font-weight: 800; margin: 0; color: var(--ink); }
+.hs-sub { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 2px 0 0; }
+.hs-close { padding: 4px 10px; border-radius: 99px; font-size: 12.5px; }
+.hs-list { display: flex; flex-direction: column; gap: 8px; }
+.hs-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--screen); border: 1.5px solid var(--line); border-radius: 13px; padding: 12px 13px; text-decoration: none; color: var(--ink); }
+.hs-item strong { font-size: 13.5px; }
+.hs-item span { font-size: 12px; font-weight: 600; color: var(--muted); text-align: right; }
+.hs-help { width: 100%; text-align: center; }
+
+/* Screen 6: Safety still & footer */
+.s6 { justify-content: space-between; padding: 18px 20px 26px; gap: 14px; }
+.s6-top { width: 100%; display: flex; justify-content: flex-start; }
+.still-center { width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.still-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.still-copy { font-size: 17px; font-weight: 700; color: #3C3A36; margin: 0; text-align: center; }
+.help-list { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.help-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; background: #FFF; border: 1.5px solid #D3D0C8; padding: 13px 15px; border-radius: 14px; }
+.help-btn span:last-child { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.foot { flex: 0 0 auto; padding: 2px 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.phone.is-still .foot { display: none; }
+.pager { height: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.dot { width: 8px; height: 8px; padding: 0; border-radius: 99px; border: 0; background: #D6CFC1; transition: width .2s ease, background-color .2s ease; }
+.dot:hover { background: #B5AE9E; } .dot[aria-current="step"] { width: 22px; background: var(--ink); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
+</style>
+</head>
+<body>
+<main class="phone" id="phone" aria-label="Care Label wireframe">
+  <div class="viewport" id="viewport">
+
+    <section class="screen s1 active" data-screen="1" aria-label="Screen 1: Basket">
+      <div class="basket-hero">
+        <div class="peggy-wrap" data-peggy="stitch"></div>
+        <p class="voice" id="s1Voice" aria-live="polite">Spill messy. I'll stitch neat.</p>
+      </div>
+      <div class="doors">
+        <form class="door-card" id="rambleForm">
+          <div class="door-head">
+            <span class="door-title">Ramble 30 s</span>
+            <button type="button" class="mic-btn" id="micBtn" aria-pressed="false"><span class="mic-dot" aria-hidden="true"></span><span id="micLabel">voice</span></button>
+          </div>
+          <textarea class="ramble-in" id="rambleIn" aria-label="When I am low, what helps, please don't">idk when I'm sian from FYP I just go MIA, don't lecture me, just bring bubble tea and sit</textarea>
+          <button type="submit" class="btn-primary">Stitch my label</button>
+        </form>
+        <div class="or-rule" aria-hidden="true">or</div>
+        <button type="button" class="vibes-btn" id="vibesBtn">
+          <span class="vibes-copy"><span class="vibes-title">Just vibes</span><span class="vibes-sub">ready-made · no typing</span></span>
+          <span class="vibes-icons" id="vibesIcons" aria-hidden="true"></span>
+        </button>
+        <div class="pass-row">
+          <button type="button" class="pass-btn" id="passBtn">Pass · keep private draft</button>
+          <p class="pass-note" id="passNote" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen s2" data-screen="2" aria-label="Screen 2: Stitch care label" inert aria-hidden="true">
+      <div class="s2-head">
+        <button type="button" class="peggy-btn" id="replayStitch" aria-label="Replay Peggy stitching">
+          <span class="peggy-wrap" data-peggy="stitch" data-size="sm" id="s2Peggy"></span>
+        </button>
+        <p class="voice" id="s2Voice">Stitched in your words.</p>
+        <div class="ramble-ghost" id="rambleGhost" aria-hidden="true"></div>
+      </div>
+      <article class="cotton-tag" aria-label="Your stitched care label">
+        <div class="tag-top stitch-line"><span id="tagTitle">CARE LABEL · KAI</span><span class="tag-pill" id="tagMode">your words</span></div>
+        <div class="wash-grid stitch-line" id="washGrid" role="group" aria-label="Care icons"></div>
+        <div class="tag-row stitch-line"><span class="tag-k">Keep jio-ing me</span><p class="tag-v" id="tagJio"></p></div>
+        <div class="tag-row stitch-line"><span class="tag-k">Please don't</span><p class="tag-v" id="tagDont"></p></div>
+        <div class="tag-row stitch-line">
+          <span class="tag-k"><span>Who I'd want looped in</span><small>Loyalty, not snitching</small></span>
+          <div class="loop-chips" id="loopChoices" role="group" aria-label="Who I would want looped in"></div>
+          <input class="trusted-in" id="trustedInput" type="text" maxlength="36" placeholder="Name a trusted adult (optional)" aria-label="Name a trusted adult">
+        </div>
+        <div class="tag-foot-box stitch-line">
+          <p class="fine-print">A care label, not a diagnosis.</p>
+          <p class="safety-foot">Everyday preference. Ask what helps today. Danger now? Call 995.</p>
+        </div>
+      </article>
+      <button type="button" class="btn-primary" id="toSwap" style="width:100%">Looks right →</button>
+    </section>
+
+    <section class="screen s3" data-screen="3" aria-label="Screen 3: Swap" inert aria-hidden="true">
+      <div class="s3-head">
+        <div class="s3-title">
+          <div class="peggy-wrap" data-peggy="stitch" data-size="sm"></div>
+          <p class="voice">Only who you pick.</p>
+        </div>
+        <button type="button" class="edit-toggle" id="editToggle" aria-expanded="false">Edit</button>
+      </div>
+      <div class="friend-chips" id="shareChips" role="group" aria-label="Pick friends to send to">
+        <button type="button" class="chip picked" data-to="Jie Wen" data-av="JW">Jie Wen · FYP</button>
+        <button type="button" class="chip" data-to="Haziq" data-av="HZ">Haziq · NS</button>
+        <button type="button" class="chip" data-to="Priya" data-av="PR">Priya · Hall</button>
+      </div>
+      <div class="chat-frame" id="chatFrame" aria-label="Chat sticker preview">
+        <div class="chat-bar">
+          <span class="chat-who"><span class="chat-av" id="chatAv">JW</span><span id="chatName">Jie Wen · Private chat</span></span>
+          <span class="owner-pill">Owner-only</span>
+        </div>
+        <div class="chat-body">
+          <div class="wa-bubble">
+            <div class="sticker-card" id="swapSticker"></div>
+            <span class="wa-meta">9:14 pm ✓✓</span>
+          </div>
+          <div class="friend-import">
+            <span class="friend-import-label">Friend side</span>
+            <button type="button" class="import-btn" id="importBtn" aria-pressed="false">Save to my clothesline +</button>
+          </div>
+        </div>
+      </div>
+      <div class="edit-drawer" id="editDrawer" aria-label="Edit your care label">
+        <div class="sym-pills" id="swapPills" role="group" aria-label="Toggle your care icons"></div>
+        <div class="edit-field"><label for="editJio">Keep jio-ing me</label><textarea id="editJio" rows="2" maxlength="72"></textarea></div>
+        <div class="edit-field"><label for="editDont">Please don't</label><input id="editDont" type="text" maxlength="64"></div>
+        <div class="edit-field"><label for="editLoop">Who I'd want looped in</label><input id="editLoop" type="text" maxlength="40" placeholder="Optional — nothing pre-filled"></div>
+        <button type="button" class="btn-primary" id="doneEdit">Back to sticker</button>
+      </div>
+      <div class="share-box">
+        <div class="btn-row">
+          <button type="button" id="savePng">Save PNG</button>
+          <button type="button" class="btn-primary" id="sendTag">Send sticker →</button>
+        </div>
+        <p class="status-line" id="swapStatus" aria-live="polite">Owner-only · link stays in #fragment</p>
+      </div>
+    </section>
+
+    <section class="screen s4" data-screen="4" aria-label="Screen 4: Clothesline" inert aria-hidden="true">
+      <p class="voice">Tap a friend's tag.</p>
+      <div class="pole-scene">
+        <div class="pole-tier top">
+          <div class="pole-bird peggy-wrap" data-peggy="clip" data-size="sm"></div>
+          <div class="bamboo-bar" aria-hidden="true"></div>
+          <div class="hang-row" id="hangTop"></div>
+        </div>
+        <div class="pole-tier bot">
+          <div class="bamboo-bar" aria-hidden="true"></div>
+          <div class="hang-row" id="hangBot"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen s5" data-screen="5" aria-label="Screen 5: Move card" inert aria-hidden="true">
+      <div class="move-stack">
+        <article class="move-card" id="moveCard">
+          <div class="move-head"><span class="move-who" id="moveWho">Jie Wen · Poly FYP</span><span class="done-stamp" aria-live="polite">Acted on ✓</span></div>
+          <div class="move-sym" id="moveSym"></div>
+          <p class="move-quote" id="moveQuote"></p>
+          <p class="move-dont" id="moveDont"></p>
+          <div class="decision-box">
+            <span class="decision-k">Your move</span>
+            <div class="move-picks" id="movePicks" role="group" aria-label="Pick your move"></div>
+          </div>
+          <div class="move-bar">
+            <button type="button" class="heavy-toggle" id="heavyToggle" aria-expanded="false">This feels heavy</button>
+          </div>
+          <div class="move-foot">
+            <p class="safety-foot">Everyday preference. Ask what helps today. Danger now? Call 995.</p>
+          </div>
+        </article>
+        <div class="act-row">
+          <a class="btn wa-btn" id="waLink" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp ↗</a>
+          <button type="button" class="btn-primary" id="didItBtn">Did it ✓</button>
+        </div>
+      </div>
+      <div class="payoff-peggy">
+        <div class="peggy-wrap" data-peggy="stitch" data-size="md" id="s5Peggy"></div>
+        <p class="voice" id="s5Voice" aria-live="polite">Their move, tonight.</p>
+      </div>
+      <div class="heavy-scrim" id="heavyScrim">
+        <aside class="heavy-sheet" id="heavySheet" role="dialog" aria-label="Who they would want looped in">
+          <div class="hs-head">
+            <div>
+              <h2 class="hs-title">Who I'd want looped in</h2>
+              <p class="hs-sub" id="heavySub">Loyalty, not snitching.</p>
+            </div>
+            <button type="button" class="hs-close" id="closeHeavy" aria-label="Close">✕</button>
+          </div>
+          <div class="hs-list" id="heavyList"></div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="btn-primary hs-help" id="heavyToSafety">Talk to a person now →</button>
+            <p class="safety-foot">Everyday preference. Ask what helps today. Danger now? Call 995.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen s6" data-screen="6" aria-label="Talk to a person now" inert aria-hidden="true">
+      <div class="s6-top"><button type="button" class="tiny-link" id="backSafety">← back</button></div>
+      <div class="still-center">
+        <div class="still-hero">
+          <div class="peggy-wrap" data-peggy="still" data-size="md"></div>
+          <p class="still-copy">Someone is here right now.</p>
+        </div>
+        <div class="help-list">
+          <a class="btn help-btn" href="tel:995"><span>995</span><span>danger now</span></a>
+          <a class="btn help-btn" href="tel:1767"><span>SOS 1767</span><span>24/7 call</span></a>
+          <a class="btn help-btn" href="https://wa.me/6591511767" target="_blank" rel="noopener"><span>SOS CareText</span><span>WhatsApp 9151 1767</span></a>
+          <a class="btn help-btn" href="tel:1771"><span>mindline 1771</span><span>24/7 · WA 6669 1771</span></a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <nav class="pager" id="pager" aria-label="Wireframe screens"></nav>
+    <button type="button" class="tiny-link" id="openSafety">talk to a person now</button>
+  </footer>
+</main>
+
+<template id="peggy-tpl">
+  <svg class="peggy" viewBox="0 0 200 164" role="img" aria-label="Peggy the sunbird">
+    <ellipse class="p-shadow" cx="94" cy="146" rx="30" ry="5" fill="#E4DEC9"/>
+    <g class="p-leg" stroke="#1F1E1B" stroke-width="2.5" stroke-linecap="round" fill="none">
+      <path d="M84 126 L82 144 M82 144 L75 147 M82 144 L88 147"/><path d="M104 126 L106 144 M106 144 L100 147 M106 144 L113 147"/>
+    </g>
+    <g class="p-body">
+      <path class="p-tuft" d="M90 46 Q86 32 78 36 M96 45 Q102 31 110 37" fill="none" stroke="#1F1E1B" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="p-tail" d="M52 94 L31 85 L38 103 Z" fill="#757C58" stroke="#1F1E1B" stroke-width="2.4" stroke-linejoin="round"/>
+      <ellipse class="p-torso" cx="92" cy="88" rx="43" ry="40" fill="#8C9369" stroke="#1F1E1B" stroke-width="2.5"/>
+      <ellipse class="p-belly" cx="99" cy="100" rx="28" ry="24" fill="#EFE3B6"/>
+      <path class="p-wing" d="M56 84 Q43 105 64 115 Q79 111 75 90 Z" fill="#757C58" stroke="#1F1E1B" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle class="p-cheek" cx="100" cy="82" r="4.5" fill="#B33024" opacity=".28"/>
+      <g class="p-eyes-open">
+        <circle cx="94" cy="68" r="7.5" fill="#FFF" stroke="#1F1E1B" stroke-width="2.2"/><circle cx="113" cy="68" r="7.5" fill="#FFF" stroke="#1F1E1B" stroke-width="2.2"/>
+        <circle cx="96" cy="68" r="3.4" fill="#1F1E1B"/><circle cx="115" cy="68" r="3.4" fill="#1F1E1B"/>
+        <circle cx="97.2" cy="66.6" r="1.2" fill="#FFF"/><circle cx="116.2" cy="66.6" r="1.2" fill="#FFF"/>
+      </g>
+      <g class="p-eyes-nod" fill="none" stroke="#1F1E1B" stroke-width="2.5" stroke-linecap="round"><path d="M88 69 Q94 61 100 69"/><path d="M107 69 Q113 61 119 69"/></g>
+      <g class="p-eyes-still" fill="none" stroke="#524F47" stroke-width="2.4" stroke-linecap="round"><path d="M88 68 Q94 73 100 68"/><path d="M107 68 Q113 73 119 68"/></g>
+      <path class="p-peg-top" d="M116 62 L154 66 L154 70 L116 70 Z" fill="#D5AE7A" stroke="#1F1E1B" stroke-width="2.2" stroke-linejoin="round"/>
+      <path class="p-peg-bot" d="M116 70 L154 70 L154 74 L116 78 Z" fill="#C29864" stroke="#1F1E1B" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle class="p-coil" cx="129" cy="70" r="3.1" fill="#FBF9F4" stroke="#1F1E1B" stroke-width="2"/>
+      <path class="p-thread" d="M153 70 C166 64 176 76 168 88 C161 98 175 108 186 101" fill="none" stroke="#B33024" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+  </svg>
+</template>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const params = new URLSearchParams(location.search);
+  const phone = $('#phone'), screens = $$('.screen'), pager = $('#pager'), tpl = $('#peggy-tpl');
+  const SAFETY_FOOT = 'Everyday preference. Ask what helps today. Danger now? Call 995.';
+
+  $$('[data-peggy]').forEach(slot => {
+    const svg = tpl.content.firstElementChild.cloneNode(true);
+    svg.classList.add('pose-' + slot.dataset.peggy);
+    if (slot.dataset.size) svg.classList.add(slot.dataset.size);
+    slot.prepend(svg);
+  });
+
+  // Real ISO-style wash symbols with explicit fill="none" so they never render as solid squares
+  const ICONS = {
+    listen: {
+      name: 'Just Listen',
+      svg: '<svg class="care-svg" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 L8 29.5 H28 L32 16"/><path d="M6.3 20.5 Q9.5 18 12.6 20.5"/><path d="M23.4 20.5 Q26.5 18 29.7 20.5"/><path d="M13 13.5 L15.4 22 C16 23.8 18.8 24.4 20.8 22.8 L26 13"/><path d="M16.2 9.5 L18 17.5 M19.6 8.2 L20.6 16.5 M23 9.5 L23 16"/></svg>'
+    },
+    sort: {
+      name: 'Help Me Sort',
+      svg: '<svg class="care-svg" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="25" height="25" rx="3"/><path d="M10 18 H26 M12.5 13 H23.5 M12.5 23 H23.5"/></svg>'
+    },
+    distract: {
+      name: 'Distract Me',
+      svg: '<svg class="care-svg" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="25" height="25" rx="3"/><circle cx="18" cy="18" r="8"/><circle cx="18" cy="18" r="1.9" fill="currentColor" stroke="none"/></svg>'
+    }
+  };
+  const LOOP_OPTIONS = ['School counsellor', 'mindline 1771', 'Trusted adult'];
+  const FRIENDS = [
+    {
+      id: 'jw', name: 'Jie Wen', ctx: 'Poly FYP', sym: 'listen', urgent: true,
+      move: '"Bring iced teh, sit with me, no advice."',
+      dont: "Please don't: wring me for details.",
+      actions: ['"Want me to save you a seat again?"', '"Bringing iced teh — no advice, just sit."'],
+      counsellor: 'The one they choose', adult: 'Trusted adult they name'
+    },
+    {
+      id: 'hz', name: 'Haziq', ctx: 'NS book-in', sym: 'distract', urgent: false,
+      move: '"Send a dumb meme or jio supper after."',
+      dont: "Please don't: ask me to talk feelings.",
+      actions: ['"Want me to save you a seat again?"', '"Supper after book-out? No heavy talk."'],
+      counsellor: 'Unit counsellor / MO', adult: 'Trusted adult they name'
+    },
+    {
+      id: 'pr', name: 'Priya', ctx: 'H2 Chem', sym: 'sort', urgent: false,
+      move: '"Sit beside me while I list 2 things."',
+      dont: "Please don't: tell me it's fine.",
+      actions: ['"Want me to save you a seat again?"', '"Study beside you — just 2 small items."'],
+      counsellor: 'JC school counsellor', adult: 'Trusted adult they name'
+    }
+  ];
+  const CRISIS_RE = /\b(kill myself|end my life|suicide|want to die|hurt myself|self[- ]?harm)\b/i;
+
+  const state = {
+    cur: 1, prev: 1, vibes: false, pickedFriend: 'jw', pickedAction: 0,
+    mine: new Set(['listen', 'distract']),
+    jio: "If I'm quiet 3 days, still invite. Longer, or worried? Check in today.",
+    dont: 'Do not wring for details — no lectures.',
+    loopChoice: '', trustedName: '', imported: false, doneIds: new Set()
+  };
+  try { JSON.parse(localStorage.getItem('cl-done') || '[]').forEach(id => state.doneIds.add(id)); } catch {}
+  const saveDone = () => { try { localStorage.setItem('cl-done', JSON.stringify([...state.doneIds])); } catch {} };
+
+  $('#vibesIcons').innerHTML = ICONS.listen.svg + ICONS.sort.svg + ICONS.distract.svg;
+
+  for (let i = 1; i <= 5; i++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dot'; b.setAttribute('aria-label', `Screen ${i}`);
+    b.addEventListener('click', e => { e.stopPropagation(); go(i); });
+    pager.appendChild(b);
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+  function renderTag() {
+    $('#tagTitle').textContent = state.vibes ? 'CARE LABEL · JUST VIBES' : 'CARE LABEL · KAI';
+    $('#tagMode').textContent = state.vibes ? 'ready-made' : 'your words';
+    $('#tagJio').textContent = state.jio; $('#tagDont').textContent = state.dont;
+    $('#editJio').value = state.jio; $('#editDont').value = state.dont;
+    $('#editLoop').value = state.loopChoice === 'Trusted adult' ? (state.trustedName || 'Trusted adult') : state.loopChoice;
+
+    $('#washGrid').innerHTML = Object.entries(ICONS).map(([k, v]) =>
+      `<button type="button" class="wash-btn${state.mine.has(k) ? ' mine' : ''}" data-sym="${k}" aria-pressed="${state.mine.has(k)}">${v.svg}<span>${v.name}</span></button>`
+    ).join('');
+    $('#swapPills').innerHTML = Object.entries(ICONS).map(([k, v]) =>
+      `<button type="button" class="sym-pill${state.mine.has(k) ? ' mine' : ''}" data-sym="${k}" aria-pressed="${state.mine.has(k)}">${v.name}</button>`
+    ).join('');
+    $('#loopChoices').innerHTML = LOOP_OPTIONS.map(opt =>
+      `<button type="button" class="loop-opt${state.loopChoice === opt ? ' picked' : ''}" data-loop="${opt}" aria-pressed="${state.loopChoice === opt}">${opt}</button>`
+    ).join('');
+    $('#trustedInput').classList.toggle('show', state.loopChoice === 'Trusted adult');
+
+    $$('[data-sym]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const k = btn.dataset.sym;
+      if (state.mine.has(k) && state.mine.size > 1) state.mine.delete(k); else state.mine.add(k);
+      renderTag(); renderClothesline();
+    }));
+    $$('[data-loop]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const v = btn.dataset.loop;
+      state.loopChoice = state.loopChoice === v ? '' : v;
+      renderTag();
+    }));
+    renderSticker();
+  }
+
+  function renderSticker() {
+    const syms = [...state.mine].map(k => `<span class="st-sym">${ICONS[k].svg}${ICONS[k].name}</span>`).join('');
+    const title = state.vibes ? 'CARE LABEL · JUST VIBES' : 'CARE LABEL · KAI';
+    $('#swapSticker').innerHTML = `
+      <div class="st-top"><span class="st-name">${title}</span><span class="tag-pill">${state.vibes ? 'ready-made' : 'your words'}</span></div>
+      <div class="st-syms">${syms}</div>
+      <p class="st-line"><span>Keep jio-ing me</span>${esc(state.jio)}</p>
+      <p class="st-line"><span>Please don't</span>${esc(state.dont)}</p>
+      <div class="st-foot"><p class="fine-print">A care label, not a diagnosis.</p><p class="safety-foot">${SAFETY_FOOT}</p></div>
+    `;
+  }
+
+  function renderClothesline() {
+    const mySym = [...state.mine][0] || 'listen';
+    const card = (f, isSelf) => {
+      const ic = ICONS[f.sym];
+      return `<button type="button" class="hang-tag${f.urgent ? ' urgent' : ''}" data-pick="${f.id}">
+        <span class="hang-icon${isSelf ? ' self' : ''}">${ic.svg}</span>
+        
+        <span class="hang-name">${f.name}</span><span class="hang-ctx">${f.ctx}</span>
+        <span class="hang-mode${isSelf ? ' self' : ''}">${ic.name}</span>
+      </button>`;
+    };
+    $('#hangTop').innerHTML = card(FRIENDS[0], false) + card(FRIENDS[1], false);
+    $('#hangBot').innerHTML = card(FRIENDS[2], false) + card({ id: 'self', name: 'Kai · You', ctx: 'Your label', sym: mySym, urgent: false }, true);
+    $$('[data-pick]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (btn.dataset.pick === 'self') { go(2, { animate: false }); return; }
+      state.pickedFriend = btn.dataset.pick; state.pickedAction = 0; go(5);
+    }));
+  }
+
+  function renderMove() {
+    const f = FRIENDS.find(x => x.id === state.pickedFriend) || FRIENDS[0], ic = ICONS[f.sym];
+    $('#moveWho').textContent = `${f.name} · ${f.ctx}`;
+    $('#moveSym').innerHTML = `${ic.svg}<span class="move-sym-label">${ic.name}</span>`;
+    $('#moveQuote').textContent = f.move; $('#moveDont').textContent = f.dont;
+    $('#movePicks').innerHTML = f.actions.map((a, i) =>
+      `<button type="button" class="move-pick${state.pickedAction === i ? ' picked' : ''}" data-act="${i}" aria-pressed="${state.pickedAction === i}">${a}</button>`
+    ).join('');
+    $$('[data-act]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation(); state.pickedAction = +btn.dataset.act; renderMove();
+    }));
+    const msg = f.actions[state.pickedAction].replace(/^"|"$/g, '');
+    $('#waLink').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    $('#heavySub').textContent = `${f.name} · Loyalty, not snitching.`;
+    $('#heavyList').innerHTML = `
+      <div class="hs-item"><strong>School counsellor</strong><span>${esc(f.counsellor)}</span></div>
+      <a class="hs-item" href="tel:1771"><strong>mindline 1771</strong><span>24/7 · WA 6669 1771</span></a>
+      <div class="hs-item"><strong>Trusted adult</strong><span>${esc(f.adult)}</span></div>
+    `;
+    setDoneUI(state.doneIds.has(f.id));
+  }
+
+  function toggleHeavy(open) {
+    $('#heavyScrim').classList.toggle('open', open);
+    $('#heavyToggle').setAttribute('aria-expanded', String(open));
+  }
+
+  function setDoneUI(done) {
+    $('#moveCard').classList.toggle('is-done', done);
+    const btn = $('#didItBtn'), peggy = $('#s5Peggy .peggy');
+    btn.textContent = done ? 'Done · saved ✓' : 'Did it ✓';
+    btn.classList.toggle('btn-primary', !done); btn.classList.toggle('btn-done', done);
+    peggy.classList.toggle('pose-nod', done); peggy.classList.toggle('pose-stitch', !done);
+    $('#s5Voice').textContent = done ? 'Seat saved.' : 'Their move, tonight.';
+  }
+
+  function playStitch() {
+    const s2 = $('[data-screen="2"]'), peggy = $('#s2Peggy .peggy'), ghost = $('#rambleGhost');
+    if (reduced) return;
+    ghost.textContent = state.vibes ? 'Just vibes · ready-made' : ($('#rambleIn').value.trim() || 'when I feel sian...');
+    s2.classList.remove('animating'); peggy.classList.remove('is-stitching'); void s2.offsetWidth;
+    s2.classList.add('animating'); peggy.classList.add('is-stitching');
+    setTimeout(() => { s2.classList.remove('animating'); peggy.classList.remove('is-stitching'); }, 1450);
+  }
+
+  function go(n, opts = {}) {
+    if (state.cur !== 6 && n === 6) state.prev = state.cur;
+    state.cur = n; phone.classList.toggle('is-still', n === 6);
+    screens.forEach(s => { const a = +s.dataset.screen === n; s.classList.toggle('active', a); s.inert = !a; s.setAttribute('aria-hidden', String(!a)); });
+    $$('.dot', pager).forEach((d, i) => d.setAttribute('aria-current', i + 1 === n ? 'step' : 'false'));
+    if (n !== 5) toggleHeavy(false);
+    if (n === 2) { renderTag(); if (opts.animate !== false) playStitch(); }
+    if (n === 3) renderTag();
+    if (n === 4) renderClothesline();
+    if (n === 5) renderMove();
+  }
+
+  $('#micBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    const b = $('#micBtn'), on = !b.classList.contains('rec');
+    b.classList.toggle('rec', on); b.setAttribute('aria-pressed', String(on));
+    $('#micLabel').textContent = on ? 'listening · 18s' : 'voice';
+  });
+  $('#rambleForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const txt = $('#rambleIn').value.trim();
+    if (CRISIS_RE.test(txt)) { go(6); return; }
+    state.vibes = false;
+    state.dont = /lecture/i.test(txt) ? 'Do not wring for details — no lectures.' : 'Do not wring for details.';
+    $('#s1Voice').textContent = "Spill messy. I'll stitch neat."; $('#s2Voice').textContent = 'Stitched in your words.';
+    $('#passNote').textContent = '';
+    go(2, { animate: true });
+  });
+  $('#vibesBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    state.vibes = true; state.mine = new Set(['listen']); state.dont = 'Do not wring for details.';
+    $('#s1Voice').textContent = 'Just vibes? Also valid.'; $('#s2Voice').textContent = 'Just vibes? Also valid.';
+    $('#passNote').textContent = '';
+    go(2, { animate: true });
+  });
+  $('#passBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    try { localStorage.setItem('cl-draft', $('#rambleIn').value.trim()); } catch {}
+    $('#passNote').textContent = 'Private draft kept on phone.';
+  });
+  $('#replayStitch').addEventListener('click', e => { e.stopPropagation(); playStitch(); });
+  $('#trustedInput').addEventListener('input', e => { state.trustedName = e.target.value; });
+  $('#toSwap').addEventListener('click', e => { e.stopPropagation(); go(3); });
+
+  const setEditOpen = open => {
+    $('#editDrawer').classList.toggle('open', open);
+    $('#chatFrame').classList.toggle('hidden', open);
+    $('#editToggle').setAttribute('aria-expanded', String(open));
+    $('#editToggle').textContent = open ? 'Done' : 'Edit';
+  };
+  $('#editToggle').addEventListener('click', e => { e.stopPropagation(); setEditOpen(!$('#editDrawer').classList.contains('open')); });
+  $('#doneEdit').addEventListener('click', e => { e.stopPropagation(); setEditOpen(false); });
+  $('#editJio').addEventListener('input', e => { state.jio = e.target.value; renderSticker(); });
+  $('#editDont').addEventListener('input', e => { state.dont = e.target.value; renderSticker(); });
+  $('#editLoop').addEventListener('input', e => { state.loopChoice = e.target.value; });
+
+  $$('#shareChips .chip').forEach(c => c.addEventListener('click', e => {
+    e.stopPropagation();
+    $$('#shareChips .chip').forEach(x => x.classList.remove('picked'));
+    c.classList.add('picked');
+    $('#chatAv').textContent = c.dataset.av;
+    $('#chatName').textContent = `${c.dataset.to} · Private chat`;
+  }));
+  $('#importBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    state.imported = !state.imported;
+    const b = $('#importBtn');
+    b.classList.toggle('saved', state.imported); b.setAttribute('aria-pressed', String(state.imported));
+    b.textContent = state.imported ? 'Saved to clothesline ✓' : 'Save to my clothesline +';
+  });
+  $('#savePng').addEventListener('click', e => {
+    e.stopPropagation();
+    $('#swapStatus').textContent = 'Saved PNG with 995 safety footer ✓';
+  });
+  $('#sendTag').addEventListener('click', e => {
+    e.stopPropagation();
+    const picked = $('#shareChips .chip.picked');
+    $('#swapStatus').textContent = picked ? `Sent to ${picked.dataset.to} · #fragment ✓` : 'Pick 1 friend first';
+    if (picked) setTimeout(() => go(4), reduced ? 0 : 420);
+  });
+
+  $('#heavyToggle').addEventListener('click', e => { e.stopPropagation(); toggleHeavy(true); });
+  $('#closeHeavy').addEventListener('click', e => { e.stopPropagation(); toggleHeavy(false); });
+  $('#heavyScrim').addEventListener('click', e => { if (e.target === $('#heavyScrim')) { e.stopPropagation(); toggleHeavy(false); } });
+  $('#heavyToSafety').addEventListener('click', e => { e.stopPropagation(); toggleHeavy(false); go(6); });
+  $('#didItBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    const id = state.pickedFriend;
+    if (state.doneIds.has(id)) state.doneIds.delete(id); else state.doneIds.add(id);
+    saveDone(); setDoneUI(state.doneIds.has(id));
+  });
+  $('#openSafety').addEventListener('click', e => { e.stopPropagation(); go(6); });
+  $('#backSafety').addEventListener('click', e => { e.stopPropagation(); go(state.prev); });
+
+  $('#viewport').addEventListener('click', e => {
+    if (e.target.closest('button, a, input, textarea, .heavy-scrim')) return;
+    if (state.cur >= 1 && state.cur < 5) go(state.cur + 1);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target && e.target.matches && e.target.matches('input, textarea')) return;
+    if (e.key === 'Escape' && $('#heavyScrim').classList.contains('open')) { toggleHeavy(false); return; }
+    if (e.key === 'ArrowRight' && state.cur >= 1 && state.cur < 5) go(state.cur + 1);
+    else if (e.key === 'ArrowLeft') { if (state.cur === 6) go(state.prev); else if (state.cur > 1) go(state.cur - 1); }
+    else if (e.key === 'Escape' && state.cur === 6) go(state.prev);
+  });
+
+  renderTag(); renderClothesline(); renderMove();
+  const start = Math.min(6, Math.max(1, parseInt(params.get('s') || '1', 10) || 1));
+  if (params.get('done') === '1') state.doneIds.add(state.pickedFriend);
+  go(start, { animate: false });
+  if (start === 5 && params.get('heavy') === '1') toggleHeavy(true);
+})();
+</script>
+</body>
+</html>
