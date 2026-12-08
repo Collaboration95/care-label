@@ -86,3 +86,4 @@
 - 01:54 · Media D merged: demo 39.4 s, walkthrough 66.8 s, presentation 3:51 (stitch on screen 1:06; new slide-2 headline from 76b468c). All media built from main@6282d00+; final re-run after 06:30 deploy + 09:30 deck.
 - 01:55 · DEPLOY main@b034412. UAT on live URL: phone scripted flow (stitch → preview → Jie Wen) OK; Talk to a person sheet 995/1767/9151 1767/1771/6669 1771 OK; heavy text → still screen OK; live AI stitch 5.9 s ("Jio me for kopi after school and sit with me.") OK; desktop Stage autoplay → "See you at lunch." OK; 0 console errors.
 - 01:57 · docs/HANDOFF.md drafted (live URL, run, media, score history, PS mapping, known issues, final steps). Heartbeat stays on until the 09:30 presentation rebuild.
+- 01:58 · heartbeat · R12 launched (A: Fredoka in exported PNG; B: Edit sheet fits at 390x844). README hero + phone images refreshed. Live health OK.
