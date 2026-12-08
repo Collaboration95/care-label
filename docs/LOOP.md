@@ -15,3 +15,4 @@
 - HB · 21:57 Tue · Tag-fix running; starting README/architecture slice in parallel.
 - R2 · 22:04 Tue · README + docs/architecture.html + hero/phone/architecture PNGs merged.
 - HB · 22:17 Tue · Tag-fix still running (only open slice); R2 audits + judges start when it lands.
+- R2 eval · 22:31 Tue · Sol + Astra audits and Neon judge panel started on LOCAL build (localhost:8787) without waiting for Tag-fix; Stage projector-scale slice launched; Tag-fix hard deadline 22:45 (then re-split).
