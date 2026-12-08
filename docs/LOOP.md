@@ -41,3 +41,4 @@
 - 23:42 · R7 R launched (owner-voice loop-in row, drop loyalty from tag, picker reassurance, names note, soft-fail focus) + R7 eval launched on localhost:8787 (Neon panel, Sol, Astra). R7 Q running.
 - 23:47 · R7 Q merged (visible safety typing, Scripted/Live toggle, "Can, thanks. See you at lunch.", payoff centred under phones). Astra 8.1, Sol 7.8. Build, shots 15/15, scan clean. R7 R + panel running.
 - 23:47 · R8 A (Stage auto-play take + phrase→row callout) + R8 C (name carry-through, preview actions, Basket AI line) launched. Queued after R7 R: stitch thread beats + "Checking safety…" in tag (Sol 1,4), soft-fail recovery layout (Sol 6, Astra 4), ask line on preview/PNG (Astra 1).
+- 23:48 · DEPLOY main@a7d4298 (R6 S1/S2/S3 + R7 P/Q live) via deploy/deploy.sh main · health live:true · pinged slides thread.
