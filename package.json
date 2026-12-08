@@ -1,0 +1,25 @@
+{
+  "name": "care-label",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "start": "node server/index.mjs",
+    "shots": "node scripts/shots.mjs",
+    "scan": "bash scripts/secret-scan.sh"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "playwright-core": "1.65.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.2"
+  }
+}
