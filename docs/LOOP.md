@@ -13,3 +13,4 @@
 - R2 · 21:54 Tue · Flow fixes merged (help sheet focus trap, fail-closed screen, edit panel + loop-in consent, owner preview → Jie Wen chat, Ask Kai move card, A6 print, per-tag delete). shots 15/15, 0 errors. Deployed main@61d27db. Waiting on Tag-fix.
 - Process · 21:54 Tue · switched to local-first loop (D4): audits on localhost, deploy only at milestones + ~06:30, final live UAT.
 - HB · 21:57 Tue · Tag-fix running; starting README/architecture slice in parallel.
+- R2 · 22:04 Tue · README + docs/architecture.html + hero/phone/architecture PNGs merged.
