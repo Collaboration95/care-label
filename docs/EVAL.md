@@ -121,3 +121,14 @@ Judges: NYC 8.95 · counsellor 8.82 · AI founder 8.91 · funder 8.65 · poly st
 Pitch-only gaps: youth quotes, outcome proxy, named pilot partner.
 
 **Next**: build is at the plateau (panel 8.9, Sol/Astra 9.2 "ready to record"). Media pipelines in flight; final deploy ~06:30, then capture on that build.
+
+## Round 13 (02:40 Wed) · panel 8.98 / 10 (+0.08) · PS 9.4 · Sol 9.2 (ready to record)
+Judges: NYC 9.03 · counsellor 8.90 · AI founder 8.99 · funder 8.72 · poly student 9.25. Evaluated main@43f1207; live stitch 6.4 s ("Want me to jio you to Kopitiam for iced Milo?"). No regressions vs R11; Edit sheet and Fredoka PNG verified at 390×844 and 360×740.
+
+**Top weaknesses**
+1. Risky "You could ask" from Edit stayed hidden after Back to draft, so Preview bounced to Still again — fixed inline (risky ask cleared; a fresh ask is derived). Verified.
+2. Edit accepted 24-char names, Preview/PNG cut to 20 (Sol) — fixed inline (Edit capped at 20).
+3. Repeat-use loop is light (.ics) — accepted.
+Pitch-only gaps: youth quotes, outcome proxy, named pilot partner.
+
+**Next**: hold the build. Final deploy ~06:30, then capture demo + walkthrough on it.
