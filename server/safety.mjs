@@ -134,12 +134,12 @@ export function screenMany(texts) {
 
 /**
  * Extract all user-visible text fields from a CareLabel for screening.
- * @param {{ owner?: string, move?: string, jio?: string, dont?: string, loopIn?: { kind?: string, name?: string } }} label
+ * @param {{ owner?: string, move?: string, jio?: string, dont?: string, ask?: string, loopIn?: { kind?: string, name?: string } }} label
  * @returns {string[]}
  */
 export function labelFields(label) {
   if (!label || typeof label !== 'object') return [];
-  const fields = [label.owner, label.move, label.jio, label.dont];
+  const fields = [label.owner, label.move, label.jio, label.dont, label.ask];
   if (label.loopIn && label.loopIn.kind === 'adult' && typeof label.loopIn.name === 'string') {
     fields.push(label.loopIn.name);
   }

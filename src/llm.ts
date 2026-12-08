@@ -1,10 +1,9 @@
 // Client LLM + safety adapter for Care Label.
-import type { CareLabel, CareSymbol, StitchOutcome } from './types';
+import type { CareLabel, StitchOutcome } from './types';
 import { isDemoRamble, scriptedStitch } from './demo';
 import { screen, screenLabel } from './safety';
+import { liveStitch } from '../server/stitch-client.mjs';
 
-const VALID_SYMBOLS = new Set<CareSymbol>(['listen', 'sort', 'distract']);
-const STITCH_CLIENT_TIMEOUT_MS = 6500;
 const CHECK_CLIENT_TIMEOUT_MS = 6500;
 const TRANSCRIBE_CLIENT_TIMEOUT_MS = 12000;
 const HEALTH_TIMEOUT_MS = 2000;
@@ -34,38 +33,6 @@ async function fetchWithTimeout(
   }
 }
 
-function validateLabel(raw: unknown, fallbackOwner: string): CareLabel | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const obj = raw as Record<string, unknown>;
-
-  if (!Array.isArray(obj.mine) || obj.mine.length < 1 || obj.mine.length > 2) return null;
-  const mine: CareSymbol[] = [];
-  for (const item of obj.mine) {
-    if (typeof item !== 'string' || !VALID_SYMBOLS.has(item as CareSymbol)) return null;
-    if (!mine.includes(item as CareSymbol)) mine.push(item as CareSymbol);
-  }
-  if (mine.length < 1 || mine.length > 2) return null;
-
-  const move = typeof obj.move === 'string' ? obj.move.trim() : '';
-  const jio = typeof obj.jio === 'string' ? obj.jio.trim() : '';
-  const dont = typeof obj.dont === 'string' ? obj.dont.trim() : '';
-  if (!move || !jio || !dont) return null;
-  if (move.length > 120 || jio.length > 120 || dont.length > 120) return null;
-
-  const rawOwner = typeof obj.owner === 'string' ? obj.owner.trim() : '';
-  const owner = fallbackOwner || rawOwner || 'Me';
-
-  return {
-    owner: owner.slice(0, 40),
-    mine,
-    move,
-    jio,
-    dont,
-    loopIn: { kind: 'none' },
-    source: obj.source === 'vibes' ? 'vibes' : 'ramble',
-  };
-}
-
 export async function stitch(
   ramble: string,
   opts: { demo: boolean; owner?: string },
@@ -86,10 +53,9 @@ export async function stitch(
 
     if (trimmed.length < 8) return { ok: false, reason: 'unclear' };
 
-    const clientScreenPassed = true;
     const resolvedOwner = opts.owner?.trim() || (isDemoRamble(trimmed) ? 'Kai' : 'Me');
 
-    // 2. Scripted demo path.
+    // 2. Scripted demo path (unchanged).
     if (opts.demo) {
       await delay(600);
       const label = scriptedStitch(trimmed, resolvedOwner);
@@ -99,68 +65,9 @@ export async function stitch(
       return { ok: true, label, mode: 'scripted' };
     }
 
-    // 3. Live path via POST /api/stitch (6.5 s timeout).
-    let res: Response;
-    try {
-      res = await fetchWithTimeout(
-        '/api/stitch',
-        {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ramble: trimmed, owner: resolvedOwner }),
-        },
-        STITCH_CLIENT_TIMEOUT_MS,
-      );
-    } catch (err) {
-      // Network error or timeout -> fall back to scriptedStitch ONLY IF client screen passed.
-      if (clientScreenPassed && (isAbortError(err) || err instanceof TypeError)) {
-        const fallback = scriptedStitch(trimmed, resolvedOwner);
-        const fallbackCheck = screenLabel(fallback);
-        if (fallbackCheck.level === 'none') {
-          return { ok: true, label: fallback, mode: 'scripted' };
-        }
-      }
-      return { ok: false, reason: 'check-failed' };
-    }
-
-    // 429 (rate limited / busy) or 5xx (503 no-key, 502 upstream error, 504 timeout) ->
-    // fall back to scripted output ONLY IF the client safety screen passed.
-    if (res.status === 429 || res.status >= 500) {
-      if (clientScreenPassed) {
-        const fallback = scriptedStitch(trimmed, resolvedOwner);
-        const fallbackCheck = screenLabel(fallback);
-        if (fallbackCheck.level === 'none') {
-          return { ok: true, label: fallback, mode: 'scripted' };
-        }
-      }
-      return { ok: false, reason: 'check-failed' };
-    }
-
-    if (!res.ok) {
-      return { ok: false, reason: 'check-failed' };
-    }
-
-    const data = (await res.json()) as {
-      label?: unknown;
-      blocked?: string;
-    };
-
-    if (data && data.blocked) {
-      return {
-        ok: false,
-        reason: data.blocked === 'ambiguous' ? 'ambiguous' : 'risk',
-      };
-    }
-
-    const label = validateLabel(data?.label, resolvedOwner);
-    if (!label) return { ok: false, reason: 'check-failed' };
-
-    // Final client-side deterministic check on the returned draft before release.
-    const finalScreen = screenLabel(label);
-    if (finalScreen.level === 'clear') return { ok: false, reason: 'risk' };
-    if (finalScreen.level === 'ambiguous') return { ok: false, reason: 'ambiguous' };
-
-    return { ok: true, label, mode: 'live' };
+    // 3. Live path via POST /api/stitch (fails closed on timeout/network/5xx/429/invalid JSON;
+    //    never falls back to a scripted tag).
+    return await liveStitch(trimmed, resolvedOwner);
   } catch {
     return { ok: false, reason: 'check-failed' };
   }

@@ -15,6 +15,8 @@ const MAX_JSON_BYTES = 16 * 1024;
 const MAX_AUDIO_BYTES = 2 * 1024 * 1024;
 const MAX_RAMBLE_CHARS = 2000;
 const MAX_FIELD_CHARS = 120;
+const MAX_ASK_CHARS = 80;
+const DEFAULT_JIO = 'Still invite me. No need to reply.';
 const DEFAULT_STITCH_TIMEOUT_MS = 6000;
 const DEFAULT_MODERATION_TIMEOUT_MS = 5000;
 const DEFAULT_TRANSCRIBE_TIMEOUT_MS = 10000;
@@ -297,11 +299,30 @@ function cleanLine(value) {
   return trimmed;
 }
 
+function cleanOptionalLine(value) {
+  if (value === undefined || value === null) return '';
+  if (typeof value !== 'string') return null;
+  const trimmed = value.replace(/\s+/g, ' ').trim();
+  if (trimmed.length > MAX_FIELD_CHARS) return null;
+  return trimmed;
+}
+
+function cleanAsk(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.replace(/\s+/g, ' ').trim();
+  if (!trimmed || trimmed.length > MAX_ASK_CHARS || !trimmed.endsWith('?')) return null;
+  return trimmed;
+}
+
 function validateModelOutput(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
 
   if (raw.blocked !== undefined && raw.blocked !== false && raw.blocked !== null) {
     return { blocked: raw.blocked === 'ambiguous' ? 'ambiguous' : 'risk' };
+  }
+
+  if (raw.unclear === true) {
+    return { unclear: true };
   }
 
   if (!Array.isArray(raw.mine) || raw.mine.length < 1 || raw.mine.length > 2) return null;
@@ -313,11 +334,13 @@ function validateModelOutput(raw) {
   if (mine.length < 1 || mine.length > 2) return null;
 
   const move = cleanLine(raw.move);
-  const jio = cleanLine(raw.jio);
-  const dont = cleanLine(raw.dont);
-  if (!move || !jio || !dont) return null;
+  const jio =
+    typeof raw.jio === 'string' && raw.jio.trim() === '' ? DEFAULT_JIO : cleanLine(raw.jio);
+  const dont = cleanOptionalLine(raw.dont);
+  const ask = cleanAsk(raw.ask);
+  if (!move || !jio || dont === null || !ask) return null;
 
-  return { mine, move, jio, dont };
+  return { mine, move, jio, dont, ask };
 }
 
 function isModerationFlagged(result) {
@@ -480,7 +503,7 @@ async function handleStitch(req, res, env, apiKey, state) {
         body: JSON.stringify({
           model: STITCH_MODEL,
           response_format: { type: 'json_object' },
-          max_completion_tokens: 300,
+          max_completion_tokens: 350,
           messages: buildStitchMessages(ramble),
         }),
       },
@@ -523,6 +546,10 @@ async function handleStitch(req, res, env, apiKey, state) {
     return sendJson(res, 200, { blocked: validated.blocked });
   }
 
+  if (validated.unclear) {
+    return sendJson(res, 200, { unclear: true });
+  }
+
   const owner = rawOwner ? rawOwner.slice(0, 40) : 'Me';
   const label = {
     owner,
@@ -530,6 +557,7 @@ async function handleStitch(req, res, env, apiKey, state) {
     move: validated.move,
     jio: validated.jio,
     dont: validated.dont,
+    ask: validated.ask,
     loopIn: { kind: 'none' },
     source: 'ramble',
   };

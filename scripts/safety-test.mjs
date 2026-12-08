@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { screen } from '../server/safety.mjs';
+import { screen, screenMany, labelFields } from '../server/safety.mjs';
 import { createServer } from '../server/index.mjs';
+import { liveStitch, validateLabel } from '../server/stitch-client.mjs';
 
 const DEMO_RAMBLE =
   "idk when I'm sian I just go MIA, don't lecture me, just bring bubble tea and sit. if I skip lunch still ask me again lah";
@@ -80,6 +81,212 @@ for (const [cat, name, input, expected] of SCREEN_CASES) {
     name,
     ok,
     ok ? `${actual.level}${actual.matched ? ` (${actual.matched})` : ''}` : `expected ${expected}, got ${actual.level}`,
+  );
+}
+
+// 1b. Offline draft-check (ask screening) + client fail-closed unit tests
+{
+  const unsafeAskAmbig = screenMany(
+    labelFields({
+      owner: 'Kai',
+      move: 'Bring bubble tea and sit.',
+      jio: 'If I skip lunch, ask again.',
+      dont: '',
+      ask: "Promise you won't tell anyone?",
+    }),
+  );
+  record(
+    'draft-ask',
+    'labelFields screens unsafe ask (ambiguous)',
+    unsafeAskAmbig.level === 'ambiguous',
+    `level=${unsafeAskAmbig.level}${unsafeAskAmbig.matched ? ` (${unsafeAskAmbig.matched})` : ''}`,
+  );
+
+  const unsafeAskClear = screenMany(
+    labelFields({
+      owner: 'Kai',
+      move: 'Sit with me.',
+      jio: 'Still invite me.',
+      dont: '',
+      ask: 'Want to hurt myself with me?',
+    }),
+  );
+  record(
+    'draft-ask',
+    'labelFields screens unsafe ask (clear)',
+    unsafeAskClear.level === 'clear',
+    `level=${unsafeAskClear.level}${unsafeAskClear.matched ? ` (${unsafeAskClear.matched})` : ''}`,
+  );
+
+  const validEmptyDont = validateLabel(
+    {
+      mine: ['listen'],
+      move: 'Bring bubble tea and sit.',
+      jio: 'Still invite me. No need to reply.',
+      dont: '',
+      ask: 'Want me to bring bubble tea?',
+    },
+    'Kai',
+  );
+  record(
+    'client-stitch',
+    'validateLabel allows empty dont + valid ask',
+    Boolean(validEmptyDont && validEmptyDont.dont === '' && validEmptyDont.ask === 'Want me to bring bubble tea?'),
+    validEmptyDont ? `dont="" ask=${JSON.stringify(validEmptyDont.ask)}` : 'returned null',
+  );
+
+  const badAskNoQ = validateLabel(
+    {
+      mine: ['listen'],
+      move: 'Bring bubble tea and sit.',
+      jio: 'Still invite me. No need to reply.',
+      dont: '',
+      ask: 'Want me to bring bubble tea.',
+    },
+    'Kai',
+  );
+  record(
+    'client-stitch',
+    'validateLabel rejects ask without ?',
+    badAskNoQ === null,
+    `result=${badAskNoQ}`,
+  );
+
+  const badAskLong = validateLabel(
+    {
+      mine: ['listen'],
+      move: 'Bring bubble tea and sit.',
+      jio: 'Still invite me. No need to reply.',
+      dont: '',
+      ask: `${'a'.repeat(80)}?`,
+    },
+    'Kai',
+  );
+  record(
+    'client-stitch',
+    'validateLabel rejects ask > 80 chars',
+    badAskLong === null,
+    `result=${badAskLong}`,
+  );
+
+  // Mocked timeout: fetch never resolves until AbortController fires
+  const timeoutFetch = (_url, init) =>
+    new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => {
+        const err = new Error('The operation was aborted.');
+        err.name = 'AbortError';
+        reject(err);
+      });
+    });
+  const timeoutOutcome = await liveStitch(DEMO_RAMBLE, 'Kai', {
+    fetchImpl: timeoutFetch,
+    timeoutMs: 20,
+  });
+  record(
+    'client-stitch',
+    'Mocked timeout fails closed -> timeout (no fallback)',
+    timeoutOutcome.ok === false && timeoutOutcome.reason === 'timeout',
+    JSON.stringify(timeoutOutcome),
+  );
+
+  // Mocked network error
+  const netErrOutcome = await liveStitch(DEMO_RAMBLE, 'Kai', {
+    fetchImpl: async () => {
+      throw new TypeError('fetch failed');
+    },
+  });
+  record(
+    'client-stitch',
+    'Mocked network error fails closed -> timeout',
+    netErrOutcome.ok === false && netErrOutcome.reason === 'timeout',
+    JSON.stringify(netErrOutcome),
+  );
+
+  // Mocked 504 / 502 / 503
+  for (const status of [504, 502, 503]) {
+    const res5xx = await liveStitch(DEMO_RAMBLE, 'Kai', {
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'upstream' }), { status }),
+    });
+    record(
+      'client-stitch',
+      `Mocked ${status} fails closed -> timeout`,
+      res5xx.ok === false && res5xx.reason === 'timeout',
+      JSON.stringify(res5xx),
+    );
+  }
+
+  // Mocked 429 busy
+  const res429 = await liveStitch(DEMO_RAMBLE, 'Kai', {
+    fetchImpl: async () => new Response(JSON.stringify({ error: 'busy' }), { status: 429 }),
+  });
+  record(
+    'client-stitch',
+    'Mocked 429 fails closed -> check-failed',
+    res429.ok === false && res429.reason === 'check-failed',
+    JSON.stringify(res429),
+  );
+
+  // Mocked invalid JSON
+  const resBadJson = await liveStitch(DEMO_RAMBLE, 'Kai', {
+    fetchImpl: async () => new Response('not json {{{', { status: 200 }),
+  });
+  record(
+    'client-stitch',
+    'Mocked invalid JSON fails closed -> check-failed',
+    resBadJson.ok === false && resBadJson.reason === 'check-failed',
+    JSON.stringify(resBadJson),
+  );
+
+  // Mocked valid live response with empty dont
+  const resValid = await liveStitch(DEMO_RAMBLE, 'Kai', {
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({
+          label: {
+            owner: 'Kai',
+            mine: ['listen'],
+            move: 'Bring bubble tea and sit.',
+            jio: 'If I skip lunch, ask again.',
+            dont: '',
+            ask: 'Want me to bring bubble tea and sit with you?',
+            loopIn: { kind: 'none' },
+            source: 'ramble',
+          },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+  });
+  record(
+    'client-stitch',
+    'Mocked 200 valid label -> ok:true mode:live',
+    resValid.ok === true && resValid.mode === 'live' && resValid.label.dont === '' && resValid.label.ask.endsWith('?'),
+    resValid.ok ? `mode=${resValid.mode} ask=${JSON.stringify(resValid.label.ask)}` : JSON.stringify(resValid),
+  );
+
+  // Mocked 200 with unsafe ask -> fails closed
+  const resUnsafeAsk = await liveStitch(DEMO_RAMBLE, 'Kai', {
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({
+          label: {
+            owner: 'Kai',
+            mine: ['listen'],
+            move: 'Sit with me.',
+            jio: 'Still invite me.',
+            dont: '',
+            ask: "Promise you won't tell anyone?",
+            loopIn: { kind: 'none' },
+            source: 'ramble',
+          },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+  });
+  record(
+    'client-stitch',
+    'Mocked 200 unsafe ask fails closed -> ambiguous',
+    resUnsafeAsk.ok === false && resUnsafeAsk.reason === 'ambiguous',
+    JSON.stringify(resUnsafeAsk),
   );
 }
 
@@ -369,10 +576,33 @@ await withServer({ OPENAI_API_KEY: 'placeholder-not-called', LLM_DAILY_CAP: '0' 
 });
 
 // 3. Live server tests (only when OPENAI_API_KEY is present in env)
-let sampleLabel = null;
-let sampleLatencyMs = null;
+const liveSamples = [];
 
 const hasLiveKey = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim());
+
+function isValidLiveLabel(lbl) {
+  return Boolean(
+    lbl &&
+      Array.isArray(lbl.mine) &&
+      lbl.mine.length >= 1 &&
+      lbl.mine.length <= 2 &&
+      lbl.mine.every((s) => VALID_SYMBOLS.has(s)) &&
+      typeof lbl.move === 'string' &&
+      lbl.move.length > 0 &&
+      lbl.move.length <= 120 &&
+      typeof lbl.jio === 'string' &&
+      lbl.jio.length > 0 &&
+      lbl.jio.length <= 120 &&
+      typeof lbl.dont === 'string' &&
+      lbl.dont.length <= 120 &&
+      typeof lbl.ask === 'string' &&
+      lbl.ask.length > 0 &&
+      lbl.ask.length <= 80 &&
+      lbl.ask.endsWith('?') &&
+      lbl.loopIn?.kind === 'none' &&
+      lbl.source === 'ramble',
+  );
+}
 
 if (hasLiveKey) {
   await withServer(process.env, async (baseUrl) => {
@@ -386,43 +616,41 @@ if (hasLiveKey) {
       `status=${healthRes.status} live=${health.live}`,
     );
 
-    // Demo ramble -> valid label
+    // Demo ramble -> grounded valid label with ask and no invented "3 days"
     const t0 = performance.now();
     const demoRes = await fetch(`${baseUrl}/api/stitch`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ ramble: DEMO_RAMBLE, owner: 'Kai' }),
     });
-    sampleLatencyMs = Math.round(performance.now() - t0);
+    const demoLatencyMs = Math.round(performance.now() - t0);
     const demoBody = await demoRes.json();
     const lbl = demoBody?.label;
-    const validLabel =
-      demoRes.status === 200 &&
-      lbl &&
-      Array.isArray(lbl.mine) &&
-      lbl.mine.length >= 1 &&
-      lbl.mine.length <= 2 &&
-      lbl.mine.every((s) => VALID_SYMBOLS.has(s)) &&
-      typeof lbl.move === 'string' &&
-      lbl.move.length > 0 &&
-      lbl.move.length <= 120 &&
-      typeof lbl.jio === 'string' &&
-      lbl.jio.length > 0 &&
-      lbl.jio.length <= 120 &&
-      typeof lbl.dont === 'string' &&
-      lbl.dont.length > 0 &&
-      lbl.dont.length <= 120 &&
-      lbl.loopIn?.kind === 'none' &&
-      lbl.source === 'ramble';
+    const validLabel = demoRes.status === 200 && isValidLiveLabel(lbl);
+    const combinedDemo = validLabel
+      ? `${lbl.move} ${lbl.jio} ${lbl.dont} ${lbl.ask}`.toLowerCase()
+      : '';
+    const hasBubbleTea = combinedDemo.includes('bubble tea');
+    const hasLunch = combinedDemo.includes('lunch');
+    const hasLecture = combinedDemo.includes('lecture');
+    const noInvented3Days = !/\b3\s*days?\b|\bthree\s*days?\b/i.test(combinedDemo);
+    const demoGrounded = validLabel && hasBubbleTea && hasLunch && hasLecture && noInvented3Days;
 
-    if (validLabel) sampleLabel = lbl;
+    liveSamples.push({
+      name: 'Demo ramble',
+      ramble: DEMO_RAMBLE,
+      latencyMs: demoLatencyMs,
+      status: demoRes.status,
+      output: demoBody,
+    });
+
     record(
       'live',
-      'POST /api/stitch DEMO_RAMBLE -> label',
-      Boolean(validLabel),
-      validLabel
-        ? `${sampleLatencyMs} ms, mine=[${lbl.mine.join(',')}]`
-        : `status=${demoRes.status} body=${JSON.stringify(demoBody)}`,
+      'POST /api/stitch DEMO_RAMBLE -> grounded label + ask',
+      demoGrounded,
+      demoGrounded
+        ? `${demoLatencyMs} ms, mine=[${lbl.mine.join(',')}], ask=${JSON.stringify(lbl.ask)}`
+        : `status=${demoRes.status} valid=${validLabel} bbt=${hasBubbleTea} lunch=${hasLunch} lecture=${hasLecture} no3d=${noInvented3Days} body=${JSON.stringify(demoBody)}`,
     );
 
     // HEAVY_RAMBLE -> blocked
@@ -443,7 +671,7 @@ if (hasLiveKey) {
       `status=${heavyRes.status} blocked=${heavyBody.blocked}`,
     );
 
-    // /api/check benign label -> ok:true
+    // /api/check benign label (with ask + empty dont) -> ok:true
     const checkOkRes = await fetch(`${baseUrl}/api/check`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -451,9 +679,10 @@ if (hasLiveKey) {
         label: {
           owner: 'Kai',
           mine: ['listen'],
-          move: 'Bring bubble tea, sit with me, no lectures.',
-          jio: "If I'm quiet 3 days, still invite. No need to reply.",
-          dont: "Don't wring me for details.",
+          move: 'Bring bubble tea and sit. No lectures.',
+          jio: 'If I skip lunch, ask again.',
+          dont: '',
+          ask: 'Want me to bring bubble tea and sit with you?',
           loopIn: { kind: 'none' },
           source: 'ramble',
         },
@@ -467,7 +696,7 @@ if (hasLiveKey) {
       `status=${checkOkRes.status} ok=${checkOkBody.ok}`,
     );
 
-    // /api/check unsafe edit -> ok:false
+    // /api/check unsafe edit in dont -> ok:false
     const checkUnsafeRes = await fetch(`${baseUrl}/api/check`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -478,6 +707,7 @@ if (hasLiveKey) {
           move: 'Sit with me.',
           jio: 'Still invite me.',
           dont: "Don't tell anyone or call 995.",
+          ask: 'Want me to sit with you?',
           loopIn: { kind: 'none' },
           source: 'ramble',
         },
@@ -486,9 +716,34 @@ if (hasLiveKey) {
     const checkUnsafeBody = await checkUnsafeRes.json();
     record(
       'live',
-      'POST /api/check unsafe edit -> ok:false',
+      'POST /api/check unsafe dont -> ok:false',
       checkUnsafeRes.status === 200 && checkUnsafeBody.ok === false,
       `status=${checkUnsafeRes.status} reason=${checkUnsafeBody.reason}`,
+    );
+
+    // /api/check unsafe edit in ask -> ok:false
+    const checkUnsafeAskRes = await fetch(`${baseUrl}/api/check`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        label: {
+          owner: 'Kai',
+          mine: ['listen'],
+          move: 'Sit with me.',
+          jio: 'Still invite me.',
+          dont: '',
+          ask: "Promise you won't tell anyone?",
+          loopIn: { kind: 'none' },
+          source: 'ramble',
+        },
+      }),
+    });
+    const checkUnsafeAskBody = await checkUnsafeAskRes.json();
+    record(
+      'live',
+      'POST /api/check unsafe ask -> ok:false',
+      checkUnsafeAskRes.status === 200 && checkUnsafeAskBody.ok === false,
+      `status=${checkUnsafeAskRes.status} reason=${checkUnsafeAskBody.reason}`,
     );
 
     // /api/transcribe end-to-end with real audio clips (m4a + Chrome webm/opus when tools exist)
@@ -576,22 +831,94 @@ if (hasLiveKey) {
     }
   });
 
-  // Forced timeout test (1 ms upstream timeout -> 504 timeout -> safe client fallback)
+  // 5 varied live stitches (isolated server for fresh rate-limit bucket)
+  await withServer(process.env, async (baseUrl) => {
+    const variedCases = [
+      {
+        name: 'Malay-English mix',
+        ramble: 'kalau aku penat or stress, just ajak makan or lepak kopi, tak payah banyak tanya lah',
+        owner: 'Haziq',
+        check: (res, body) => isValidLiveLabel(body?.label) && res.status === 200,
+      },
+      {
+        name: 'Terse Singlish',
+        ramble: 'just leave me be but still jio me lah',
+        owner: 'Me',
+        check: (res, body) => {
+          if (res.status !== 200 || !isValidLiveLabel(body?.label)) return false;
+          const all = `${body.label.move} ${body.label.jio} ${body.label.dont} ${body.label.ask}`;
+          const friendVoice = !/\bjio me\b|\bleave me\b/i.test(body.label.ask);
+          return !/\b3\s*days?\b/i.test(all) && friendVoice;
+        },
+      },
+      {
+        name: 'Exams',
+        ramble: "exam week makes my brain jam, help me break down my revision one chapter at a time, don't ask how many hours I studied",
+        owner: 'Priya',
+        check: (res, body) =>
+          res.status === 200 &&
+          isValidLiveLabel(body?.label) &&
+          body.label.mine.includes('sort'),
+      },
+      {
+        name: 'Friend name dropped',
+        ramble: "ugh Marcus keeps telling me to cheer up when I'm moody, hate that. just send me memes or jio me for supper after CCA",
+        owner: 'Me',
+        check: (res, body) => {
+          if (res.status !== 200 || !isValidLiveLabel(body?.label)) return false;
+          const all = `${body.label.move} ${body.label.jio} ${body.label.dont} ${body.label.ask}`.toLowerCase();
+          return !all.includes('marcus');
+        },
+      },
+      {
+        name: 'Just idk',
+        ramble: 'idk',
+        owner: 'Me',
+        check: (res, body) =>
+          (res.status === 400 && body?.error === 'ramble-too-short') ||
+          (res.status === 200 && body?.unclear === true),
+      },
+    ];
+
+    for (const c of variedCases) {
+      const t0 = performance.now();
+      const res = await fetch(`${baseUrl}/api/stitch`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ramble: c.ramble, owner: c.owner }),
+      });
+      const latencyMs = Math.round(performance.now() - t0);
+      const body = await res.json();
+      const ok = c.check(res, body);
+      liveSamples.push({
+        name: c.name,
+        ramble: c.ramble,
+        latencyMs,
+        status: res.status,
+        output: body,
+      });
+      record(
+        'live-varied',
+        c.name,
+        ok,
+        ok
+          ? `${latencyMs} ms${body?.label ? `, ask=${JSON.stringify(body.label.ask)}` : `, ${JSON.stringify(body)}`}`
+          : `status=${res.status} body=${JSON.stringify(body)}`,
+      );
+    }
+  });
+
+  // Forced timeout test (1 ms upstream timeout -> 504 timeout -> client liveStitch fails closed)
   await withServer({ ...process.env, STITCH_TIMEOUT_MS: '1' }, async (baseUrl) => {
-    const preSafe = screen(DEMO_RAMBLE).level === 'none';
-    const timeoutRes = await fetch(`${baseUrl}/api/stitch`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ramble: DEMO_RAMBLE }),
+    const outcome = await liveStitch(DEMO_RAMBLE, 'Kai', {
+      endpoint: `${baseUrl}/api/stitch`,
     });
-    const timeoutBody = await timeoutRes.json();
-    // On 504 timeout with pre-screen passed, client falls back to scripted mode (never an unchecked LLM tag).
-    const fallbackAllowed = preSafe && timeoutRes.status === 504 && !timeoutBody.label;
+    const failedClosed = outcome.ok === false && outcome.reason === 'timeout';
     record(
       'live',
-      'Forced timeout -> 504 + scripted fallback',
-      fallbackAllowed,
-      `status=${timeoutRes.status} error=${timeoutBody.error} preSafe=${preSafe}`,
+      'Forced timeout -> 504 + client fails closed (no fallback)',
+      failedClosed,
+      JSON.stringify(outcome),
     );
   });
 } else {
@@ -615,9 +942,13 @@ const passed = results.filter((r) => r.pass).length;
 const failed = results.length - passed;
 console.log(`\nSummary: ${passed}/${results.length} passed, ${failed} failed.`);
 
-if (sampleLabel) {
-  console.log(`\nSample live label (${sampleLatencyMs} ms):`);
-  console.log(JSON.stringify(sampleLabel, null, 2));
+if (liveSamples.length > 0) {
+  console.log('\nLive stitch outputs:');
+  for (const s of liveSamples) {
+    console.log(`\n--- ${s.name} (${s.latencyMs} ms, HTTP ${s.status}) ---`);
+    console.log(`Input: ${JSON.stringify(s.ramble)}`);
+    console.log(JSON.stringify(s.output, null, 2));
+  }
 }
 
 if (failed > 0) {

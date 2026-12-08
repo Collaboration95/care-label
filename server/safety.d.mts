@@ -13,5 +13,6 @@ export function labelFields(label: {
   move?: string;
   jio?: string;
   dont?: string;
+  ask?: string;
   loopIn?: { kind?: string; name?: string };
 }): string[];
