@@ -427,6 +427,11 @@
   color: var(--ct-ink);
 }
 
+.care-tag__ask {
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
 .care-tag__loopin {
   margin: 0;
   font-size: 13.5px;

@@ -1,5 +1,6 @@
 import { washIconSvgInner } from './art/WashIcon';
 import { formatHeaderTitle, formatLoopIn, splitFooter } from './components/CareTag';
+import { deriveAsk } from './names';
 import type { CareLabel, CareSymbol } from './types';
 import { CHECK_IN, FINE_PRINT, FOOTER, SYMBOL_NAMES } from './types';
 
@@ -120,6 +121,25 @@ export function tagSvgString(label: CareLabel): string {
 
   const bodyFontSize = 42;
   const bodyLineH = 54;
+  const rawAsk = (label.ask?.trim() || deriveAsk(label)).trim();
+  const askText = rawAsk.replace(/^["\u201C]+|["\u201D]+$/g, '').trim();
+  let askFontSize = bodyFontSize;
+  let askLineH = bodyLineH;
+  let askLines: string[] = [];
+  if (askText) {
+    const quotedAsk = `\u201C${askText}\u201D`;
+    askLines = wrapText(quotedAsk, contentW, askFontSize);
+    if (askLines.length > 2) {
+      askFontSize = 38;
+      askLineH = 49;
+      askLines = wrapText(quotedAsk, contentW, askFontSize);
+    }
+    if (askLines.length > 2) {
+      askFontSize = 35;
+      askLineH = 45;
+      askLines = wrapText(quotedAsk, contentW, askFontSize);
+    }
+  }
   const jioText = label.jio.trim();
   const dontText = label.dont.trim();
   const jioLines = jioText ? wrapText(jioText, contentW, bodyFontSize) : [];
@@ -213,7 +233,27 @@ export function tagSvgString(label: CareLabel): string {
   );
   y += (moveLines.length - 1) * moveLineH + 52;
 
-  // 4. KEEP JIO-ING ME (hidden when empty)
+  // 4. YOU COULD ASK (friend-voiced opener, directly under the main move)
+  if (askLines.length > 0) {
+    pushDivider(y);
+    y += 50;
+    sections.push(
+      `<text x="${contentX}" y="${y}" font-family="${FONT_STACK}" font-size="30" font-weight="700" letter-spacing="2.5" fill="#5D554B">YOU COULD ASK</text>`,
+    );
+    y += 52;
+    sections.push(
+      renderTextLines(
+        askLines,
+        contentX,
+        y,
+        askLineH,
+        `font-family="${FONT_STACK}" font-size="${askFontSize}" font-weight="600" fill="#2B2620"`,
+      ),
+    );
+    y += (askLines.length - 1) * askLineH + 44;
+  }
+
+  // 5. KEEP JIO-ING ME (hidden when empty)
   if (jioText) {
     pushDivider(y);
     y += 50;

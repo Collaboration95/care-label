@@ -221,7 +221,7 @@ export function SwapScreen({
       </div>
 
       <div className="swap-preview-wrap" data-testid="swap-preview">
-        <CareTag label={shareableLabel} size="chat" />
+        <CareTag label={shareableLabel} size="chat" showAsk />
       </div>
 
       <div className="swap-actions">

@@ -8,6 +8,7 @@ import {
   type CSSProperties,
 } from 'react';
 import { WashIcon } from '../art/WashIcon';
+import { deriveAsk } from '../names';
 import type { CareLabel, CareSymbol, LoopIn } from '../types';
 import { CHECK_IN, FINE_PRINT, FOOTER, SYMBOL_NAMES } from '../types';
 import './CareTag.css';
@@ -20,6 +21,7 @@ export interface CareTagProps {
   size?: 'full' | 'chat' | 'mini'; // full = Stitch screen, chat = sticker in a chat bubble, mini = clothesline
   ramble?: string; // original ramble text shown above the tag and stitched into rows (size=full)
   quick?: boolean; // clip-on animation under 400ms (drop + settle), used for ready-made Just vibes tag
+  showAsk?: boolean; // show "YOU COULD ASK" friend-voiced opener row (default false)
 }
 
 type RowId = 'move' | 'jio' | 'dont';
@@ -500,6 +502,7 @@ export function CareTag({
   size = 'full',
   ramble,
   quick = false,
+  showAsk = false,
 }: CareTagProps) {
   const maskId = `ct-stitch-mask-${useId().replace(/:/g, '')}`;
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -533,6 +536,9 @@ export function CareTag({
   const rambleTrimmed = ramble?.trim() || '';
   const showRambleNote = size === 'full' && !isQuickMode && rambleTrimmed.length > 0;
 
+  const rawAsk = (label.ask?.trim() || deriveAsk(label)).trim();
+  const askText = rawAsk.replace(/^["\u201C]+|["\u201D]+$/g, '').trim();
+  const hasAsk = showAsk && askText.length > 0;
   const jioText = label.jio.trim();
   const dontText = label.dont.trim();
   const hasJio = jioText.length > 0;
@@ -739,7 +745,7 @@ export function CareTag({
       cancelled = true;
       ro.disconnect();
     };
-  }, [size, label, pending, stitching, showRambleNote, rambleTrimmed, matchedPhrases, timingPlan]);
+  }, [size, label, pending, stitching, showRambleNote, rambleTrimmed, matchedPhrases, timingPlan, showAsk]);
 
   // Listen for live reduced-motion changes
   useEffect(() => {
@@ -990,9 +996,21 @@ export function CareTag({
                 {isFullStitch && <SewUnderline />}
               </div>
 
-              {/* Full & Chat rows: KEEP JIO-ING ME, PLEASE DON'T, optional WHO I'D WANT LOOPED IN */}
+              {/* Full & Chat rows: optional YOU COULD ASK, KEEP JIO-ING ME, PLEASE DON'T, optional WHO I'D WANT LOOPED IN */}
               {size !== 'mini' && (
                 <>
+                  {hasAsk && (
+                    <div
+                      className="care-tag__row care-tag__row--ask"
+                      data-testid="care-tag-ask"
+                    >
+                      <div className="care-tag__row-inner">
+                        <span className="care-tag__k">You could ask</span>
+                        <p className="care-tag__v care-tag__ask">&ldquo;{askText}&rdquo;</p>
+                      </div>
+                    </div>
+                  )}
+
                   {hasJio && (
                     <div
                       ref={jioRowRef}
