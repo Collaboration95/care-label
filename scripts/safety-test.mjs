@@ -192,7 +192,7 @@ await withServer({}, async (baseUrl) => {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      origin: 'https://care-label.54-251-104-130.sslip.io,https://54-251-104-130.sslip.io',
+      origin: 'https://care-label.54-251-104-130.sslip.io',
       'x-forwarded-for': '198.51.100.1',
     },
     body: JSON.stringify({ ramble: DEMO_RAMBLE }),
