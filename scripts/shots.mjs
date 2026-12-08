@@ -190,13 +190,13 @@ async function main() {
     await page.waitForTimeout(250);
     await shot(page, '08-move');
 
-    // 09: Remind me in 2 weeks ("Reminder saved.")
+    // 09: Add a calendar reminder ("Open the calendar file to add your reminder.")
     await page.click('[data-testid="remind-btn"]');
     await page.waitForSelector('[data-testid="move-confirmation"]', { timeout: 5000 });
     const confirmText = (await page.locator('[data-testid="move-voice"]').textContent())?.trim();
     assert(
-      confirmText === 'Reminder saved.',
-      `Expected 'Reminder saved.', got '${confirmText}'`,
+      confirmText === 'Open the calendar file to add your reminder.',
+      `Expected 'Open the calendar file to add your reminder.', got '${confirmText}'`,
     );
     await page.waitForTimeout(250);
     await shot(page, '09-did-it');

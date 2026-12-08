@@ -80,7 +80,7 @@ export function StillScreen({
               onClick={onBack}
               data-testid="still-back"
             >
-              Back to my draft
+              Back to my tag
             </button>
             <button
               type="button"

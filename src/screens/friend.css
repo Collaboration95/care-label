@@ -92,7 +92,7 @@
   box-shadow: 0 1px 0 var(--ink);
 }
 
-/* FriendChatScreen: size chat to content, quoted move, suggested reply bubble */
+/* FriendChatScreen: size chat to content, suggested reply bubble */
 .screen-friend-chat {
   gap: 7px;
   padding-bottom: 10px;
@@ -106,7 +106,7 @@
   flex: 0 0 auto;
   overflow-y: visible;
   padding: 8px 10px;
-  gap: 6px;
+  gap: 8px;
 }
 
 .screen-friend-chat .chat-msg-in {
@@ -118,32 +118,25 @@
   padding: 5px;
 }
 
-.friend-move-quote {
-  margin: 0;
-  padding: 5px 9px;
-  border-left: 3px solid var(--red);
-  background: var(--cotton);
-  border-radius: 0 10px 10px 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-  line-height: 1.25;
-}
-
 .friend-reply-preview {
   align-self: flex-end;
-  max-width: 88%;
+  max-width: 90%;
   background: var(--wa-out);
   border: 2px solid var(--wa-border);
   border-radius: 14px 4px 14px 14px;
-  padding: 6px 10px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 3px;
+}
+
+.friend-reply-preview .chat-text {
+  font-size: 16px;
+  line-height: 1.32;
 }
 
 .friend-reply-kicker {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;

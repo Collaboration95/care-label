@@ -51,6 +51,82 @@ interface UseModalDialogOptions {
   onClose?: () => void;
 }
 
+const DEFAULT_STACK_KEY = {};
+interface ModalStackEntry {
+  id: string;
+  containerRef: RefObject<HTMLElement | null>;
+  overlayRoot: HTMLDivElement | null;
+}
+
+const modalStacks = new WeakMap<object, ModalStackEntry[]>();
+
+function getStack(overlayRoot: HTMLDivElement | null): ModalStackEntry[] {
+  const key = overlayRoot ?? DEFAULT_STACK_KEY;
+  let stack = modalStacks.get(key);
+  if (!stack) {
+    stack = [];
+    modalStacks.set(key, stack);
+  }
+  return stack;
+}
+
+function getModalInertElements(entry: ModalStackEntry): HTMLElement[] {
+  const dialogEl = entry.containerRef.current;
+  if (!dialogEl) return [];
+  const targets: HTMLElement[] = [dialogEl];
+  const { overlayRoot } = entry;
+  if (overlayRoot && overlayRoot.contains(dialogEl)) {
+    let cur: HTMLElement | null = dialogEl;
+    while (cur && cur.parentElement !== overlayRoot) {
+      cur = cur.parentElement;
+    }
+    if (cur && cur !== dialogEl) {
+      targets.push(cur);
+    }
+  }
+  return targets;
+}
+
+function setElementsInert(elements: HTMLElement[], hidden: boolean): void {
+  for (const el of elements) {
+    el.inert = hidden;
+    if (hidden) {
+      el.setAttribute('aria-hidden', 'true');
+    } else {
+      el.removeAttribute('aria-hidden');
+    }
+  }
+}
+
+function syncModalStack(overlayRoot: HTMLDivElement | null): void {
+  const stack = getStack(overlayRoot);
+  const topIndex = stack.length - 1;
+  for (let i = 0; i < stack.length; i++) {
+    const isTop = i === topIndex;
+    setElementsInert(getModalInertElements(stack[i]), !isTop);
+  }
+}
+
+function pushModalEntry(entry: ModalStackEntry): void {
+  const stack = getStack(entry.overlayRoot);
+  const existingIdx = stack.findIndex((item) => item.id === entry.id);
+  if (existingIdx !== -1) {
+    stack.splice(existingIdx, 1);
+  }
+  stack.push(entry);
+  syncModalStack(entry.overlayRoot);
+}
+
+function removeModalEntry(entry: ModalStackEntry): void {
+  const stack = getStack(entry.overlayRoot);
+  const idx = stack.findIndex((item) => item.id === entry.id);
+  if (idx !== -1) {
+    stack.splice(idx, 1);
+  }
+  setElementsInert(getModalInertElements(entry), false);
+  syncModalStack(entry.overlayRoot);
+}
+
 export function useModalDialog({
   open,
   containerRef,
@@ -69,11 +145,16 @@ export function useModalDialog({
   useLayoutEffect(() => {
     if (!open) return;
 
+    const overlayRoot = ctx?.overlayRoot ?? null;
+    const entry: ModalStackEntry = { id: modalId, containerRef, overlayRoot };
+
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     ctx?.registerModal(modalId);
+    pushModalEntry(entry);
 
     const frame = window.requestAnimationFrame(() => {
+      if (ctx && !ctx.isTopModal(modalId)) return;
       const target = initialFocusRef?.current;
       if (target) {
         target.focus({ preventScroll: true });
@@ -125,6 +206,7 @@ export function useModalDialog({
       document.removeEventListener('keydown', onKeyDown);
       const wasTop = ctx ? ctx.isTopModal(modalId) : true;
       ctx?.unregisterModal(modalId);
+      removeModalEntry(entry);
 
       if (!wasTop) return;
 

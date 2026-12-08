@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { WashIcon } from '../art/WashIcon';
 import { CareTag } from '../components/CareTag';
+import { ModalPortal, useModalDialog } from '../components/ModalContext';
 import { Qr } from '../components/Qr';
+import '../components/sheets.css';
 import { labelToPng } from '../export';
 import { possessive } from '../names';
 import { buildShareUrl, toShareableLabel } from '../share';
@@ -42,7 +44,17 @@ export function SwapScreen({
   const [shared, setShared] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [note, setNote] = useState('');
-  const qrPanelRef = useRef<HTMLDivElement | null>(null);
+  const showQrBtnRef = useRef<HTMLButtonElement | null>(null);
+  const qrSheetRef = useRef<HTMLElement | null>(null);
+  const qrHeadingRef = useRef<HTMLHeadingElement | null>(null);
+
+  useModalDialog({
+    open: showQr,
+    containerRef: qrSheetRef,
+    initialFocusRef: qrHeadingRef,
+    getReturnFocus: () => showQrBtnRef.current,
+    onClose: () => setShowQr(false),
+  });
 
   const isEmbed =
     embed ||
@@ -149,16 +161,8 @@ export function SwapScreen({
     }
   }
 
-  function handleToggleQr() {
-    setShowQr((prev) => {
-      const next = !prev;
-      if (next) {
-        window.requestAnimationFrame(() => {
-          qrPanelRef.current?.scrollIntoView({ block: 'nearest' });
-        });
-      }
-      return next;
-    });
+  function handleOpenQr() {
+    setShowQr(true);
   }
 
   function handlePrint() {
@@ -222,13 +226,15 @@ export function SwapScreen({
               Copy link
             </button>
             <button
+              ref={showQrBtnRef}
               type="button"
               className={`pill-btn swap-sec-btn${showQr ? ' is-active' : ''}`}
               aria-expanded={showQr}
-              onClick={handleToggleQr}
+              aria-haspopup="dialog"
+              onClick={handleOpenQr}
               data-testid="show-qr-btn"
             >
-              {showQr ? 'Hide QR' : 'Show QR'}
+              Show QR
             </button>
             <button
               type="button"
@@ -241,17 +247,6 @@ export function SwapScreen({
           </div>
           <p className="honest-note">Anyone with the link can read it.</p>
         </div>
-
-        {showQr && (
-          <div ref={qrPanelRef} className="swap-qr-panel" data-testid="swap-qr-panel">
-            <Qr
-              value={shareUrl}
-              size={200}
-              caption="Scan to save this tag."
-              label={`QR code for ${ownerPossessive} care label`}
-            />
-          </div>
-        )}
 
         {note && (
           <p className="swap-feedback" aria-live="polite" data-testid="swap-status">
@@ -292,7 +287,7 @@ export function SwapScreen({
         </div>
 
         <div className="print-kit__cut">
-          <span>Cut or fold here · fill in the blank tag for a friend</span>
+          <span>Cut or fold here. Give the blank tag to a friend to fill in for themselves.</span>
         </div>
 
         <div className="print-kit__half print-kit__half--blank">
@@ -347,6 +342,48 @@ export function SwapScreen({
           </div>
         </div>
       </div>
+
+      <ModalPortal open={showQr}>
+        <div
+          className="sheet-scrim qr-sheet-scrim"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowQr(false);
+          }}
+          data-testid="qr-sheet-scrim"
+        >
+          <aside
+            ref={qrSheetRef}
+            className="qr-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="qr-sheet-title"
+            data-testid="qr-sheet"
+          >
+            <h2
+              id="qr-sheet-title"
+              ref={qrHeadingRef}
+              tabIndex={-1}
+              className="qr-sheet-title"
+            >
+              Scan to view this tag
+            </h2>
+            <Qr
+              value={shareUrl}
+              size={240}
+              caption=""
+              label={`QR code for ${ownerPossessive} care label`}
+            />
+            <button
+              type="button"
+              className="btn btn-full"
+              onClick={() => setShowQr(false)}
+              data-testid="qr-close-btn"
+            >
+              Close
+            </button>
+          </aside>
+        </div>
+      </ModalPortal>
     </section>
   );
 }

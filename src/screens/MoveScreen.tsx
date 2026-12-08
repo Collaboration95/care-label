@@ -4,8 +4,9 @@ import { WashIcon } from '../art/WashIcon';
 import { CareTag } from '../components/CareTag';
 import { HeavySheet } from '../components/HeavySheet';
 import { ModalPortal, useModalDialog } from '../components/ModalContext';
-import { deriveAsk, friendLabelSheetTitle, friendRef, isAnon } from '../names';
+import { deriveAsk, friendLabelSheetTitle, friendRef } from '../names';
 import { toShareableLabel } from '../share';
+import { getAllFriends } from '../store';
 import type { Friend } from '../types';
 import { FOOTER, SYMBOL_NAMES } from '../types';
 import './friend.css';
@@ -16,14 +17,6 @@ interface MoveScreenProps {
   onRemoveFriend: (friendId: string) => void;
   onOpenSafety: () => void;
   onBack: () => void;
-}
-
-function escapeIcsText(text: string): string {
-  return text
-    .replace(/\\/g, '\\\\')
-    .replace(/\r?\n/g, '\\n')
-    .replace(/;/g, '\\;')
-    .replace(/,/g, '\\,');
 }
 
 function pad2(n: number): string {
@@ -38,7 +31,7 @@ function formatUtcIcsDate(d: Date): string {
   return `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`;
 }
 
-export function buildCheckInIcs(name: string, moveLine: string, now = new Date()): string {
+export function buildCheckInIcs(now = new Date()): string {
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14, 9, 0, 0);
   const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14, 9, 30, 0);
   const dateStamp = `${start.getFullYear()}${pad2(start.getMonth() + 1)}${pad2(start.getDate())}`;
@@ -52,8 +45,7 @@ export function buildCheckInIcs(name: string, moveLine: string, now = new Date()
     `DTSTAMP:${formatUtcIcsDate(now)}`,
     `DTSTART:${formatLocalIcsDate(start)}`,
     `DTEND:${formatLocalIcsDate(end)}`,
-    `SUMMARY:${escapeIcsText(`Check in with ${name}`)}`,
-    `DESCRIPTION:${escapeIcsText(moveLine.trim())}`,
+    'SUMMARY:Check in with a friend',
     'END:VEVENT',
     'END:VCALENDAR',
     '',
@@ -112,6 +104,8 @@ export function MoveScreen({
   const waHref = `https://wa.me/?text=${encodeURIComponent(reply.trim() || initialReply)}`;
   const ownerRef = friendRef(label.owner);
   const sheetTitle = friendLabelSheetTitle(label.owner);
+  const isSavedInStore = getAllFriends().some((f) => f.id === friend.id);
+  const showRemove = canRemove && isSavedInStore;
 
   const dangerMarker = ' Danger now?';
   const markerIdx = FOOTER.indexOf(dangerMarker);
@@ -119,14 +113,8 @@ export function MoveScreen({
   const footerDanger = markerIdx >= 0 ? FOOTER.slice(markerIdx + 1) : 'Danger now? Call 995.';
 
   function handleSaveReminder() {
-    const slug = isAnon(label.owner)
-      ? 'friend'
-      : label.owner
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '') || 'friend';
-    const ics = buildCheckInIcs(ownerRef, label.move);
-    triggerIcsDownload(ics, `check-in-${slug}.ics`);
+    const ics = buildCheckInIcs();
+    triggerIcsDownload(ics, 'check-in-reminder.ics');
     setReminderSaved(true);
   }
 
@@ -141,14 +129,14 @@ export function MoveScreen({
         >
           ← Back
         </button>
-        {canRemove && (
+        {showRemove && (
           <button
             type="button"
             className="remove-tag-btn"
             onClick={() => onRemoveFriend(friend.id)}
             data-testid="remove-tag-btn"
           >
-            Remove
+            Remove from clothesline
           </button>
         )}
       </div>
@@ -228,7 +216,7 @@ export function MoveScreen({
             onClick={handleSaveReminder}
             data-testid="remind-btn"
           >
-            Remind me in 2 weeks
+            Add a calendar reminder
           </button>
         </div>
       </div>
@@ -237,7 +225,7 @@ export function MoveScreen({
         <div className="payoff-peggy" data-testid="move-confirmation">
           <Peggy pose="nod" size={68} />
           <p className="voice" aria-live="polite" data-testid="move-voice">
-            Reminder saved.
+            Open the calendar file to add your reminder.
           </p>
         </div>
       )}

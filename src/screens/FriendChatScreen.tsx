@@ -57,10 +57,6 @@ export function FriendChatScreen({
             </div>
           </div>
 
-          <blockquote className="friend-move-quote" data-testid="friend-chat-move-quote">
-            &ldquo;{shareableLabel.move}&rdquo;
-          </blockquote>
-
           <div className="friend-reply-preview" data-testid="friend-chat-reply-preview">
             <span className="friend-reply-kicker">Suggested reply</span>
             <p className="chat-text">{suggestedReply}</p>

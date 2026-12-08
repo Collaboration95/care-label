@@ -25,7 +25,7 @@ export interface QrProps {
 
 export function Qr({
   value,
-  size = 200,
+  size = 240,
   caption = 'Scan to save this tag.',
   label = 'QR code for care label share link',
 }: QrProps) {
@@ -39,7 +39,7 @@ export function Qr({
     qrLib
       .toString(value, {
         type: 'svg',
-        margin: 1,
+        margin: 4,
         errorCorrectionLevel: 'M',
         color: {
           dark: '#2B2620',
