@@ -16,9 +16,28 @@ interface SwapScreenProps {
   label: CareLabel;
   scripted: boolean;
   embed: boolean;
+  canEditOwner: boolean;
+  onOwnerChange: (owner: string) => void;
   onBack: () => void;
   onViewAsFriend: () => void;
   onSeeClothesline: () => void;
+}
+
+function detectCanSharePng(): boolean {
+  if (
+    typeof navigator === 'undefined' ||
+    typeof navigator.share !== 'function' ||
+    typeof navigator.canShare !== 'function' ||
+    typeof File === 'undefined'
+  ) {
+    return false;
+  }
+  try {
+    const probe = new File([new Uint8Array([0])], 'care-label.png', { type: 'image/png' });
+    return navigator.canShare({ files: [probe] });
+  } catch {
+    return false;
+  }
 }
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -36,6 +55,8 @@ export function SwapScreen({
   label,
   scripted,
   embed,
+  canEditOwner,
+  onOwnerChange,
   onBack,
   onViewAsFriend,
   onSeeClothesline,
@@ -43,8 +64,12 @@ export function SwapScreen({
   const [busy, setBusy] = useState(false);
   const [shared, setShared] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [note, setNote] = useState('');
-  const [customName, setCustomName] = useState('');
+  const [nameInput, setNameInput] = useState(() =>
+    isAnon(label.owner) ? '' : label.owner.trim().slice(0, 20),
+  );
+  const canShareImage = useMemo(() => detectCanSharePng(), []);
   const showQrBtnRef = useRef<HTMLButtonElement | null>(null);
   const qrSheetRef = useRef<HTMLElement | null>(null);
   const qrHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -61,16 +86,15 @@ export function SwapScreen({
     embed ||
     (typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('embed') === '1');
-  const showNameRow = isAnon(label.owner);
+  const showNameRow = canEditOwner || isAnon(label.owner);
   const shareableLabel = useMemo(() => {
     const base = toShareableLabel(label);
-    if (!showNameRow) return base;
-    const trimmedName = customName.trim().slice(0, 20);
+    const trimmedName = base.owner.trim().slice(0, 20);
     return {
       ...base,
-      owner: trimmedName || 'A friend',
+      owner: isAnon(trimmedName) ? 'A friend' : trimmedName,
     };
-  }, [label, showNameRow, customName]);
+  }, [label]);
   const shareUrl = useMemo(() => buildShareUrl(shareableLabel), [shareableLabel]);
   const ownerDisplay = shareableLabel.owner.trim() || 'A friend';
   const ownerPossessive = possessive(shareableLabel.owner);
@@ -83,6 +107,8 @@ export function SwapScreen({
   const dangerIdx = FOOTER.indexOf('Danger');
   const footerLead = dangerIdx === -1 ? FOOTER : FOOTER.slice(0, dangerIdx).trim();
   const footerUrgent = dangerIdx === -1 ? '' : FOOTER.slice(dangerIdx).trim();
+  const shareButtonText = canShareImage ? 'Share image' : 'Download tag';
+  const showSaveImageBtn = canShareImage && !isEmbed;
 
   async function handleShareLabel() {
     setBusy(true);
@@ -122,13 +148,13 @@ export function SwapScreen({
           } else {
             triggerDownload(blob, filename);
             setShared(true);
-            setNote('Image saved to share.');
+            setNote('Tag downloaded.');
           }
         }
       } else {
         triggerDownload(blob, filename);
         setShared(true);
-        setNote('Image saved to share.');
+        setNote('Tag downloaded.');
       }
     } catch {
       setNote('Could not prepare image.');
@@ -211,70 +237,140 @@ export function SwapScreen({
               maxLength={20}
               placeholder="e.g. Kai"
               autoComplete="given-name"
-              value={customName}
-              onChange={(e) => setCustomName(e.target.value.slice(0, 20))}
+              value={nameInput}
+              onChange={(e) => {
+                const raw = e.target.value.slice(0, 20);
+                setNameInput(raw);
+                onOwnerChange(raw);
+              }}
               data-testid="swap-name-input"
             />
           </div>
         )}
 
         <div className="swap-share-block">
-          <button
-            type="button"
-            className={`btn btn-full ${isEmbed && shared ? 'btn-done' : 'btn-primary'}`}
-            disabled={busy}
-            onClick={handleShareLabel}
-            data-testid="share-label-btn"
-          >
-            {isEmbed
-              ? shared
-                ? "Shown on Jie Wen's phone ✓"
-                : "Show on Jie Wen's phone"
-              : 'Share label'}
-          </button>
+          {isEmbed ? (
+            <button
+              type="button"
+              className={`btn btn-full ${shared ? 'btn-done' : 'btn-primary'}`}
+              disabled={busy}
+              onClick={handleShareLabel}
+              data-testid="share-label-btn"
+            >
+              {shared ? "Shown on Jie Wen's phone ✓" : "Show on Jie Wen's phone"}
+            </button>
+          ) : scripted ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary btn-full swap-friend-btn"
+                onClick={onViewAsFriend}
+                data-testid="view-as-friend-btn"
+              >
+                View as Jie Wen →
+              </button>
+              <button
+                type="button"
+                className="btn btn-full swap-secondary-primary-btn"
+                disabled={busy}
+                onClick={handleShareLabel}
+                data-testid="share-label-btn"
+              >
+                {shareButtonText}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary btn-full"
+              disabled={busy}
+              onClick={handleShareLabel}
+              data-testid="share-label-btn"
+            >
+              {shareButtonText}
+            </button>
+          )}
           <p className="honest-note">Friends can forward images.</p>
         </div>
 
-        <div className="swap-secondary-block">
-          <div className="swap-secondary-row">
-            <button
-              type="button"
-              className="pill-btn swap-sec-btn"
-              disabled={busy}
-              onClick={handleSaveImage}
-              data-testid="save-image-btn"
+        <div className="swap-more-block">
+          <button
+            type="button"
+            className={`swap-more-toggle${moreOpen ? ' is-open' : ''}`}
+            aria-expanded={moreOpen}
+            aria-controls="swap-more-panel"
+            onClick={() => setMoreOpen((open) => !open)}
+            data-testid="more-share-btn"
+          >
+            <span>More ways to share</span>
+            <svg
+              className="swap-more-chevron"
+              width="12"
+              height="12"
+              viewBox="0 0 12 12"
+              aria-hidden="true"
+              focusable="false"
             >
-              Save image
-            </button>
-            <button
-              type="button"
-              className="pill-btn swap-sec-btn"
-              onClick={handleCopyLink}
-              data-testid="copy-link-btn"
+              <path
+                d="M2.5 4.25L6 7.75L9.5 4.25"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+
+          {moreOpen && (
+            <div
+              id="swap-more-panel"
+              className="swap-more-panel"
+              data-testid="more-share-panel"
             >
-              Copy link
-            </button>
-            <button
-              ref={showQrBtnRef}
-              type="button"
-              className={`pill-btn swap-sec-btn${showQr ? ' is-active' : ''}`}
-              aria-expanded={showQr}
-              aria-haspopup="dialog"
-              onClick={handleOpenQr}
-              data-testid="show-qr-btn"
-            >
-              Show QR
-            </button>
-            <button
-              type="button"
-              className="pill-btn swap-sec-btn"
-              onClick={handlePrint}
-              data-testid="print-btn"
-            >
-              Print
-            </button>
-          </div>
-          <p className="honest-note">Anyone with the link can read it.</p>
+              <div className={`swap-more-row${showSaveImageBtn ? ' is-four' : ''}`}>
+                {showSaveImageBtn && (
+                  <button
+                    type="button"
+                    className="pill-btn swap-sec-btn"
+                    disabled={busy}
+                    onClick={handleSaveImage}
+                    data-testid="save-image-btn"
+                  >
+                    Save image
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="pill-btn swap-sec-btn"
+                  onClick={handleCopyLink}
+                  data-testid="copy-link-btn"
+                >
+                  Copy link
+                </button>
+                <button
+                  ref={showQrBtnRef}
+                  type="button"
+                  className={`pill-btn swap-sec-btn${showQr ? ' is-active' : ''}`}
+                  aria-expanded={showQr}
+                  aria-haspopup="dialog"
+                  onClick={handleOpenQr}
+                  data-testid="show-qr-btn"
+                >
+                  Show QR
+                </button>
+                <button
+                  type="button"
+                  className="pill-btn swap-sec-btn"
+                  onClick={handlePrint}
+                  data-testid="print-btn"
+                >
+                  Print
+                </button>
+              </div>
+              <p className="honest-note">Anyone with the link can read it.</p>
+            </div>
+          )}
         </div>
 
         {note && (
@@ -283,31 +379,23 @@ export function SwapScreen({
           </p>
         )}
 
-        {!isEmbed &&
-          (scripted ? (
+        {!isEmbed && !scripted && shared && (
+          <div className="swap-live-done" data-testid="swap-live-done">
+            {!note && (
+              <span className="swap-live-status">
+                {canShareImage ? 'Shared.' : 'Saved.'}
+              </span>
+            )}
             <button
               type="button"
-              className="btn btn-full swap-friend-btn"
-              onClick={onViewAsFriend}
-              data-testid="view-as-friend-btn"
+              className="plain-link-btn"
+              onClick={onSeeClothesline}
+              data-testid="see-clothesline-btn"
             >
-              View as Jie Wen →
+              See your clothesline
             </button>
-          ) : (
-            shared && (
-              <div className="swap-live-done" data-testid="swap-live-done">
-                <span className="swap-live-status">Shared.</span>
-                <button
-                  type="button"
-                  className="plain-link-btn"
-                  onClick={onSeeClothesline}
-                  data-testid="see-clothesline-btn"
-                >
-                  See your clothesline
-                </button>
-              </div>
-            )
-          ))}
+          </div>
+        )}
       </div>
 
       <div className="print-kit" aria-hidden="true" data-testid="print-kit">

@@ -1,5 +1,5 @@
 import { CareTag } from '../components/CareTag';
-import { deriveAsk, friendRef, friendSaveTagText } from '../names';
+import { deriveAsk, friendRef, friendSaveTagText, isAnon } from '../names';
 import { toShareableLabel } from '../share';
 import type { CareLabel } from '../types';
 import './friend.css';
@@ -17,7 +17,11 @@ export function FriendChatScreen({
   onReply,
   onSaveTag,
 }: FriendChatScreenProps) {
-  const shareableLabel = toShareableLabel(label);
+  const baseLabel = toShareableLabel(label);
+  const shareableLabel = {
+    ...baseLabel,
+    owner: isAnon(baseLabel.owner) ? 'A friend' : baseLabel.owner.trim(),
+  };
   const ownerRef = friendRef(shareableLabel.owner);
   const ownerSender = ownerRef.charAt(0).toUpperCase() + ownerRef.slice(1);
   const saveLabelText = friendSaveTagText(shareableLabel.owner);

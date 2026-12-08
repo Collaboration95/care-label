@@ -5,8 +5,8 @@ import { Shell } from './components/Shell';
 import { StillScreen, type StillMode } from './components/StillScreen';
 import * as demo from './demo';
 import { checkDraft, liveAvailable, stitch } from './llm';
-import { deriveAsk } from './names';
-import { screenLabel } from './safety';
+import { deriveAsk, isAnon } from './names';
+import { screen as screenText, screenLabel } from './safety';
 import { BasketScreen } from './screens/BasketScreen';
 import { ClotheslineScreen } from './screens/ClotheslineScreen';
 import { FriendChatScreen } from './screens/FriendChatScreen';
@@ -122,6 +122,7 @@ export default function App() {
     ask: demo.DEMO_LABEL.ask,
   }));
   const [stitchRunId, setStitchRunId] = useState(0);
+  const [swapNameVisible, setSwapNameVisible] = useState(false);
   const [stitchAnnouncement, setStitchAnnouncement] = useState('');
   const [gating, setGating] = useState(false);
   const [draftChecking, setDraftChecking] = useState(false);
@@ -252,6 +253,20 @@ export default function App() {
     setBasketHint('');
     setStillReturnScreen('basket');
     pendingActionRef.current = { type: 'stitch', ramble: rambleText, owner: ownerName };
+
+    // Deterministic on-device pre-screen: go straight to StillScreen with zero Stitch frames.
+    const pre = screenText(rambleText.trim());
+    const ownerPre = ownerName ? screenText(ownerName) : null;
+    if (
+      pre.level === 'clear' ||
+      pre.level === 'ambiguous' ||
+      ownerPre?.level === 'clear' ||
+      ownerPre?.level === 'ambiguous'
+    ) {
+      setStillMode('risk');
+      return;
+    }
+
     setGating(true);
 
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -283,6 +298,7 @@ export default function App() {
         shareLoopIn: false,
       };
       setLabel(nextLabel);
+      setSwapNameVisible(false);
       setStitchedOriginals({
         move: nextLabel.move,
         jio: nextLabel.jio,
@@ -308,6 +324,7 @@ export default function App() {
       source: 'vibes',
     };
     setLabel(nextLabel);
+    setSwapNameVisible(false);
     setStitchedOriginals({
       move: nextLabel.move,
       jio: nextLabel.jio,
@@ -321,9 +338,13 @@ export default function App() {
   async function handleApproveDraft(edited: CareLabel) {
     // The unchanged Just vibes preset is fixed, pre-vetted text so it skips checkDraft.
     if (isUneditedVibesLabel(edited)) {
+      const nextOwner = edited.owner.trim() || 'Me';
+      if (isAnon(nextOwner)) {
+        setSwapNameVisible(true);
+      }
       setLabel({
         ...edited,
-        owner: edited.owner.trim() || 'Me',
+        owner: nextOwner,
       });
       setScreen('swap');
       return;
@@ -351,12 +372,24 @@ export default function App() {
         return;
       }
 
+      if (isAnon(prepared.owner)) {
+        setSwapNameVisible(true);
+      }
       setLabel(prepared);
       setScreen('swap');
     } catch {
       setDraftChecking(false);
       setStillMode('soft');
     }
+  }
+
+  function handleOwnerChange(nextOwner: string) {
+    const cleaned = nextOwner.trim().slice(0, 20);
+    setSwapNameVisible(true);
+    setLabel((prev) => ({
+      ...prev,
+      owner: cleaned || 'Me',
+    }));
   }
 
   function handleSoftTryAgain() {
@@ -551,6 +584,8 @@ export default function App() {
             label={label}
             scripted={scripted}
             embed={embedParam}
+            canEditOwner={swapNameVisible}
+            onOwnerChange={handleOwnerChange}
             onBack={() => setScreen('stitch')}
             onViewAsFriend={() => setScreen('friend-chat')}
             onSeeClothesline={() => {

@@ -275,7 +275,13 @@ export function BasketScreen({
             Stitch
           </button>
 
-          <p className="basket-stitch-note">You&apos;ll see your tag before anyone does.</p>
+          {scripted ? (
+            <p className="basket-stitch-note">You&apos;ll see your tag before anyone does.</p>
+          ) : (
+            <p className="basket-stitch-note" data-testid="basket-ai-note">
+              AI turns your words into a tag. You choose what to share.
+            </p>
+          )}
         </form>
 
         <div className="or-rule" aria-hidden="true">
@@ -291,7 +297,12 @@ export function BasketScreen({
           }}
           data-testid="vibes-btn"
         >
-          <span className="vibes-title">Use a ready-made tag</span>
+          <span className="vibes-copy">
+            <span className="vibes-title">Use a ready-made tag</span>
+            <span className="vibes-hint" data-testid="vibes-hint">
+              No writing needed.
+            </span>
+          </span>
           <span className="vibes-icons" aria-hidden="true">
             <WashIcon symbol="listen" size={22} />
             <WashIcon symbol="sort" size={22} />

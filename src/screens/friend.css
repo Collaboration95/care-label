@@ -211,6 +211,25 @@
   min-height: 46px;
 }
 
+/* BasketScreen ready-made option hint */
+.vibes-card {
+  max-height: none;
+}
+
+.vibes-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vibes-hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
 /* Visually hidden live region */
 .sr-only {
   position: absolute;
