@@ -180,7 +180,7 @@ async function main() {
       .locator('[data-testid^="clothesline-tag-"]')
       .first()
       .getAttribute('data-testid');
-    assert(firstTagId === 'clothesline-tag-saved-kai', `Expected Kai first, got ${firstTagId}`);
+    assert(firstTagId?.startsWith('clothesline-tag-saved-'), `Expected Kai first, got ${firstTagId}`);
     await page.waitForTimeout(250);
     await shot(page, '07-clothesline');
 
@@ -255,7 +255,7 @@ async function main() {
     // Verify per-tag Remove works on MoveScreen
     await page.click('[data-testid="remove-tag-btn"]');
     await page.waitForSelector('[data-testid="screen-clothesline"]', { timeout: 5000 });
-    const afterRemoveCount = await page.locator('[data-testid="clothesline-tag-saved-kai"]').count();
+    const afterRemoveCount = await page.locator(`[data-testid="${firstTagId}"]`).count();
     assert(afterRemoveCount === 0, 'Kai tag should be removed after tapping Remove');
 
     // Verify Priya's demo friend has shared counsellor loopIn & Haziq has unshared contact

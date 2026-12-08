@@ -5,7 +5,7 @@ import { ModalPortal, useModalDialog } from '../components/ModalContext';
 import { Qr } from '../components/Qr';
 import '../components/sheets.css';
 import { labelToPng } from '../export';
-import { possessive } from '../names';
+import { isAnon, possessive } from '../names';
 import { buildShareUrl, toShareableLabel } from '../share';
 import type { CareLabel, CareSymbol } from '../types';
 import { CHECK_IN, FINE_PRINT, FOOTER, SYMBOL_NAMES } from '../types';
@@ -44,6 +44,7 @@ export function SwapScreen({
   const [shared, setShared] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [note, setNote] = useState('');
+  const [customName, setCustomName] = useState('');
   const showQrBtnRef = useRef<HTMLButtonElement | null>(null);
   const qrSheetRef = useRef<HTMLElement | null>(null);
   const qrHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -60,9 +61,18 @@ export function SwapScreen({
     embed ||
     (typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('embed') === '1');
-  const shareableLabel = useMemo(() => toShareableLabel(label), [label]);
+  const showNameRow = isAnon(label.owner);
+  const shareableLabel = useMemo(() => {
+    const base = toShareableLabel(label);
+    if (!showNameRow) return base;
+    const trimmedName = customName.trim().slice(0, 20);
+    return {
+      ...base,
+      owner: trimmedName || 'A friend',
+    };
+  }, [label, showNameRow, customName]);
   const shareUrl = useMemo(() => buildShareUrl(shareableLabel), [shareableLabel]);
-  const ownerDisplay = shareableLabel.owner.trim() || 'Me';
+  const ownerDisplay = shareableLabel.owner.trim() || 'A friend';
   const ownerPossessive = possessive(shareableLabel.owner);
   const slug =
     ownerDisplay
@@ -189,6 +199,25 @@ export function SwapScreen({
       </div>
 
       <div className="swap-actions">
+        {showNameRow && (
+          <div className="swap-name-row" data-testid="swap-name-row">
+            <label htmlFor="swap-name-input" className="swap-name-label">
+              Name on tag (optional)
+            </label>
+            <input
+              id="swap-name-input"
+              type="text"
+              className="swap-name-input"
+              maxLength={20}
+              placeholder="e.g. Kai"
+              autoComplete="given-name"
+              value={customName}
+              onChange={(e) => setCustomName(e.target.value.slice(0, 20))}
+              data-testid="swap-name-input"
+            />
+          </div>
+        )}
+
         <div className="swap-share-block">
           <button
             type="button"
@@ -326,6 +355,11 @@ export function SwapScreen({
               <div className="blank-tag__row">
                 <span className="blank-tag__k">Please don&apos;t</span>
                 <div className="blank-tag__line" />
+              </div>
+
+              <div className="blank-tag__row blank-tag__row--optional" data-testid="blank-tag-loopin">
+                <span className="blank-tag__k">Who could a friend ask? (optional)</span>
+                <span className="blank-tag__inline-line" aria-hidden="true" />
               </div>
 
               <footer className="blank-tag__foot">

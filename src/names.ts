@@ -1,7 +1,11 @@
 import type { CareLabel } from './types';
 
-// Owner-name grammar shared by every screen. "Me" (the default) reads as the second person.
-export const isAnon = (owner: string) => !owner.trim() || owner.trim().toLowerCase() === 'me';
+// Owner-name grammar shared by every screen. "Me" (the default) and "A friend" (anonymous share)
+// read as anonymous rather than a named person.
+export const isAnon = (owner: string) => {
+  const clean = owner.trim().toLowerCase();
+  return !clean || clean === 'me' || clean === 'a friend';
+};
 
 /** "Kai's" / "Your" (for the owner's own views only) */
 export const possessive = (owner: string) => (isAnon(owner) ? 'Your' : `${owner.trim()}'s`);

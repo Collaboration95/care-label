@@ -10,6 +10,174 @@ const HEALTH_TIMEOUT_MS = 2000;
 const MAX_AUDIO_BYTES = 2 * 1024 * 1024;
 
 let cachedLivePromise: Promise<boolean> | null = null;
+let lastScrubbedCount = 0;
+
+export function lastScrubCount(): number {
+  return lastScrubbedCount;
+}
+
+const MONTH_NAME_OVERLAP = new Set(['april', 'may', 'june', 'august']);
+
+const COMMON_CAP_WORDS = new Set([
+  // Pronoun / contraction bases
+  'i', 'im', 'ive', 'ill', 'id',
+  'it', 'he', 'she', 'we', 'they', 'you', 'that', 'this', 'what', 'there', 'here', 'let',
+  // Days of the week
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+  'mon', 'tue', 'tues', 'wed', 'thu', 'thurs', 'fri', 'sat', 'sun',
+  // Months
+  'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
+  'september', 'october', 'november', 'december',
+  'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec',
+  // Singapore / youth / school / everyday acronyms & terms
+  'cca', 'ns', 'fyp', 'singapore', 'mrt', 'lrt', 'jc', 'ite', 'poly', 'god',
+  'sg', 'sgp', 'hdb', 'bto', 'bmt', 'saf', 'ippt', 'ocs', 'scs', 'mc', 'loa', 'ot',
+  'psle', 'gp', 'pw', 'h1', 'h2', 'h3', 'pe', 'sec', 'pri', 'uni', 'jb',
+  'ntu', 'nus', 'smu', 'sit', 'sutd', 'suss', 'sp', 'np', 'tp', 'rp', 'nyp',
+  'mia', 'idk', 'tbh', 'omg', 'wtf', 'lol', 'lmao', 'smh', 'fyi', 'imo', 'imho',
+  'brb', 'gtg', 'afk', 'dm', 'pm', 'ig', 'wa', 'fb', 'yt', 'tt', 'sms', 'sos',
+  'ok', 'okay', 'bbt', 'kfc', 'macs', 'mcd', 'grab',
+  'netflix', 'spotify', 'youtube', 'whatsapp', 'telegram', 'instagram', 'tiktok',
+  'discord', 'zoom', 'teams', 'google', 'apple',
+  'english', 'chinese', 'malay', 'tamil', 'singlish', 'hokkien', 'cantonese', 'mandarin',
+  'allah', 'jesus', 'buddha', 'christ', 'lord',
+  'christmas', 'cny', 'hari', 'raya', 'deepavali', 'vesak',
+  'midterms', 'finals', 'prelims', 'semester', 'sem',
+  'chem', 'bio', 'phys', 'math', 'maths', 'lit', 'hist', 'geog', 'econs', 'econ',
+  'cs', 'ai', 'ui', 'ux', 'exam', 'exams', 'test', 'quiz', 'lab',
+  'today', 'tomorrow', 'tonight', 'weekend', 'morning', 'afternoon', 'evening',
+  'lah', 'leh', 'lor', 'sia', 'sian', 'jio', 'makan', 'kopi', 'teh', 'bro', 'sis',
+]);
+
+const HONORIFIC_SET = new Set(['mr', 'mrs', 'ms', 'miss', 'mdm', 'dr', 'prof']);
+const HANDLE_RE = /(^|[\s([{"'“‘,;:/-])@([A-Za-z0-9_](?:[A-Za-z0-9_.-]*[A-Za-z0-9_])?)/g;
+const PERSONAL_TRIGGER_RE =
+  /(?:^|[\s,;:([{"'“‘-])my\s+(?:friend|bf|gf|mum|mom|dad|sister|brother)(?:,)?\s+$/i;
+const GENERAL_TRIGGER_RE = /(?:^|[\s,;:([{"'“‘-])(?:tell|with)\s+$/i;
+const SENTENCE_START_RE = /^[\s"'“‘(\[-]*$/;
+const AFTER_SENTENCE_END_RE = /[.!?\n]["'”’)\]]*\s+["'“‘(\[]*$/;
+const HONORIFIC_BEFORE_RE = /(?:^|[\s,;:([{"'“‘-])(?:Mr|Mrs|Ms|Miss|Mdm|Dr|Prof)\.\s+$/;
+const TITLE_WORD_RE = /^[A-Z][a-z]+(?:-[A-Z][a-z]+)*$/;
+const TRIGGER_CAP_WORD_RE = /^[A-Z][A-Za-z]+(?:-[A-Z]?[A-Za-z]+)*$/;
+const WORD_TOKEN_RE = /[A-Za-z]+(?:['’][A-Za-z]+|-[A-Za-z]+)*/g;
+
+/**
+ * Scrubs @handles and likely third-party names before sending a ramble to /api/stitch in live mode.
+ */
+export function scrubNames(text: string): { text: string; removed: number } {
+  if (!text) return { text: '', removed: 0 };
+
+  let removed = 0;
+
+  // 1. Replace @handles (preserving surrounding whitespace/punctuation)
+  const afterHandles = text.replace(HANDLE_RE, (_match, prefix: string) => {
+    removed += 1;
+    return `${prefix}[name]`;
+  });
+
+  // 2. Scan word tokens for trigger-preceded and mid-sentence capitalised names
+  const tokens: Array<{ value: string; start: number; end: number }> = [];
+  for (const m of afterHandles.matchAll(WORD_TOKEN_RE)) {
+    if (m.index !== undefined) {
+      tokens.push({ value: m[0], start: m.index, end: m.index + m[0].length });
+    }
+  }
+
+  let out = '';
+  let cursor = 0;
+  let lastScrubbedEnd = -1;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    if (tok.start < cursor) continue;
+
+    const before = afterHandles.slice(0, tok.start);
+
+    // Split optional possessive "'s" / "’s" so "Kai's" becomes "[name]'s".
+    let base = tok.value;
+    let possessiveSuffix = '';
+    const possMatch = tok.value.match(/^(.+?)(['’]s)$/);
+    if (possMatch) {
+      base = possMatch[1];
+      possessiveSuffix = possMatch[2];
+    }
+
+    // Skip contractions like "I'm", "Don't", "Can't" (apostrophes other than possessive "'s").
+    if (base.includes("'") || base.includes('’')) {
+      continue;
+    }
+
+    // Handle honorific + following capitalised name (e.g. "Mr Tan", "Mrs. Lim")
+    const lowerBase = base.toLowerCase();
+    if (
+      !possessiveSuffix &&
+      HONORIFIC_SET.has(lowerBase) &&
+      /^[A-Z]/.test(base) &&
+      i + 1 < tokens.length
+    ) {
+      const nextTok = tokens[i + 1];
+      const gap = afterHandles.slice(tok.end, nextTok.start);
+      const nextPoss = nextTok.value.match(/^(.+?)(['’]s)$/);
+      const nextBase = nextPoss ? nextPoss[1] : nextTok.value;
+      const nextSuffix = nextPoss ? nextPoss[2] : '';
+      if (
+        /^\.?\s+$/.test(gap) &&
+        !nextBase.includes("'") &&
+        !nextBase.includes('’') &&
+        TRIGGER_CAP_WORD_RE.test(nextBase) &&
+        !COMMON_CAP_WORDS.has(nextBase.toLowerCase())
+      ) {
+        const isStart =
+          SENTENCE_START_RE.test(before) || AFTER_SENTENCE_END_RE.test(before);
+        const isTrigger =
+          PERSONAL_TRIGGER_RE.test(before) || GENERAL_TRIGGER_RE.test(before);
+        if (!isStart || isTrigger) {
+          out += afterHandles.slice(cursor, tok.start) + `[name]${nextSuffix}`;
+          cursor = nextTok.end;
+          lastScrubbedEnd = nextTok.end;
+          removed += 1;
+          i += 1;
+          continue;
+        }
+      }
+    }
+
+    const isPersonalTrigger = PERSONAL_TRIGGER_RE.test(before);
+    const isGeneralTrigger = !isPersonalTrigger && GENERAL_TRIGGER_RE.test(before);
+    const isTriggered = isPersonalTrigger || isGeneralTrigger;
+    const isSentenceInitial =
+      !HONORIFIC_BEFORE_RE.test(before) &&
+      (SENTENCE_START_RE.test(before) || AFTER_SENTENCE_END_RE.test(before));
+
+    const isCommonWord =
+      COMMON_CAP_WORDS.has(lowerBase) &&
+      !(isPersonalTrigger && MONTH_NAME_OVERLAP.has(lowerBase));
+
+    const matchesCap = isTriggered
+      ? TRIGGER_CAP_WORD_RE.test(base)
+      : !isSentenceInitial && TITLE_WORD_RE.test(base);
+
+    if (!matchesCap || isCommonWord) {
+      continue;
+    }
+
+    // Merge consecutive capitalised name words (e.g. "Jie Wen") into a single "[name]"
+    const between = lastScrubbedEnd >= 0 ? afterHandles.slice(lastScrubbedEnd, tok.start) : '';
+    if (lastScrubbedEnd === cursor && /^[ \t]+$/.test(between) && !out.endsWith("'s") && !out.endsWith('’s')) {
+      out += possessiveSuffix;
+      cursor = tok.end;
+      lastScrubbedEnd = tok.end;
+    } else {
+      out += afterHandles.slice(cursor, tok.start) + `[name]${possessiveSuffix}`;
+      cursor = tok.end;
+      lastScrubbedEnd = tok.end;
+      removed += 1;
+    }
+  }
+
+  out += afterHandles.slice(cursor);
+  return { text: out, removed };
+}
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -57,6 +225,7 @@ export async function stitch(
 
     // 2. Scripted demo path (unchanged).
     if (opts.demo) {
+      lastScrubbedCount = 0;
       await delay(600);
       const label = scriptedStitch(trimmed, resolvedOwner);
       const draftCheck = screenLabel(label);
@@ -65,9 +234,11 @@ export async function stitch(
       return { ok: true, label, mode: 'scripted' };
     }
 
-    // 3. Live path via POST /api/stitch (fails closed on timeout/network/5xx/429/invalid JSON;
-    //    never falls back to a scripted tag).
-    return await liveStitch(trimmed, resolvedOwner);
+    // 3. Live path via POST /api/stitch (scrub third-party names before network send;
+    //    fails closed on timeout/network/5xx/429/invalid JSON; never falls back to a scripted tag).
+    const { text: scrubbedRamble, removed } = scrubNames(trimmed);
+    lastScrubbedCount = removed;
+    return await liveStitch(scrubbedRamble, resolvedOwner);
   } catch {
     return { ok: false, reason: 'check-failed' };
   }

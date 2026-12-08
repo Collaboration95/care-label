@@ -71,6 +71,33 @@ export function isSeededFriend(id: string): boolean {
   return SEEDED_FRIEND_IDS.has(id);
 }
 
+function shortContentHash(input: string): string {
+  // Deterministic 32-bit FNV-1a hash formatted as 8 lowercase hex chars.
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+function normalizeHashField(value: string): string {
+  return (value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+export function friendIdForLabel(
+  label: Pick<CareLabel, 'owner' | 'move' | 'jio' | 'dont'>,
+): string {
+  const ownerKey = isAnon(label.owner ?? '') ? '' : normalizeHashField(label.owner);
+  const content = [
+    ownerKey,
+    normalizeHashField(label.move),
+    normalizeHashField(label.jio),
+    normalizeHashField(label.dont),
+  ].join('\u001f');
+  return `saved-${shortContentHash(content)}`;
+}
+
 export function friendIdForOwner(owner: string): string {
   if (isAnon(owner)) return 'saved-friend';
   const slug =
@@ -83,7 +110,7 @@ export function friendIdForOwner(owner: string): string {
 
 export function saveFriendLabel(label: CareLabel, group?: string): Friend {
   const saved = loadSavedFriends();
-  const id = friendIdForOwner(label.owner);
+  const id = friendIdForLabel(label);
   const now = Date.now();
   const entry: Friend = {
     id,

@@ -1,4 +1,5 @@
 // Fictional, deterministic content for scripted mode and demo flows.
+import { deriveAsk } from './names';
 import type { CareLabel, CareSymbol, Friend } from './types';
 
 export const DEMO_RAMBLE =
@@ -165,15 +166,19 @@ export function scriptedStitch(ramble: string, owner?: string): CareLabel {
     dont = 'Make it a big talk.';
   }
 
-  return {
+  const draft: CareLabel = {
     owner: cleanOwner || 'Me',
     mine,
     move,
     jio,
     dont,
-    ask: defaultAskForSymbol(mine[0]),
     loopIn: { kind: 'none' },
     shareLoopIn: false,
     source: 'ramble',
+  };
+
+  return {
+    ...draft,
+    ask: deriveAsk(draft),
   };
 }

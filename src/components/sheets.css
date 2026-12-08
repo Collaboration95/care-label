@@ -47,3 +47,64 @@
   box-sizing: content-box;
   overflow: visible;
 }
+
+/* Compact optional name row on SwapScreen for anonymous tags */
+.swap-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.swap-name-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.swap-name-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--cotton);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.swap-name-input::placeholder {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.swap-name-input:focus {
+  border-color: var(--ink);
+  outline: none;
+}
+
+/* Optional inline write-in line on the blank print-kit tag */
+@media print {
+  .blank-tag .blank-tag__row--optional {
+    flex-direction: row !important;
+    align-items: flex-end !important;
+    gap: 8px !important;
+  }
+
+  .blank-tag .blank-tag__row--optional .blank-tag__k {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  .blank-tag .blank-tag__inline-line {
+    flex: 1 1 auto !important;
+    min-width: 48px !important;
+    height: 13px !important;
+    border-bottom: 1.2px solid #A59B8A !important;
+  }
+}
