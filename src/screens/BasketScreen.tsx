@@ -3,7 +3,7 @@ import { Peggy } from '../art/Peggy';
 import { WashIcon } from '../art/WashIcon';
 import { DEMO_RAMBLE, isDemoRamble } from '../demo';
 import { transcribe } from '../llm';
-import { savePrivateDraft } from '../store';
+import { loadPrivateDraft, savePrivateDraft } from '../store';
 
 interface BasketScreenProps {
   scripted: boolean;
@@ -22,7 +22,15 @@ export function BasketScreen({
   onJustVibes,
   onOpenClothesline,
 }: BasketScreenProps) {
-  const [ramble, setRamble] = useState(initialRamble);
+  const [ramble, setRamble] = useState(() => {
+    if (initialRamble.trim().length > 0) return initialRamble;
+    const saved = loadPrivateDraft();
+    return saved.trim().length > 0 ? saved : '';
+  });
+  const [draftRestored, setDraftRestored] = useState(() => {
+    if (initialRamble.trim().length > 0) return false;
+    return loadPrivateDraft().trim().length > 0;
+  });
   const [recording, setRecording] = useState(false);
   const [typing, setTyping] = useState(false);
   const [draftNote, setDraftNote] = useState('');
@@ -60,6 +68,7 @@ export function BasketScreen({
   async function handleVoiceToggle() {
     setHint('');
     setDraftNote('');
+    setDraftRestored(false);
 
     if (scripted) {
       if (typing) {
@@ -141,14 +150,26 @@ export function BasketScreen({
     }
     setHint('');
     setDraftNote('');
+    setDraftRestored(false);
     const defaultOwner = scripted && isDemoRamble(cleaned) ? 'Kai' : 'Me';
     onStitch(cleaned, defaultOwner);
   }
 
   const hasText = ramble.trim().length > 0;
 
+  function handleClearDraft() {
+    if (typing) stopScriptedTyping();
+    setRamble('');
+    savePrivateDraft('');
+    setDraftRestored(false);
+    setDraftNote('');
+    setHint('');
+    textareaRef.current?.focus();
+  }
+
   function handleQuietAction() {
     setHint('');
+    setDraftRestored(false);
     if (hasText) {
       savePrivateDraft(ramble.trim());
       setDraftNote('Draft saved');
@@ -211,12 +232,28 @@ export function BasketScreen({
               setRamble(e.target.value);
               if (hint) setHint('');
               if (draftNote) setDraftNote('');
+              if (draftRestored) setDraftRestored(false);
             }}
             placeholder="When I'm having a rough day, it helps when…"
             rows={3}
             aria-label="When I'm having a rough day, it helps when…"
             data-testid="ramble-input"
           />
+
+          {draftRestored && (
+            <p className="draft-restored-note" role="status" data-testid="draft-restored-note">
+              <span>Draft restored</span>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                className="draft-clear-btn"
+                onClick={handleClearDraft}
+                data-testid="draft-clear-btn"
+              >
+                Clear
+              </button>
+            </p>
+          )}
 
           {hint && (
             <p className="inline-hint" role="status">

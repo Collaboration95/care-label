@@ -155,7 +155,7 @@ export function StitchScreen({
 
   return (
     <section className="screen screen-stitch" aria-label="Stitch care label" data-testid="screen-stitch">
-      <div className="screen-top-bar">
+      <div className="stitch-top-row">
         <button
           type="button"
           className="back-btn"
@@ -164,11 +164,10 @@ export function StitchScreen({
         >
           ← Back
         </button>
-      </div>
-
-      <div className="screen-head-inline">
-        <Peggy pose="stitch" size={58} />
-        <h1 className="screen-headline">{headline}</h1>
+        <div className="screen-head-inline stitch-head-inline">
+          <Peggy pose="stitch" size={44} />
+          <h1 className="screen-headline">{headline}</h1>
+        </div>
       </div>
 
       <div className="care-tag-slot" data-stitched={stitched ? 'true' : 'false'}>
@@ -180,6 +179,83 @@ export function StitchScreen({
           ramble={isVibes ? undefined : ramble}
           onStitched={handleStitched}
         />
+      </div>
+
+      <div className="stitch-loop-row" data-testid="stitch-loop-row">
+        <div className="stitch-loop-head">
+          <span className="stitch-loop-label">Who could a friend ask?</span>
+          <span className="stitch-loop-opt">Optional</span>
+        </div>
+        <div
+          className="stitch-loop-chips"
+          role="group"
+          aria-label="Who could a friend ask?"
+        >
+          <button
+            type="button"
+            className={`chip chip-compact${label.loopIn.kind === 'counsellor' ? ' is-picked' : ''}`}
+            aria-pressed={label.loopIn.kind === 'counsellor'}
+            disabled={!stitched}
+            onClick={() => pickLoop('counsellor')}
+            data-testid="stitch-loop-counsellor"
+          >
+            School counsellor
+          </button>
+          <button
+            type="button"
+            className={`chip chip-compact${label.loopIn.kind === 'mindline' ? ' is-picked' : ''}`}
+            aria-pressed={label.loopIn.kind === 'mindline'}
+            disabled={!stitched}
+            onClick={() => pickLoop('mindline')}
+            data-testid="stitch-loop-mindline"
+          >
+            mindline 1771
+          </button>
+          <button
+            type="button"
+            className={`chip chip-compact${label.loopIn.kind === 'adult' ? ' is-picked' : ''}`}
+            aria-pressed={label.loopIn.kind === 'adult'}
+            disabled={!stitched}
+            onClick={() => pickLoop('adult')}
+            data-testid="stitch-loop-adult"
+          >
+            A trusted adult
+          </button>
+        </div>
+
+        {hasLoopChoice && (
+          <label
+            className="consent-check consent-check-compact"
+            data-testid="stitch-share-loopin-label"
+          >
+            <input
+              type="checkbox"
+              checked={Boolean(label.shareLoopIn)}
+              onChange={(e) =>
+                onChange({ ...label, shareLoopIn: e.target.checked })
+              }
+              data-testid="stitch-share-loopin-checkbox"
+            />
+            <span>Show this choice on my shared tag</span>
+          </label>
+        )}
+
+        {label.loopIn.kind === 'adult' && (
+          <input
+            type="text"
+            className="adult-input adult-input-compact"
+            maxLength={40}
+            value={adultName}
+            onChange={(e) => {
+              const next = e.target.value;
+              setAdultName(next);
+              onChange({ ...label, loopIn: { kind: 'adult', name: next } });
+            }}
+            placeholder="Name a trusted adult"
+            aria-label="Name a trusted adult"
+            data-testid="stitch-loop-adult-name"
+          />
+        )}
       </div>
 
       <div
