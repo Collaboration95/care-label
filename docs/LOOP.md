@@ -34,3 +34,4 @@
 - R6 · 23:23 · Astra R5 8.0. Launched R6 S3 (private .ics, QR sheet, stacked-sheet inert, chat dedupe, Remove only when saved, print note, soft-fail wording). Deferred to R7: Stage last-exchange wording + Kai's request caption (after S2); loop-in tag line in owner's voice, drop loyalty line, inline picker reassurance (after S1).
 - R6 · 23:32 · R6 S3 merged (private .ics, QR sheet, stacked-sheet inert, chat dedupe, Remove only when saved, print note, Back to my tag). shots 15/15.
 - R7 · 23:32 · launched R7 P (name on tag when unnamed, content-hash save ids, scripted ask via deriveAsk, paper loop-in line, client name scrub). S1, S2 running.
+- 23:37 · R6 S2 merged (Stage headline sequence, safety gate "Kai · rough day" + "The draft stays private. Help comes first.", 300 ms handoff pulse, 60px safe area). Build, shots 15/15, scan clean. S1 + R7 P running.
