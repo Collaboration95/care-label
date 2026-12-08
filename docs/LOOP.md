@@ -82,3 +82,4 @@
 - 01:37 · heartbeat · 1 delegate running (Media B2 walkthrough fixes) · live health {"live":true} · no new round.
 - 01:39 · Presentation rebuilt from slides 16e1c9c: 3:51, 18.0 MB, stitch at 1:15, loop-in line matches app. Only changed VO blocks regenerated.
 - 01:42 · Media B2 merged: walkthrough re-cut (music through 0:59, soft-fail silent, no tap boxes/blank frames, visible edit "Lecture me or ask why."). All 3 videos have first cuts; final re-run on 06:30 build.
+- 01:47 · Video reviews: Astra demo 9 / walk 9 / pres 8; Sol 9 / 8 / 7.5. Slides thread fixed slide-2 headline (76b468c). Media D polish pass launched (demo title "Dramatised demo", walkthrough beat-1 + "Safety check" coda, pres clips before slides p5-6). Skipped: muting narration over the safety clip (silence rule is for music).
