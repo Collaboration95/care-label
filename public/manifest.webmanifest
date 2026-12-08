@@ -1,0 +1,16 @@
+{
+  "name": "Care Label",
+  "short_name": "Care Label",
+  "description": "Make a care label that tells your friends what helps on a rough day.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF6EC",
+  "theme_color": "#FBF6EC",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
