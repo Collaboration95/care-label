@@ -24,3 +24,4 @@
 - R5 · 22:57 Tue · R3 audits: Sol 7.3, Astra 7.6 (panel 7.23). R4 B merged (Stage live mode, ask-driven reply, handoff run, payoff caption). Launched R5 X (shared-link screening, Ask now, unnamed grammar, fresh ask, 2-week .ics nudge, focus) + R5 Y (Stage stitch close-up + safety-gate beat). R4 A, C still running.
 - HB · 22:57 · running: R4 A, R4 C, R5 X, R5 Y. No new round.
 - R4 · 23:04 · R4 A (stitch polish) + C (QR, draft restore, paper kit, loop-in row) merged; shots 15/15, 0 errors. (Turn died 23:00 on a sign-in change; resumed.)
+- R5 · 23:04 · launched R5 Z (Basket copy + privacy line, Preview my tag, no stitch replay on back, hide empty rows, footer clearance, single preview backing, uniform help rows). X, Y still running. Local audit server restarted on :8787.
