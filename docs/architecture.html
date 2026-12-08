@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Care Label — architecture</title>
+<meta name="description" content="How Care Label turns a rough-day ramble into a cotton laundry tag image, with a fail-closed safety gate and local-first storage.">
+<link rel="icon" href="art/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FBF6EC;
+    --cotton: #FFFDF7;
+    --sand: #F3ECDD;
+    --still: #EFECE7;
+    --ink: #2B2620;
+    --muted: #575046;
+    --line: #CBB585;
+    --red: #B33024;
+    --red-soft: #FCECE9;
+    --chat: #E4EEDB;
+    --sunbird: #F2C94C;
+    --olive: #4F5D20;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--ink);
+    font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .pagebar {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 10px 16px;
+    background: var(--cream);
+    border-bottom: 2.5px solid var(--ink);
+  }
+
+  .pagebar a {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 6px 10px;
+  }
+
+  .pagebar a:hover {
+    text-decoration: underline;
+    color: var(--red);
+  }
+
+  .capture .pagebar { display: none; }
+  .capture { background: var(--cream); }
+
+  .frame {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map {
+    position: absolute;
+    width: 1600px;
+    height: 900px;
+    transform-origin: 0 0;
+    background: var(--cream);
+    overflow: hidden;
+  }
+
+  /* Header */
+  .kicker {
+    position: absolute;
+    left: 64px;
+    top: 32px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  h1 {
+    position: absolute;
+    left: 64px;
+    top: 56px;
+    margin: 0;
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .intro {
+    position: absolute;
+    left: 64px;
+    top: 112px;
+    margin: 0;
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .peggy-corner {
+    position: absolute;
+    right: 60px;
+    top: 16px;
+    width: 132px;
+    height: 132px;
+  }
+
+  .peggy-corner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Connections SVG layer */
+  .connections {
+    position: absolute;
+    inset: 0;
+    width: 1600px;
+    height: 900px;
+    pointer-events: none;
+  }
+
+  /* Nodes */
+  .node {
+    position: absolute;
+    border: 2.5px solid var(--ink);
+    border-radius: 20px;
+    padding: 16px 20px 18px;
+    background: var(--cotton);
+    box-shadow: 4px 4px 0 var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .node-tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--sand);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-bottom: 8px;
+  }
+
+  .node h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .node p {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.38;
+    color: var(--muted);
+  }
+
+  code {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88em;
+    font-weight: 600;
+    color: var(--ink);
+    background: #E8DFCE;
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+
+  .n-chat code {
+    background: #D4E4C7;
+  }
+
+  .n-mod code {
+    background: #E2DDD5;
+  }
+
+  /* Specific node styles & positions */
+  .n-owner {
+    left: 64px;
+    top: 204px;
+    width: 336px;
+    height: 166px;
+    background: var(--cotton);
+  }
+
+  .n-server {
+    left: 454px;
+    top: 204px;
+    width: 336px;
+    height: 166px;
+    background: var(--sand);
+  }
+
+  .n-server .node-tag {
+    background: var(--cotton);
+  }
+
+  .n-screen {
+    left: 844px;
+    top: 204px;
+    width: 336px;
+    height: 166px;
+    background: var(--still);
+  }
+
+  .n-screen .node-tag,
+  .n-mod .node-tag {
+    background: var(--red-soft);
+    color: var(--red);
+    border-color: var(--red);
+  }
+
+  .n-llm {
+    left: 844px;
+    top: 428px;
+    width: 336px;
+    height: 166px;
+    background: var(--ink);
+    color: var(--cotton);
+    box-shadow: 4px 4px 0 var(--line);
+  }
+
+  .n-llm .node-tag {
+    background: var(--ink);
+    color: var(--sunbird);
+    border-color: var(--sunbird);
+  }
+
+  .n-llm h2 { color: var(--sunbird); }
+  .n-llm p { color: var(--cream); }
+
+  .n-mod {
+    left: 454px;
+    top: 428px;
+    width: 336px;
+    height: 166px;
+    background: var(--still);
+  }
+
+  .n-tag {
+    left: 64px;
+    top: 428px;
+    width: 336px;
+    height: 166px;
+    background: var(--cotton);
+  }
+
+  .n-tag::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 9px;
+    border-top: 2px dashed var(--red);
+  }
+
+  .n-tag .node-tag {
+    margin-top: 4px;
+    background: var(--cream);
+  }
+
+  .n-chat {
+    left: 64px;
+    top: 652px;
+    width: 484px;
+    height: 166px;
+    background: var(--chat);
+  }
+
+  .n-chat .node-tag {
+    background: var(--cotton);
+    color: var(--olive);
+  }
+
+  .n-friend {
+    left: 620px;
+    top: 652px;
+    width: 560px;
+    height: 166px;
+    background: var(--cotton);
+  }
+
+  /* Side safety box */
+  .n-help {
+    left: 1244px;
+    top: 204px;
+    width: 292px;
+    height: 614px;
+    background: var(--red-soft);
+    border: 2.5px solid var(--ink);
+    border-radius: 20px;
+    padding: 18px 18px 20px;
+    box-shadow: 4px 4px 0 var(--red);
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .n-help .node-tag {
+    background: var(--red);
+    color: var(--cotton);
+    border-color: var(--ink);
+    margin-bottom: 0;
+  }
+
+  .n-help h2 {
+    margin: 2px 0 0;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.12;
+    color: var(--ink);
+  }
+
+  .n-help .help-lead {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  .help-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .help-pill {
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    padding: 10px 14px;
+    background: var(--cotton);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .help-pill strong {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .help-pill span {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .help-pill--urgent {
+    background: var(--red);
+    color: var(--cotton);
+  }
+
+  .help-pill--urgent strong { color: var(--cotton); }
+  .help-pill--urgent span { color: var(--red-soft); }
+
+  .help-foot {
+    margin: auto 0 0;
+    padding-top: 10px;
+    border-top: 2px dashed var(--red);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  /* Edge labels */
+  .edge-label {
+    position: absolute;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--ink);
+    background: var(--cream);
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .edge-label--red {
+    color: var(--red);
+  }
+
+  /* Footer */
+  .footer {
+    position: absolute;
+    left: 64px;
+    top: 848px;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .footer strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Mobile fallback */
+  .mobile { display: none; }
+
+  @media (max-width: 720px) {
+    body { background: var(--cream); }
+    .frame { display: none; }
+    .mobile {
+      display: block;
+      padding: 24px 20px 40px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .mobile h1 {
+      position: static;
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+    .mobile .m-intro {
+      font-size: 17px;
+      color: var(--muted);
+      margin: 0 0 20px;
+      line-height: 1.4;
+    }
+    .mobile section {
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      background: var(--cotton);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .mobile section.m-help {
+      background: var(--red-soft);
+      box-shadow: 3px 3px 0 var(--red);
+    }
+    .mobile h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+    .mobile p {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+  }
+</style>
+</head>
+<body>
+<nav class="pagebar" aria-label="Care Label links">
+  <a href="https://care-label.54-251-104-130.sslip.io/">Live app ↗</a>
+  <a href="https://github.com/Collaboration95/care-label">Repository ↗</a>
+</nav>
+
+<div class="frame">
+  <main class="map" aria-label="Care Label architecture diagram">
+    <p class="kicker">Care Label · Inside</p>
+    <h1>Stitched on a calm day. Read in chat.</h1>
+    <p class="intro">No accounts, no database. The safety gate fails closed before a tag ever renders.</p>
+
+    <div class="peggy-corner" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Peggy the sunbird"><defs><clipPath id="peggy-body-arch"><path d="M58 23C76 23 89 35 90.5 53C98 65 97 87 83 96.5C71 104.5 41 104.5 29 96C16.5 87 14 68 21.5 56C25.5 49 29.5 42 34 36.5C40 28 48 23 58 23Z"/></clipPath><clipPath id="peggy-belly-arch"><path d="M74 55A35 31 0 1 1 73.9 55Z"/></clipPath><clipPath id="peggy-wing-arch"><path d="M52 57C63 60 66 79 55 88C46 95 31 93 22 86C29 83 33 74 36 67C40 60 45 56 52 57Z"/></clipPath></defs><ellipse cx="57" cy="109" rx="31" ry="5" fill="#2B2620" opacity="0.13"/><g stroke="#2B2620" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M47 99V106.5M43.5 106.5H53"/><path d="M63 99V106.5M59.5 106.5H69"/></g><g><path d="M26 78C19 75 11 72 5.5 72.5C4 77 8 84 13 87C18 90 24 91 29 89Z" fill="#5F6E28" stroke="#2B2620" stroke-width="3.5" stroke-linejoin="round"/><g clip-path="url(#peggy-body-arch)"><path d="M58 23C76 23 89 35 90.5 53C98 65 97 87 83 96.5C71 104.5 41 104.5 29 96C16.5 87 14 68 21.5 56C25.5 49 29.5 42 34 36.5C40 28 48 23 58 23Z" fill="#7E8F3A"/><path d="M58 23C76 23 89 35 90.5 53C98 65 97 87 83 96.5C71 104.5 41 104.5 29 96C16.5 87 14 68 21.5 56C25.5 49 29.5 42 34 36.5C40 28 48 23 58 23ZM51 17C69 17 82 29 83.5 47C91 59 90 81 76 90.5C64 98.5 34 98.5 22 90C9.5 81 7 62 14.5 50C18.5 43 22.5 36 27 30.5C33 22 41 17 51 17Z" fill="#5F6E28" fill-rule="evenodd"/><g clip-path="url(#peggy-belly-arch)"><path d="M58 23C76 23 89 35 90.5 53C98 65 97 87 83 96.5C71 104.5 41 104.5 29 96C16.5 87 14 68 21.5 56C25.5 49 29.5 42 34 36.5C40 28 48 23 58 23Z" fill="#F2C94C"/><path d="M58 23C76 23 89 35 90.5 53C98 65 97 87 83 96.5C71 104.5 41 104.5 29 96C16.5 87 14 68 21.5 56C25.5 49 29.5 42 34 36.5C40 28 48 23 58 23ZM51 17C69 17 82 29 83.5 47C91 59 90 81 76 90.5C64 98.5 34 98.5 22 90C9.5 81 7 62 14.5 50C18.5 43 22.5 36 27 30.5C33 22 41 17 51 17Z" fill="#E0AE2E" fill-rule="evenodd"/></g></g><path d="M58 23C76 23 89 35 90.5 53C98 65 97 87 83 96.5C71 104.5 41 104.5 29 96C16.5 87 14 68 21.5 56C25.5 49 29.5 42 34 36.5C40 28 48 23 58 23Z" fill="none" stroke="#2B2620" stroke-width="3.5" stroke-linejoin="round"/><path d="M37.5 38C41.5 32 47.5 29 53 28.8" fill="none" stroke="#FFFDF7" stroke-width="3.6" stroke-linecap="round" opacity="0.6"/><ellipse cx="67" cy="62" rx="5.4" ry="3.3" fill="#B33024" opacity="0.26"/><g><ellipse cx="62" cy="48" rx="7.2" ry="8.4" fill="#2B2620"/><ellipse cx="80.5" cy="47" rx="5.9" ry="7.8" fill="#2B2620"/><circle cx="59.6" cy="44.8" r="3" fill="#FFFDF7"/><circle cx="64.6" cy="51.4" r="1.3" fill="#FFFDF7"/><circle cx="78.6" cy="44.2" r="2.4" fill="#FFFDF7"/><circle cx="82.6" cy="50.2" r="1.1" fill="#FFFDF7"/></g><path d="M110 60C118 61 119.5 70 113 74.5C106.5 79 107 89 116 88.5" fill="none" stroke="#B33024" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#2B2620" stroke-width="2.6" stroke-linejoin="round"><path d="M85 53.5L108 56C112 56.5 114.5 58 114.5 60H85Z" fill="#D0A978"/><path d="M85 60H114.5C114.5 62 112 63.5 108 64L85 66.5Z" fill="#B98E5C"/><ellipse cx="106" cy="60" rx="2.6" ry="1.7" fill="#2B2620" stroke="none"/><path d="M98 56.6L103 57.2" stroke="#B98E5C" stroke-width="1.6" stroke-linecap="round"/><path d="M91 55.2L86 54.6" stroke="#2B2620" stroke-width="1.8" stroke-linecap="round"/><circle cx="93.5" cy="60" r="3.4" fill="#C9C4B8" stroke-width="2.2"/><path d="M92.3 58.2V61.8M94.7 58.2V61.8" stroke-width="1.2" stroke-linecap="round"/></g><g><path d="M52 57C63 60 66 79 55 88C46 95 31 93 22 86C29 83 33 74 36 67C40 60 45 56 52 57Z" fill="#7E8F3A"/><path d="M52 57C63 60 66 79 55 88C46 95 31 93 22 86C29 83 33 74 36 67C40 60 45 56 52 57ZM49 52C60 55 63 74 52 83C43 90 28 88 19 81C26 78 30 69 33 62C37 55 42 51 49 52Z" fill="#5F6E28" fill-rule="evenodd" clip-path="url(#peggy-wing-arch)"/><path d="M52 57C63 60 66 79 55 88C46 95 31 93 22 86C29 83 33 74 36 67C40 60 45 56 52 57Z" fill="none" stroke="#2B2620" stroke-width="3.5" stroke-linejoin="round"/></g></g></svg>
+    </div>
+
+    <svg class="connections" viewBox="0 0 1600 900" aria-hidden="true">
+      <defs>
+        <marker id="arrow-ink" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+          <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="#2B2620" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+          <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="#B33024" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- Main flow arrows (solid ink) -->
+      <g fill="none" stroke="#2B2620" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-ink)">
+        <!-- Owner phone -> /api/stitch -->
+        <path d="M404 287H448"/>
+        <!-- /api/stitch -> Safety screen -->
+        <path d="M794 287H838"/>
+        <!-- Safety screen -> OpenAI gpt-5.4-mini -->
+        <path d="M1012 374V422"/>
+        <!-- OpenAI gpt-5.4-mini -> Moderation + rescreen -->
+        <path d="M840 511H796"/>
+        <!-- Moderation + rescreen -> Tag (SVG->PNG) -->
+        <path d="M450 511H406"/>
+        <!-- Tag (SVG->PNG) -> Friend's chat -->
+        <path d="M232 598V646"/>
+        <!-- Friend's chat -> Friend phone -->
+        <path d="M552 735H614"/>
+      </g>
+
+      <!-- Safety & help connections (dashed thread red) -->
+      <g fill="none" stroke="#B33024" stroke-width="2.6" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-red)">
+        <!-- Owner phone -> Talk to someone now (top rail, clean above Row 1) -->
+        <path d="M232 204V170H1390V198"/>
+        <!-- Friend phone -> Talk to someone now -->
+        <path d="M1184 735H1238"/>
+        <!-- Safety screen (fail closed) -> Talk to someone now -->
+        <path d="M1184 287H1238"/>
+        <!-- Moderation + rescreen (fail closed) -> Talk to someone now (corridor between Row 2 & Row 3) -->
+        <path d="M622 598V624H1238"/>
+      </g>
+    </svg>
+
+    <!-- Row 1: Owner phone -> /api/stitch -> Safety screen -->
+    <section class="node n-owner">
+      <span class="node-tag">Owner device</span>
+      <h2>Owner phone (PWA)</h2>
+      <p>React PWA. Ramble or pick <strong>Just vibes</strong> offline. On-device pre-screen; drafts stay local.</p>
+    </section>
+
+    <section class="node n-server">
+      <span class="node-tag">Lightsail · Caddy HTTPS</span>
+      <h2>/api/stitch</h2>
+      <p>One Node process behind Caddy. OpenAI key stays server-side; per-IP and daily caps.</p>
+    </section>
+
+    <section class="node n-screen">
+      <span class="node-tag">Safety gate 1</span>
+      <h2>Safety screen</h2>
+      <p>Deterministic, Singlish-aware rules run before any AI call and after every edit.</p>
+    </section>
+
+    <!-- Row 2: OpenAI -> Moderation + rescreen -> Tag -->
+    <section class="node n-llm">
+      <span class="node-tag">OpenAI API</span>
+      <h2>OpenAI gpt-5.4-mini</h2>
+      <p>Condenses the ramble into fixed JSON fields in the owner's words. 6 s timeout.</p>
+    </section>
+
+    <section class="node n-mod">
+      <span class="node-tag">Safety gate 2</span>
+      <h2>Moderation + rescreen</h2>
+      <p><code>omni-moderation-latest</code> plus full-draft rescreen. Held before animation; fails closed.</p>
+    </section>
+
+    <section class="node n-tag">
+      <span class="node-tag">On-device export</span>
+      <h2>Tag (SVG → PNG)</h2>
+      <p>1080 px cotton tag rendered locally. Wash icons, own words, and 995 footer baked in.</p>
+    </section>
+
+    <!-- Row 3: Friend's chat -> Friend phone -->
+    <section class="node n-chat">
+      <span class="node-tag">WhatsApp / Telegram</span>
+      <h2>Friend's chat</h2>
+      <p>Shared PNG image lives in the chat you already use. Optional link keeps label data in the <code>#fragment</code>.</p>
+    </section>
+
+    <section class="node n-friend">
+      <span class="node-tag">Friend device</span>
+      <h2>Friend phone</h2>
+      <p>Optional <strong>Clothesline</strong> and <strong>Move card</strong> stored in <code>localStorage</code>. One suggested move, a WhatsApp link, and a local &ldquo;Did it&rdquo; tap.</p>
+    </section>
+
+    <!-- Side box: Talk to someone now -->
+    <aside class="n-help" aria-label="Talk to someone now">
+      <span class="node-tag">Always one tap</span>
+      <h2>Talk to someone now</h2>
+      <p class="help-lead">Reachable from every phone screen, and opened automatically if any safety check flags risk or fails.</p>
+
+      <div class="help-stack">
+        <div class="help-pill help-pill--urgent">
+          <strong>995</strong>
+          <span>Immediate danger</span>
+        </div>
+        <div class="help-pill">
+          <strong>SOS 1767</strong>
+          <span>24/7 hotline</span>
+        </div>
+        <div class="help-pill">
+          <strong>SOS CareText 9151 1767</strong>
+          <span>24/7 WhatsApp</span>
+        </div>
+        <div class="help-pill">
+          <strong>mindline 1771</strong>
+          <span>24/7 · WhatsApp +65 6669 1771</span>
+        </div>
+      </div>
+
+      <p class="help-foot">Every exported tag and Move card also carries: &ldquo;Everyday preference. Ask what helps today. Danger now? Call 995.&rdquo;</p>
+    </aside>
+
+    <!-- Edge labels -->
+    <span class="edge-label edge-label--red" style="left:650px;top:157px">always one tap from phone</span>
+    <span class="edge-label" style="left:954px;top:388px">clean</span>
+    <span class="edge-label" style="left:140px;top:610px">share PNG</span>
+    <span class="edge-label" style="left:552px;top:705px">save</span>
+    <span class="edge-label edge-label--red" style="left:1182px;top:257px">flag</span>
+    <span class="edge-label edge-label--red" style="left:934px;top:612px">fail closed → Still Peggy</span>
+    <span class="edge-label edge-label--red" style="left:1184px;top:705px">help</span>
+
+    <p class="footer"><strong>Privacy:</strong> no accounts, no database, no request-body logs. Labels stay on the phone; optional links keep data in the <code>#fragment</code>.</p>
+  </main>
+</div>
+
+<main class="mobile">
+  <h1>Stitched on a calm day. Read in chat.</h1>
+  <p class="m-intro">No accounts, no database. The safety gate fails closed before a tag ever renders.</p>
+  <section><h2>1. Owner phone (PWA)</h2><p>React PWA. Ramble or pick Just vibes offline. On-device pre-screen; drafts stay local.</p></section>
+  <section><h2>2. /api/stitch</h2><p>One Node process on AWS Lightsail behind Caddy HTTPS. Key stays server-side with per-IP and daily caps.</p></section>
+  <section><h2>3. Safety screen</h2><p>Deterministic Singlish-aware rules run before any AI call and after every edit.</p></section>
+  <section><h2>4. OpenAI gpt-5.4-mini</h2><p>Condenses the ramble into fixed JSON fields in the owner's words, with a 6 s timeout.</p></section>
+  <section><h2>5. Moderation + rescreen</h2><p>omni-moderation-latest plus full-draft rescreen. Held before animation; fails closed.</p></section>
+  <section><h2>6. Tag (SVG → PNG)</h2><p>1080 px cotton tag rendered on-device with wash icons, own words, and 995 footer baked in.</p></section>
+  <section><h2>7. Friend's chat</h2><p>Shared PNG image lives in WhatsApp or Telegram. Optional link keeps label data in the #fragment.</p></section>
+  <section><h2>8. Friend phone</h2><p>Optional Clothesline and Move card stored in localStorage, with a local &ldquo;Did it&rdquo; tap.</p></section>
+  <section class="m-help"><h2>Talk to someone now</h2><p>Connected to every phone screen: 995 (immediate danger) · SOS 1767 · SOS CareText 9151 1767 · mindline 1771 (WhatsApp +65 6669 1771).</p></section>
+</main>
+
+<script>
+  const frame = document.querySelector('.frame');
+  const map = document.querySelector('.map');
+  function fit() {
+    const scale = frame.clientWidth / 1600;
+    frame.style.height = `${900 * scale}px`;
+    map.style.transform = `scale(${scale})`;
+  }
+  addEventListener('resize', fit);
+  if (new URLSearchParams(location.search).has('capture')) {
+    document.body.classList.add('capture');
+  }
+  fit();
+</script>
+</body>
+</html>
