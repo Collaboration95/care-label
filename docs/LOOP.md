@@ -60,3 +60,4 @@
 - 00:28 · R9 C merged ("YOU COULD ASK" row on preview + PNG). Shots 15/15, scan clean. DEPLOY main@c3351a9 (all R9 live). R9 eval next.
 - 00:34 · Sol R9 9.0, Astra R9 9.0. Fixed inline: Stage received tag shows YOU COULD ASK (Sol 1, slides mismatch), recording disclosure moved to field note (Astra 2), heading focus skips when an input has focus (Astra 3). Shots 15/15, scan clean. Panel running.
 - 00:34 · R10 A launched (Stage preview beat headline "Kai checks what Jie Wen will see.", pressed share button, clean safety cut). Panel R9 running.
+- 00:37 · heartbeat · 2 delegates running (R10 A, R9 panel) · live health {"live":true} · no new round.
