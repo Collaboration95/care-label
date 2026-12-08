@@ -145,6 +145,7 @@ Packs: v1 invent (thread) + `travel-stroke` carry as a starting point; v2 `pan-s
 ## Rounds
 
 - R0 21:55 SGT Tue: brief read, heartbeat set (20 min), live screens + driven Stage captured, spine written. Launching 4 Opus lanes.
+- R7 Neon audit "fix first" → applied: slide 10 Say/script now "we'd ask Impart… then run…", ribbon gains Weeks 3–4 "14-day question" (slide 10 trimmed to ≤60 words); slide 2 stray comma; slide 3 tag fine print ≥24px; slide 7 dash aligned; slide 9 card spacing; appendix "Singapore students aged 14–18", "NYC Microgrant". Pushed.
 - R6 done 23:35 SGT: screens swapped (slides 3–6 match deploy 0c0d0bc), 94.1% hero restored, slide 3's printed tag fine print drawn as SVG (part of the tag picture). Pushed.
 - R6 23:15 SGT: app deploy 0c0d0bc → screens recaptured, move copy now "Bring bubble tea and sit with me."; R6 screen-swap round launched.
 - R5 done 23:25 SGT: polish applied, PDF pushed to media/deck.pdf.

@@ -389,8 +389,8 @@ html.print .sunbird{display:none}
 #s3 .fld .v{font:500 29px/1.2 var(--f);margin-top:6px}
 #s3 .foot{display:block;width:100%;height:auto;margin-top:14px;padding-top:10px;border-top:3px dashed #DDD3C1;overflow:visible}
 #s3 .foot text{text-anchor:middle;fill:var(--ink)}
-#s3 .foot .chk{font:500 23px var(--f);fill:var(--ink-2)}
-#s3 .foot .nd{font:500 22px var(--f);fill:var(--ink-2)}
+#s3 .foot .chk{font:500 25px var(--f);fill:var(--ink-2)}
+#s3 .foot .nd{font:500 24.5px var(--f);fill:var(--ink-2)}
 #s3 .foot .ev{font:500 25px var(--f)}
 #s3 .foot .dg{font:800 27px var(--f)}
 
@@ -518,7 +518,7 @@ html.print .sunbird{display:none}
 #s7 .was i{flex:none;width:58px;height:74px;border:3px solid #8C8273;border-radius:4px;background:repeating-linear-gradient(180deg,#F4EFE6 0 12px,#C9C0B0 12px 14px);transform:rotate(-5deg)}
 #s7 .was span{font:500 28px/1.15 var(--f);color:var(--ink-2)}
 #s7 .now{position:relative;padding-left:40px;font:600 30px/1.2 var(--f);margin-top:12px}
-#s7 .now::before{content:"";position:absolute;left:4px;top:50%;width:22px;border-top:5px dashed var(--thread)}
+#s7 .now::before{content:"";position:absolute;left:4px;top:.62em;width:22px;border-top:5px dashed var(--thread)}
 
 /* 08-outcomes.html */
 #s8{--field:var(--f8)}
@@ -551,16 +551,16 @@ html.print .sunbird{display:none}
 #s9{--field:var(--f9)}
 #s9 h2{top:90px}
 #s9 .cards{position:absolute;left:90px;right:90px;top:330px;display:grid;grid-template-columns:repeat(3,1fr);gap:70px;z-index:2}
-#s9 .c{padding:54px 46px 48px;min-height:640px;display:flex;flex-direction:column}
+#s9 .c{padding:54px 46px 48px;min-height:560px;display:flex;flex-direction:column}
 #s9 .c b{font:400 66px/1 var(--disp);color:var(--thread-d);white-space:nowrap}
-#s9 .l{font:600 41px/1.2 var(--f);margin-top:28px}
-#s9 .e{font:500 34px/1.25 var(--f);color:var(--ink-2);margin-top:auto;padding-top:26px;border-top:3px dashed #DDD3C1}
+#s9 .l{font:600 41px/1.2 var(--f);margin-top:28px;min-height:190px}
+#s9 .e{font:500 34px/1.25 var(--f);color:var(--ink-2);margin-top:24px;padding-top:26px;border-top:3px dashed #DDD3C1}
 #s9 .e2{font:500 32px/1.25 var(--f);color:var(--ink-2);margin-top:12px}
 #s9 .w{font:600 30px/1 var(--f);color:var(--ink-2);margin-top:20px}
 
 /* 10-pilot.html */
 #s10{--field:var(--f10)}
-#s10 .ribbon{position:absolute;left:120px;right:120px;top:296px;z-index:2;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--cotton);color:var(--ink);
+#s10 .ribbon{position:absolute;left:120px;right:120px;top:296px;z-index:2;display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;background:var(--cotton);color:var(--ink);
   border:5px solid var(--ink);border-radius:18px;box-shadow:var(--sh-solid);padding-top:44px;overflow:hidden}
 #s10 svg.thr{z-index:3}
 #s10 .ribbon::before{content:"";position:absolute;left:12px;right:12px;bottom:12px;border-bottom:3.5px dashed var(--thread);z-index:1}
@@ -738,7 +738,7 @@ html.print .sunbird{display:none}
     <i class="peg"></i>
     <div class="amb"><div class="tag t2">
       <p class="mid">35.1%</p>
-      <p class="sub4">of 940 Singapore students aged 14–18,</p>
+      <p class="sub4">of 940 Singapore students aged 14–18</p>
       <p class="sub2">expected most friends would see them as weak</p>
       <p class="sub3">if they thought they had a mental illness</p>
       <p class="cite">Pang 2017</p>
@@ -936,9 +936,10 @@ html.print .sunbird{display:none}
   <svg class="thr" data-needle data-d="M-20 600 C 50 600 70 330 150 330 L 1770 330 C 1850 330 1870 470 1940 470"></svg>
   <h2>We'd start with a paper kit at a community centre.</h2>
   <div class="ribbon">
-    <div class="lab now" data-enter style="--t:.1"><b>Today</b><p class="w">live web app</p><p class="d">no accounts, tags stay on the phone</p></div>
+    <div class="lab now" data-enter style="--t:.1"><b>Today</b><p class="w">live web app</p><p class="d">no accounts, tags stay on-phone</p></div>
     <div class="lab" data-enter style="--t:.3"><b>Week 1</b><p class="w">co-review copy</p><p class="d">Impart (proposed)</p></div>
-    <div class="lab" data-enter style="--t:.5"><b>Week 2</b><p class="w">~40 participants</p><p class="d">half get a tip card instead</p></div>
+    <div class="lab" data-enter style="--t:.5"><b>Week 2</b><p class="w">~40 participants</p><p class="d">half get a tip card</p></div>
+    <div class="lab" data-enter style="--t:.7"><b>Weeks 3–4</b><p class="w">14-day question</p></div>
   </div>
   <div class="where" data-enter style="--t:.45">
     <p class="cc">Rivervale CC <span>(proposed)</span></p>
@@ -951,7 +952,7 @@ html.print .sunbird{display:none}
       <i class="arr"></i>
       <div class="node"><i class="ico ph"><i class="mini"></i></i><span>app</span></div>
     </div>
-    <p class="re">same tag; kit reused next intake</p>
+    <p class="re">one tag; kit reused next intake</p>
   </div>
   <div class="swing">
     <i class="string"></i>
@@ -962,7 +963,7 @@ html.print .sunbird{display:none}
       <p class="sm">1,000 labels ≈ S$10 (illustrative)</p><p class="sm">S$0 hosting (free tier)</p>
     </div>
   </div>
-  <aside class="notes"><b>Say</b>It's live today, with no accounts; tags stay on the phone. We'd start on paper: Impart and young people with lived experience review the wording, then a ten-minute session for about forty participants at Rivervale CC, our proposed host, with half getting a tip card instead. About three hundred dollars for the first month.<b>Caveat</b>PAYM Sengkang East Youth Network (at Rivervale CC) and Impart are proposed partners, not confirmed. Weeks 3–4: ask the person invited the 14-day question, same in both arms. Costs are estimates for month one: ≈ S$180 printing, ≤ S$15 model tests, ≈ S$105 materials and refreshments; S$0.01 a label (1,000 labels ≈ S$10) is illustrative; static hosting free within a free tier. Paper, presets and the app all make the same tag; the paper kit is reused at the next intake.</aside>
+  <aside class="notes"><b>Say</b>It's live today, with no accounts; tags stay on the phone. We'd start on paper: we'd ask Impart and young people with lived experience to review the wording, then run a ten-minute session for about forty participants at Rivervale CC, our proposed host, with half getting a tip card instead. About three hundred dollars for the first month.<b>Caveat</b>PAYM Sengkang East Youth Network (at Rivervale CC) and Impart are proposed partners, not confirmed. Weeks 3–4: ask the person invited the 14-day question, same in both arms. Costs are estimates for month one: ≈ S$180 printing, ≤ S$15 model tests, ≈ S$105 materials and refreshments; S$0.01 a label (1,000 labels ≈ S$10) is illustrative; static hosting free within a free tier. Paper, presets and the app all make the same tag; the paper kit is reused at the next intake.</aside>
 </section>
 
 <section class="slide" id="s11" data-amb>
@@ -1015,7 +1016,7 @@ html.print .sunbird{display:none}
   <div class="acard" data-card="1"><h3>Where the numbers come from</h3>
     <table class="tb">
       <tr><td>94.1% aware (Beyond the Label FY2025 programme participants)</td><td>as cited in the official problem statement; press: The Flux Media (2,087 participants)</td></tr>
-      <tr><td>35.1% of 940 students, 14–18</td><td>Pang et al. 2017, BMJ Open, Table 4 · doi 10.1136/bmjopen-2017-016432 (surveyed 2016)</td></tr>
+      <tr><td>35.1% of 940 Singapore students aged 14–18</td><td>Pang et al. 2017, BMJ Open, Table 4 · doi 10.1136/bmjopen-2017-016432 (surveyed 2016)</td></tr>
       <tr><td>stigma, self-reliance, help as weakness</td><td>Chua &amp; Lee 2024, NUS FASS · doi 10.1080/29949769.2024.2442577</td></tr>
       <tr><td>campaigns alone would not be effective; peers as touchpoints</td><td>National Mental Health and Well-Being Strategy 2023, p. 22 and p. 5</td></tr>
       <tr><td>intended responses up; measured helping not significantly improved at 12 months</td><td>Hart et al. 2022, BMC Public Health · doi 10.1186/s12889-022-13554-6</td></tr>
@@ -1065,7 +1066,7 @@ html.print .sunbird{display:none}
       <tr><td>printing</td><td>≈ S$180</td></tr><tr><td>model tests</td><td>≤ S$15</td></tr><tr><td>materials + refreshments</td><td>≈ S$105</td></tr>
       <tr class="me"><td>month one</td><td>≈ S$300</td></tr><tr><td>per stitched label (illustrative)</td><td>S$0.01 · 1,000 ≈ S$10</td></tr><tr><td>static hosting</td><td>S$0 (free tier)</td></tr>
     </table>
-    <p>The paper kit is reusable at the next intake; we would ask PAYM about local funding and look at the NYC microgrant (eligibility to verify).</p>
+    <p>The paper kit is reusable at the next intake; we would ask PAYM about local funding and look at the NYC Microgrant (eligibility to verify).</p>
     <p class="s">FAQ 9 · pilot plan §8</p></div>
 
   <div class="acard" data-card="8"><h3>What if the tag says leave me alone?</h3>

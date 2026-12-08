@@ -30,6 +30,7 @@
 
 - **R5 (23:25)**: fresh Fable critic (7.7/10) → script rewritten to 566 words ("This is the live app; Kai and the chat are made up", "never reads that chat", fair comparison, exact 14-day question); slide 10 gets a "Today: live web app" cell, paper kit → app row, 1,000 labels ≈ S$10; slide 7 fair axes, thread to mindline · SOS; slide 8 no strike-throughs, "The person invited tells us if it worked."; slide 6 "A heavy ramble opens human help." + loop-in strip; slide 2 strategy band; slide 9 Hart wording; "room to say no". Slide 2 runs 69 words (lint max 60) on purpose: every word is required claim wording or a citation.
 - **R6 (23:35)**: app deploy 0c0d0bc: screens recaptured; slides 3–6 show the new tag ("KAI'S CARE LABEL", one symbol, "Bring bubble tea and sit with me.", check-in line, bold "Danger now? Call 995."), the new "Sound like you?" review screen and help sheet; 94.1% is the clear hero again (twice 35.1%).
+- **R7**: Neon final audit (audits/R7-final.md) → fixed slide 10 (Weeks 3–4 "14-day question" cell, Say line matches script), slide 2 comma, slide 3 fine print to 24px+, slide 7 dash, slide 9 spacing, appendix wording.
 
 ## Open / for the user
 
