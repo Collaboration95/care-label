@@ -1,14 +1,16 @@
 import { useRef } from 'react';
 import { Peggy } from '../art/Peggy';
+import '../screens/friend.css';
 import { HelpList } from './HelpList';
 import { ModalPortal, useModalDialog } from './ModalContext';
 
 interface SafetySheetProps {
   open: boolean;
   onClose: () => void;
+  getReturnFocus?: () => HTMLElement | null;
 }
 
-export function SafetySheet({ open, onClose }: SafetySheetProps) {
+export function SafetySheet({ open, onClose, getReturnFocus }: SafetySheetProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -16,6 +18,7 @@ export function SafetySheet({ open, onClose }: SafetySheetProps) {
     open,
     containerRef,
     initialFocusRef: headingRef,
+    getReturnFocus,
     onClose,
   });
 
@@ -51,6 +54,10 @@ export function SafetySheet({ open, onClose }: SafetySheetProps) {
             Close
           </button>
         </div>
+
+        <p className="still-sub" data-testid="safety-sub">
+          Choose a call or a message.
+        </p>
 
         <HelpList />
       </div>

@@ -5,9 +5,11 @@ import { CareTag } from '../components/CareTag';
 import { HeavySheet } from '../components/HeavySheet';
 import { ModalPortal, useModalDialog } from '../components/ModalContext';
 import { defaultAskForSymbol } from '../demo';
+import { friendRef, possessive } from '../names';
 import { toShareableLabel } from '../share';
 import type { Friend } from '../types';
 import { FOOTER, SYMBOL_NAMES } from '../types';
+import './friend.css';
 
 interface MoveScreenProps {
   friend: Friend;
@@ -32,6 +34,8 @@ export function MoveScreen({
   const [heavyOpen, setHeavyOpen] = useState(false);
   const [fullTagOpen, setFullTagOpen] = useState(false);
 
+  const heavyBtnRef = useRef<HTMLButtonElement>(null);
+  const fullLabelBtnRef = useRef<HTMLButtonElement>(null);
   const fullTagSheetRef = useRef<HTMLElement>(null);
   const fullTagHeadingRef = useRef<HTMLHeadingElement>(null);
 
@@ -39,6 +43,7 @@ export function MoveScreen({
     open: fullTagOpen,
     containerRef: fullTagSheetRef,
     initialFocusRef: fullTagHeadingRef,
+    getReturnFocus: () => fullLabelBtnRef.current,
     onClose: () => setFullTagOpen(false),
   });
 
@@ -50,7 +55,8 @@ export function MoveScreen({
 
   const done = Boolean(friend.didIt);
   const waHref = `https://wa.me/?text=${encodeURIComponent(reply.trim() || initialReply)}`;
-  const confirmLine = /\bseat\b/i.test(reply) ? 'Seat saved.' : 'Marked done.';
+  const ownerRef = friendRef(label.owner);
+  const ownerPossessive = possessive(label.owner);
 
   const dangerMarker = ' Danger now?';
   const markerIdx = FOOTER.indexOf(dangerMarker);
@@ -79,7 +85,7 @@ export function MoveScreen({
       </div>
 
       <h1 className="screen-headline" data-testid="move-who">
-        Ask {label.owner}
+        Ask {ownerRef}
       </h1>
 
       <div className="move-stack">
@@ -108,6 +114,7 @@ export function MoveScreen({
 
           <div className="move-links-row">
             <button
+              ref={heavyBtnRef}
               type="button"
               className="heavy-link"
               aria-expanded={heavyOpen}
@@ -117,6 +124,7 @@ export function MoveScreen({
               This feels heavy
             </button>
             <button
+              ref={fullLabelBtnRef}
               type="button"
               className="full-label-link"
               aria-expanded={fullTagOpen}
@@ -152,7 +160,7 @@ export function MoveScreen({
             onClick={() => onToggleDidIt(friend.id)}
             data-testid="did-it-btn"
           >
-            Did it
+            I checked in
           </button>
         </div>
       </div>
@@ -161,7 +169,7 @@ export function MoveScreen({
         <div className="payoff-peggy" data-testid="move-confirmation">
           <Peggy pose="nod" size={76} />
           <p className="voice" aria-live="polite" data-testid="move-voice">
-            {confirmLine}
+            Marked as checked in.
           </p>
         </div>
       )}
@@ -171,6 +179,7 @@ export function MoveScreen({
         label={label}
         onClose={() => setHeavyOpen(false)}
         onOpenSafety={onOpenSafety}
+        getReturnFocus={() => heavyBtnRef.current}
       />
 
       <ModalPortal open={fullTagOpen}>
@@ -195,7 +204,7 @@ export function MoveScreen({
                 tabIndex={-1}
                 className="heavy-title"
               >
-                {label.owner}&apos;s label
+                {ownerPossessive} label
               </h2>
               <button
                 type="button"

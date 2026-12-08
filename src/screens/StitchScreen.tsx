@@ -19,6 +19,7 @@ interface StitchScreenProps {
   onChange: (next: CareLabel) => void;
   onApprove: (label: CareLabel) => void;
   onBack: () => void;
+  ramble?: string;
 }
 
 export function StitchScreen({
@@ -28,6 +29,7 @@ export function StitchScreen({
   onChange,
   onApprove,
   onBack,
+  ramble,
 }: StitchScreenProps) {
   const [stitching, setStitching] = useState(true);
   const [stitched, setStitched] = useState(false);
@@ -175,6 +177,7 @@ export function StitchScreen({
           size="full"
           stitching={stitching}
           quick={isVibes}
+          ramble={isVibes ? undefined : ramble}
           onStitched={handleStitched}
         />
       </div>

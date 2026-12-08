@@ -1,10 +1,15 @@
 import { Peggy } from '../art/Peggy';
 import { WashIcon } from '../art/WashIcon';
+import { isAnon } from '../names';
+import { isSeededFriend } from '../store';
 import type { Friend } from '../types';
 import { SYMBOL_NAMES } from '../types';
+import './friend.css';
 
 interface ClotheslineScreenProps {
   friends: Friend[];
+  scripted: boolean;
+  justSavedId: string | null;
   onSelectFriend: (friend: Friend) => void;
   onBack: () => void;
 }
@@ -19,15 +24,77 @@ function chunkIntoPairs<T>(items: T[]): T[][] {
 
 export function ClotheslineScreen({
   friends,
+  scripted,
+  justSavedId,
   onSelectFriend,
   onBack,
 }: ClotheslineScreenProps) {
-  const rows = chunkIntoPairs(friends);
+  const title = scripted ? "Jie Wen's clothesline" : 'Clothesline';
+  const savedFriends = friends.filter((f) => !isSeededFriend(f.id));
+  const seededFriends = friends.filter((f) => isSeededFriend(f.id));
+  const savedRows = chunkIntoPairs(savedFriends);
+  const seededRows = chunkIntoPairs(seededFriends);
+
+  function renderTier(row: Friend[], rowIndex: number, isTopTier: boolean, keyPrefix: string) {
+    return (
+      <div
+        key={`${keyPrefix}-${rowIndex}`}
+        className={`pole-tier${isTopTier ? ' is-top' : ''}`}
+      >
+        {isTopTier && (
+          <div className="pole-peggy" aria-hidden="true">
+            <Peggy pose="clip" size={72} />
+          </div>
+        )}
+        <div
+          className={`bamboo-pole${rowIndex % 2 === 1 ? ' tilt-alt' : ''}`}
+          aria-hidden="true"
+        >
+          <span className="bamboo-node node-1" />
+          <span className="bamboo-node node-2" />
+        </div>
+        <div className="hang-row">
+          {row.map((friend, colIndex) => {
+            const primarySym = friend.label.mine[0] ?? 'listen';
+            const displayName = isAnon(friend.label.owner)
+              ? 'Your tag'
+              : friend.label.owner.trim();
+            const isJustSaved = friend.id === justSavedId;
+
+            return (
+              <button
+                key={friend.id}
+                type="button"
+                className={`hang-slot${(rowIndex + colIndex) % 2 === 0 ? ' tilt-left' : ' tilt-right'}`}
+                onClick={() => onSelectFriend(friend)}
+                data-testid={`clothesline-tag-${friend.id}`}
+              >
+                <span className="wood-peg" aria-hidden="true" />
+                <div className="mini-tag-card">
+                  {isJustSaved && (
+                    <span className="mini-tag-chip" data-testid="just-saved-chip">
+                      Just saved
+                    </span>
+                  )}
+                  <span className="mini-tag-name">{displayName}</span>
+                  <span className="mini-tag-sym">
+                    <WashIcon symbol={primarySym} size={20} />
+                    <span>{SYMBOL_NAMES[primarySym]}</span>
+                  </span>
+                  <p className="mini-tag-pref">&ldquo;{friend.label.move}&rdquo;</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <section
       className="screen screen-clothesline"
-      aria-label="Clothesline"
+      aria-label={title}
       data-testid="screen-clothesline"
     >
       <div className="screen-top-bar">
@@ -41,58 +108,27 @@ export function ClotheslineScreen({
         </button>
       </div>
 
-      <h1 className="screen-headline">Clothesline</h1>
+      <h1 className="screen-headline">{title}</h1>
 
-      {rows.length === 0 ? (
+      {friends.length === 0 ? (
         <div className="clothesline-empty">
           <Peggy pose="idle" size={76} />
           <p className="voice">No tags hanging yet.</p>
         </div>
       ) : (
         <div className="pole-scene">
-          {rows.map((row, rowIndex) => (
-            <div
-              key={rowIndex}
-              className={`pole-tier${rowIndex === 0 ? ' is-top' : ''}`}
-            >
-              {rowIndex === 0 && (
-                <div className="pole-peggy" aria-hidden="true">
-                  <Peggy pose="clip" size={72} />
-                </div>
+          {savedRows.map((row, idx) => renderTier(row, idx, idx === 0, 'saved'))}
+
+          {seededRows.length > 0 && (
+            <>
+              <div className="clothesline-group-label" data-testid="example-tags-label">
+                Example tags
+              </div>
+              {seededRows.map((row, idx) =>
+                renderTier(row, idx + savedRows.length, savedRows.length === 0 && idx === 0, 'seeded'),
               )}
-              <div
-                className={`bamboo-pole${rowIndex % 2 === 1 ? ' tilt-alt' : ''}`}
-                aria-hidden="true"
-              >
-                <span className="bamboo-node node-1" />
-                <span className="bamboo-node node-2" />
-              </div>
-              <div className="hang-row">
-                {row.map((friend, colIndex) => {
-                  const primarySym = friend.label.mine[0] ?? 'listen';
-                  return (
-                    <button
-                      key={friend.id}
-                      type="button"
-                      className={`hang-slot${(rowIndex + colIndex) % 2 === 0 ? ' tilt-left' : ' tilt-right'}`}
-                      onClick={() => onSelectFriend(friend)}
-                      data-testid={`clothesline-tag-${friend.id}`}
-                    >
-                      <span className="wood-peg" aria-hidden="true" />
-                      <div className="mini-tag-card">
-                        <span className="mini-tag-name">{friend.label.owner}</span>
-                        <span className="mini-tag-sym">
-                          <WashIcon symbol={primarySym} size={20} />
-                          <span>{SYMBOL_NAMES[primarySym]}</span>
-                        </span>
-                        <p className="mini-tag-pref">&ldquo;{friend.label.move}&rdquo;</p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+            </>
+          )}
         </div>
       )}
     </section>

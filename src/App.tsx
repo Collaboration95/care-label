@@ -13,7 +13,14 @@ import { MoveScreen } from './screens/MoveScreen';
 import { StitchScreen } from './screens/StitchScreen';
 import { SwapScreen } from './screens/SwapScreen';
 import { decodeLabel } from './share';
-import { getAllFriends, removeSavedFriend, saveFriendLabel, toggleDidIt } from './store';
+import {
+  friendIdForOwner,
+  getAllFriends,
+  loadDidItMap,
+  removeSavedFriend,
+  saveFriendLabel,
+  toggleDidIt,
+} from './store';
 import type { CareLabel, Friend, Screen } from './types';
 
 type ViewScreen = Screen | 'friend-chat';
@@ -43,11 +50,28 @@ function readParams() {
   };
 }
 
+function isUneditedVibesLabel(edited: CareLabel): boolean {
+  const preset = demo.VIBES_LABEL;
+  return (
+    edited.source === 'vibes' &&
+    edited.owner === preset.owner &&
+    edited.move === preset.move &&
+    edited.jio === preset.jio &&
+    edited.dont === preset.dont &&
+    (edited.ask ?? '') === (preset.ask ?? '') &&
+    edited.mine.length === preset.mine.length &&
+    edited.mine.every((sym, idx) => sym === preset.mine[idx]) &&
+    edited.loopIn.kind === 'none' &&
+    !edited.shareLoopIn
+  );
+}
+
 export default function App() {
   const [{ demoParam, cleanParam, failParam, embedParam }] = useState(readParams);
   const [scripted, setScripted] = useState<boolean>(true);
   const [screen, setScreen] = useState<ViewScreen>('basket');
   const [clotheslineBack, setClotheslineBack] = useState<ViewScreen>('swap');
+  const [moveBack, setMoveBack] = useState<ViewScreen>('clothesline');
   const [basketRamble, setBasketRamble] = useState('');
   const [basketHint, setBasketHint] = useState('');
   const [label, setLabel] = useState<CareLabel>(() => ({
@@ -63,7 +87,10 @@ export default function App() {
   const [stillReturnScreen, setStillReturnScreen] = useState<ViewScreen>('basket');
   const pendingActionRef = useRef<PendingAction | null>(null);
   const [safetyOpen, setSafetyOpen] = useState(false);
+  const [safetyOrigin, setSafetyOrigin] = useState<'shell' | 'heavy'>('shell');
   const [friends, setFriends] = useState<Friend[]>(() => getAllFriends());
+  const [transientFriend, setTransientFriend] = useState<Friend | null>(null);
+  const [justSavedId, setJustSavedId] = useState<string | null>(null);
   const [activeFriendId, setActiveFriendId] = useState<string>(() => getAllFriends()[0]?.id ?? '');
   const [sharedLabel, setSharedLabel] = useState<CareLabel | null>(() =>
     decodeLabel(window.location.hash),
@@ -102,13 +129,21 @@ export default function App() {
   }, []);
 
   const activeFriend = useMemo(() => {
+    if (transientFriend && transientFriend.id === activeFriendId) {
+      return transientFriend;
+    }
     return friends.find((f) => f.id === activeFriendId) ?? friends[0] ?? null;
-  }, [friends, activeFriendId]);
+  }, [friends, activeFriendId, transientFriend]);
 
   function clearUrlFragment() {
     if (window.location.hash) {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
     }
+  }
+
+  function openSafety(origin: 'shell' | 'heavy') {
+    setSafetyOrigin(origin);
+    setSafetyOpen(true);
   }
 
   async function handleStitch(rambleText: string, ownerName: string) {
@@ -170,6 +205,16 @@ export default function App() {
   }
 
   async function handleApproveDraft(edited: CareLabel) {
+    // The unchanged Just vibes preset is fixed, pre-vetted text so it skips checkDraft.
+    if (isUneditedVibesLabel(edited)) {
+      setLabel({
+        ...edited,
+        owner: edited.owner.trim() || 'Me',
+      });
+      setScreen('swap');
+      return;
+    }
+
     setDraftChecking(true);
     setStillReturnScreen('stitch');
     pendingActionRef.current = { type: 'check', label: edited };
@@ -215,10 +260,41 @@ export default function App() {
     }
   }
 
+  function handleStillBack() {
+    const returnTo = stillReturnScreen;
+    setStillMode(null);
+    setScreen(returnTo);
+    if (returnTo === 'basket') {
+      window.requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>('[data-testid="ramble-input"]')?.focus({
+          preventScroll: true,
+        });
+      });
+    }
+  }
+
+  function handleReplyFromChat(tagToReply: CareLabel) {
+    const id = friendIdForOwner(tagToReply.owner);
+    const didItMap = loadDidItMap();
+    const replyFriend: Friend = {
+      id,
+      label: { ...tagToReply, mine: [...tagToReply.mine] },
+      group: tagToReply.source === 'vibes' ? 'Just vibes' : 'Saved tag',
+      savedAt: Date.now(),
+      didIt: didItMap[id],
+    };
+    setTransientFriend(replyFriend);
+    setActiveFriendId(id);
+    setMoveBack('friend-chat');
+    setScreen('move');
+  }
+
   function handleSaveToClothesline(tagToSave: CareLabel, fromScreen: ViewScreen) {
     const saved = saveFriendLabel(tagToSave);
     const updated = getAllFriends();
     setFriends(updated);
+    setTransientFriend(null);
+    setJustSavedId(saved.id);
     setActiveFriendId(saved.id);
     setClotheslineBack(fromScreen);
     setScreen('clothesline');
@@ -229,6 +305,8 @@ export default function App() {
     const saved = saveFriendLabel(sharedLabel, 'Shared link');
     const updated = getAllFriends();
     setFriends(updated);
+    setTransientFriend(null);
+    setJustSavedId(saved.id);
     setActiveFriendId(saved.id);
     setSharedLabel(null);
     clearUrlFragment();
@@ -243,21 +321,28 @@ export default function App() {
   }
 
   function handleSelectFriend(friend: Friend) {
+    setTransientFriend(null);
     setActiveFriendId(friend.id);
+    setMoveBack('clothesline');
     setScreen('move');
   }
 
   function handleToggleDidIt(friendId: string) {
-    toggleDidIt(friendId);
+    const nextVal = toggleDidIt(friendId);
     setFriends(getAllFriends());
+    setTransientFriend((prev) =>
+      prev && prev.id === friendId ? { ...prev, didIt: nextVal } : prev,
+    );
   }
 
   function handleRemoveFriend(friendId: string) {
     removeSavedFriend(friendId);
     const updated = getAllFriends();
     setFriends(updated);
+    setTransientFriend((prev) => (prev?.id === friendId ? null : prev));
+    setJustSavedId((prev) => (prev === friendId ? null : prev));
     setActiveFriendId(updated[0]?.id ?? '');
-    setScreen('clothesline');
+    setScreen(moveBack === 'friend-chat' ? 'friend-chat' : 'clothesline');
   }
 
   const showDemoBadge = scripted && !cleanParam;
@@ -267,7 +352,7 @@ export default function App() {
   return (
     <Shell
       screen={progressScreen}
-      onOpenSafety={() => setSafetyOpen(true)}
+      onOpenSafety={() => openSafety('shell')}
       showDemoBadge={showDemoBadge}
       isStill={isStillActive}
       hidePager={Boolean(sharedLabel) || gating || isStillActive}
@@ -292,6 +377,10 @@ export default function App() {
               initialHint={basketHint}
               onStitch={handleStitch}
               onJustVibes={handleJustVibes}
+              onOpenClothesline={() => {
+                setClotheslineBack('basket');
+                setScreen('clothesline');
+              }}
             />
           )}
           {screen === 'stitch' && (
@@ -302,6 +391,7 @@ export default function App() {
               onChange={setLabel}
               onApprove={handleApproveDraft}
               onBack={() => setScreen('basket')}
+              ramble={label?.source === 'ramble' ? basketRamble : undefined}
             />
           )}
           {screen === 'swap' && (
@@ -321,12 +411,15 @@ export default function App() {
             <FriendChatScreen
               label={label}
               onBack={() => setScreen('swap')}
+              onReply={handleReplyFromChat}
               onSaveTag={(tag) => handleSaveToClothesline(tag, 'friend-chat')}
             />
           )}
           {screen === 'clothesline' && (
             <ClotheslineScreen
               friends={friends}
+              scripted={scripted}
+              justSavedId={justSavedId}
               onSelectFriend={handleSelectFriend}
               onBack={() => setScreen(clotheslineBack)}
             />
@@ -336,8 +429,8 @@ export default function App() {
               friend={activeFriend}
               onToggleDidIt={handleToggleDidIt}
               onRemoveFriend={handleRemoveFriend}
-              onOpenSafety={() => setSafetyOpen(true)}
-              onBack={() => setScreen('clothesline')}
+              onOpenSafety={() => openSafety('heavy')}
+              onBack={() => setScreen(moveBack)}
             />
           )}
         </div>
@@ -346,15 +439,25 @@ export default function App() {
       <StillScreen
         open={stillMode !== null}
         mode={stillMode ?? 'risk'}
-        onBack={() => {
-          setStillMode(null);
-          setScreen(stillReturnScreen);
-        }}
+        onBack={handleStillBack}
         onTryAgain={handleSoftTryAgain}
         onJustVibes={handleJustVibes}
+        getReturnFocus={() =>
+          stillReturnScreen === 'basket'
+            ? document.querySelector<HTMLElement>('[data-testid="ramble-input"]')
+            : null
+        }
       />
 
-      <SafetySheet open={safetyOpen} onClose={() => setSafetyOpen(false)} />
+      <SafetySheet
+        open={safetyOpen}
+        onClose={() => setSafetyOpen(false)}
+        getReturnFocus={() =>
+          safetyOrigin === 'heavy'
+            ? document.querySelector<HTMLElement>('[data-testid="heavy-to-safety"]')
+            : document.querySelector<HTMLElement>('[data-testid="open-safety"]')
+        }
+      />
     </Shell>
   );
 }

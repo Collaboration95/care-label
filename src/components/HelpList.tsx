@@ -1,8 +1,10 @@
+import '../screens/friend.css';
+
 export function HelpList() {
   return (
     <div className="help-list" data-testid="help-list">
       <a className="help-row help-row-urgent" href="tel:995" data-testid="help-995">
-        <span className="help-row-main">Immediate danger · Call 995</span>
+        <span className="help-row-main">Call 995 · Immediate danger</span>
       </a>
 
       <a className="help-row" href="tel:1767" data-testid="help-sos">
@@ -16,7 +18,7 @@ export function HelpList() {
         rel="noopener noreferrer"
         data-testid="help-caretext"
       >
-        <span className="help-row-main">SOS CareText · WhatsApp 9151 1767</span>
+        <span className="help-row-main">WhatsApp SOS CareText · 9151 1767</span>
       </a>
 
       <div className="help-row-split" data-testid="help-mindline-row">
@@ -31,7 +33,7 @@ export function HelpList() {
           aria-label="WhatsApp mindline 6669 1771"
           data-testid="help-mindline-wa"
         >
-          WhatsApp
+          WhatsApp mindline
         </a>
       </div>
     </div>

@@ -190,11 +190,14 @@ async function main() {
     await page.waitForTimeout(250);
     await shot(page, '08-move');
 
-    // 09: Did it ("Seat saved.")
+    // 09: Did it ("Marked as checked in.")
     await page.click('[data-testid="did-it-btn"]');
     await page.waitForSelector('[data-testid="move-confirmation"]', { timeout: 5000 });
     const confirmText = (await page.locator('[data-testid="move-voice"]').textContent())?.trim();
-    assert(confirmText === 'Seat saved.', `Expected 'Seat saved.', got '${confirmText}'`);
+    assert(
+      confirmText === 'Marked as checked in.',
+      `Expected 'Marked as checked in.', got '${confirmText}'`,
+    );
     await page.waitForTimeout(250);
     await shot(page, '09-did-it');
 
@@ -232,6 +235,22 @@ async function main() {
     }
     await page.keyboard.press('Escape');
     await page.waitForSelector('[data-testid="safety-sheet"]', { state: 'detached', timeout: 3000 });
+    const focusAfterSafety = await page.evaluate(
+      () => document.activeElement?.getAttribute('data-testid'),
+    );
+    assert(
+      focusAfterSafety === 'heavy-to-safety',
+      `Expected focus on heavy-to-safety after SafetySheet Escape, got ${focusAfterSafety}`,
+    );
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('[data-testid="heavy-sheet"]', { state: 'detached', timeout: 3000 });
+    const focusAfterHeavy = await page.evaluate(
+      () => document.activeElement?.getAttribute('data-testid'),
+    );
+    assert(
+      focusAfterHeavy === 'heavy-btn',
+      `Expected focus on heavy-btn after HeavySheet Escape, got ${focusAfterHeavy}`,
+    );
 
     // Verify per-tag Remove works on MoveScreen
     await page.click('[data-testid="remove-tag-btn"]');
@@ -260,7 +279,7 @@ async function main() {
     await page.waitForSelector('[data-testid="heavy-loopin-empty"]', { timeout: 5000 });
     const haziqHeavyText = await page.locator('[data-testid="heavy-loopin-empty"]').textContent();
     assert(
-      haziqHeavyText?.includes("Haziq hasn't shared a contact."),
+      haziqHeavyText?.includes('You can ask someone you trust for help.'),
       `Unexpected Haziq heavy text: ${haziqHeavyText}`,
     );
     await page.click('[data-testid="heavy-close"]');

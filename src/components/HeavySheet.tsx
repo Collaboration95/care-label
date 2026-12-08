@@ -1,4 +1,6 @@
 import { useRef } from 'react';
+import { friendRef } from '../names';
+import '../screens/friend.css';
 import type { CareLabel, LoopIn } from '../types';
 import { ModalPortal, useModalDialog } from './ModalContext';
 
@@ -7,6 +9,7 @@ interface HeavySheetProps {
   label: CareLabel;
   onClose: () => void;
   onOpenSafety: () => void;
+  getReturnFocus?: () => HTMLElement | null;
 }
 
 function formatSharedLoopIn(loopIn: LoopIn): string | null {
@@ -23,7 +26,13 @@ function formatSharedLoopIn(loopIn: LoopIn): string | null {
   }
 }
 
-export function HeavySheet({ open, label, onClose, onOpenSafety }: HeavySheetProps) {
+export function HeavySheet({
+  open,
+  label,
+  onClose,
+  onOpenSafety,
+  getReturnFocus,
+}: HeavySheetProps) {
   const containerRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -31,10 +40,14 @@ export function HeavySheet({ open, label, onClose, onOpenSafety }: HeavySheetPro
     open,
     containerRef,
     initialFocusRef: headingRef,
+    getReturnFocus:
+      getReturnFocus ?? (() => document.querySelector<HTMLElement>('[data-testid="heavy-btn"]')),
     onClose,
   });
 
   const sharedContact = label.shareLoopIn ? formatSharedLoopIn(label.loopIn) : null;
+  const ownerRef = friendRef(label.owner);
+  const ownerSentence = ownerRef.charAt(0).toUpperCase() + ownerRef.slice(1);
 
   return (
     <ModalPortal open={open}>
@@ -52,15 +65,10 @@ export function HeavySheet({ open, label, onClose, onOpenSafety }: HeavySheetPro
           aria-modal="true"
           aria-labelledby="heavy-sheet-title"
         >
-          <div className="heavy-head">
-            <h2
-              id="heavy-sheet-title"
-              ref={headingRef}
-              tabIndex={-1}
-              className="heavy-title"
-            >
-              Worried about {label.owner}?
-            </h2>
+          <div className="heavy-top-row">
+            <a className="heavy-995-btn" href="tel:995" data-testid="heavy-995">
+              Immediate danger? Call 995
+            </a>
             <button
               type="button"
               className="sheet-close-btn"
@@ -72,19 +80,31 @@ export function HeavySheet({ open, label, onClose, onOpenSafety }: HeavySheetPro
             </button>
           </div>
 
-          <div className="heavy-contact-box" data-testid={sharedContact ? 'heavy-loopin' : 'heavy-loopin-empty'}>
+          <h2
+            id="heavy-sheet-title"
+            ref={headingRef}
+            tabIndex={-1}
+            className="heavy-title"
+          >
+            Worried about {ownerRef}?
+          </h2>
+
+          <div
+            className="heavy-contact-box"
+            data-testid={sharedContact ? 'heavy-loopin' : 'heavy-loopin-empty'}
+          >
             {sharedContact ? (
               <>
                 <p className="heavy-contact-main">
-                  {label.owner} chose: {sharedContact}
+                  {ownerSentence} chose: {sharedContact}
                 </p>
                 <p className="heavy-contact-sub">
-                  Ask {label.owner} to reach out together.
+                  Ask {ownerRef} to reach out together.
                 </p>
               </>
             ) : (
               <p className="heavy-contact-main">
-                {label.owner} hasn&apos;t shared a contact.
+                You can ask someone you trust for help.
               </p>
             )}
           </div>
@@ -92,18 +112,12 @@ export function HeavySheet({ open, label, onClose, onOpenSafety }: HeavySheetPro
           <div className="heavy-actions">
             <button
               type="button"
-              className="btn btn-primary btn-full"
-              onClick={() => {
-                onClose();
-                onOpenSafety();
-              }}
+              className="btn btn-full"
+              onClick={onOpenSafety}
               data-testid="heavy-to-safety"
             >
-              Talk to someone now
+              See support options
             </button>
-            <a className="heavy-danger-line" href="tel:995">
-              Danger now? Call 995.
-            </a>
           </div>
         </aside>
       </div>

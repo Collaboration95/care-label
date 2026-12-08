@@ -34,10 +34,20 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
+function isInsideInert(el: HTMLElement): boolean {
+  let cur: HTMLElement | null = el;
+  while (cur) {
+    if (cur.inert) return true;
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
 interface UseModalDialogOptions {
   open: boolean;
   containerRef: RefObject<HTMLElement | null>;
   initialFocusRef?: RefObject<HTMLElement | null>;
+  getReturnFocus?: () => HTMLElement | null;
   onClose?: () => void;
 }
 
@@ -45,6 +55,7 @@ export function useModalDialog({
   open,
   containerRef,
   initialFocusRef,
+  getReturnFocus,
   onClose,
 }: UseModalDialogOptions): HTMLDivElement | null {
   const ctx = useContext(ModalContext);
@@ -52,6 +63,8 @@ export function useModalDialog({
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const getReturnFocusRef = useRef(getReturnFocus);
+  getReturnFocusRef.current = getReturnFocus;
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -110,16 +123,41 @@ export function useModalDialog({
     return () => {
       window.cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKeyDown);
+      const wasTop = ctx ? ctx.isTopModal(modalId) : true;
       ctx?.unregisterModal(modalId);
 
-      const prev = previousFocusRef.current;
-      if (prev && prev.isConnected) {
-        window.setTimeout(() => {
-          if (prev.isConnected && !ctx?.hasOpenModal()) {
-            prev.focus({ preventScroll: true });
-          }
-        }, 0);
+      if (!wasTop) return;
+
+      const resolveTarget = (): HTMLElement | null => {
+        const custom = getReturnFocusRef.current?.() ?? null;
+        if (custom && custom.isConnected && !isInsideInert(custom)) {
+          return custom;
+        }
+        const prev = previousFocusRef.current;
+        if (prev && prev.isConnected && !isInsideInert(prev)) {
+          return prev;
+        }
+        return null;
+      };
+
+      const initialTarget = resolveTarget();
+      if (initialTarget) {
+        initialTarget.focus({ preventScroll: true });
       }
+
+      window.setTimeout(() => {
+        const target = resolveTarget();
+        if (!target || document.activeElement === target) return;
+        const canRestore =
+          !ctx?.hasOpenModal() ||
+          (Boolean(target.closest('[role="dialog"]')) &&
+            (!document.activeElement ||
+              document.activeElement === document.body ||
+              !document.activeElement.closest('[role="dialog"]')));
+        if (canRestore) {
+          target.focus({ preventScroll: true });
+        }
+      }, 0);
     };
   }, [open, ctx, modalId, containerRef, initialFocusRef]);
 

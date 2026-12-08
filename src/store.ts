@@ -64,14 +64,24 @@ function saveDismissedIds(ids: Set<string>): void {
   safeSet(DISMISSED_KEY, JSON.stringify([...ids]));
 }
 
-export function saveFriendLabel(label: CareLabel, group?: string): Friend {
-  const saved = loadSavedFriends();
+const SEEDED_FRIEND_IDS = new Set(DEMO_FRIENDS.map((f) => f.id));
+
+export function isSeededFriend(id: string): boolean {
+  return SEEDED_FRIEND_IDS.has(id);
+}
+
+export function friendIdForOwner(owner: string): string {
   const slug =
-    label.owner
+    owner
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '') || 'friend';
-  const id = `saved-${slug}`;
+  return `saved-${slug}`;
+}
+
+export function saveFriendLabel(label: CareLabel, group?: string): Friend {
+  const saved = loadSavedFriends();
+  const id = friendIdForOwner(label.owner);
   const now = Date.now();
   const entry: Friend = {
     id,

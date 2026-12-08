@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Peggy } from '../art/Peggy';
+import '../screens/friend.css';
 import { HelpList } from './HelpList';
 import { ModalPortal, useModalDialog } from './ModalContext';
 
@@ -11,6 +12,7 @@ interface StillScreenProps {
   onBack: () => void;
   onTryAgain?: () => void;
   onJustVibes?: () => void;
+  getReturnFocus?: () => HTMLElement | null;
 }
 
 export function StillScreen({
@@ -19,6 +21,7 @@ export function StillScreen({
   onBack,
   onTryAgain,
   onJustVibes,
+  getReturnFocus,
 }: StillScreenProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -27,6 +30,7 @@ export function StillScreen({
     open,
     containerRef,
     initialFocusRef: headingRef,
+    getReturnFocus,
     onClose: onBack,
   });
 
@@ -51,44 +55,58 @@ export function StillScreen({
               tabIndex={-1}
               className="still-heading"
             >
-              {isSoft ? "Couldn't check that one." : 'Talk to someone now'}
+              {isSoft ? "We couldn't finish checking your tag." : 'Talk to someone now'}
             </h2>
           </div>
         </div>
 
+        <p className="still-sub" data-testid={isSoft ? 'still-soft-sub' : 'still-risk-sub'}>
+          {isSoft ? 'Nothing was shared.' : 'Your draft is still here. Nothing has been shared.'}
+        </p>
+
         {isSoft && (
-          <div className="btn-row still-soft-actions">
+          <div className="still-soft-stack">
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary btn-full"
               onClick={onTryAgain}
               data-testid="soft-try-again"
             >
-              Try again
+              Try the check again
             </button>
             <button
               type="button"
-              className="btn"
+              className="btn btn-full"
+              onClick={onBack}
+              data-testid="still-back"
+            >
+              Back to my draft
+            </button>
+            <button
+              type="button"
+              className="still-vibes-btn"
               onClick={onJustVibes}
               data-testid="soft-just-vibes"
             >
-              Just vibes
+              Use a ready-made tag
             </button>
           </div>
         )}
 
         <HelpList />
 
-        <div className="still-foot-actions">
-          <button
-            type="button"
-            className="still-back-btn"
-            onClick={onBack}
-            data-testid="still-back"
-          >
-            Back to draft
-          </button>
-        </div>
+        {!isSoft && (
+          <div className="still-foot-actions">
+            <button
+              type="button"
+              className="still-back-btn"
+              onClick={onBack}
+              data-testid="still-back"
+            >
+              Back to draft
+            </button>
+          </div>
+        )}
       </div>
     </ModalPortal>
   );
