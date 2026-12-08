@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { DEMO_LABEL, DEMO_RAMBLE, HEAVY_RAMBLE } from '../demo';
 import type { CareLabel } from '../types';
 import { FriendChat, resolveAsk, type ChatPhase } from './FriendChat';
@@ -31,13 +38,16 @@ const NARROW_GUTTER = 16;
 const NARROW_CONTROLS_H = 44;
 // Payoff cross-fade final caption text.
 const PAYOFF_REPLY_TEXT = 'See you at lunch.';
-// Safety gate simultaneous transition duration (ms).
-const SAFETY_SWITCH_MS = 150;
+// Headline cross-fade & callout fade-out timings (ms).
+const HEADLINE_CROSSFADE_MS = 200;
+const SAFETY_HEADLINE_FADE_MS = 140;
+const CALLOUT_FADEOUT_MS = 200;
+const SAFETY_POST_CUT_MS = 120;
 // Visible typing durations & automation polling cadence/timeouts.
 const SAFETY_TYPE_DURATION_MS = 1500;
 const AUTOPLAY_TYPE_DURATION_MS = 1200;
 const TYPE_MIN_STEP = 2;
-const POLL_MS = 120;
+const POLL_MS = 50;
 const AUTOPLAY_POLL_MS = 60;
 const BASKET_WAIT_MS = 6000;
 const SAMPLE_TYPE_WAIT_MS = 6000;
@@ -46,14 +56,21 @@ const PREVIEW_WAIT_MS = 10000;
 const AUTOPLAY_PRE_SAMPLE_MS = 100;
 const AUTOPLAY_POST_RAMBLE_MS = 240;
 const AUTOPLAY_POST_STITCH_MS = 1750;
-const AUTOPLAY_POST_PREVIEW_MS = 2100;
+const AUTOPLAY_POST_PREVIEW_MS = 1850;
+const AUTOPLAY_SHARE_PRESS_MS = 250;
 const REDUCED_BEAT_MS = 180;
 
 type OwnerScreen = 'basket' | 'stitch' | 'swap' | 'still';
 type FocusState = 'idle' | 'stitch' | 'handoff' | 'safety';
 type RunKind = 'autoplay' | 'safety';
 type PayoffStage = 'none' | 'ask' | 'reply';
-type IframeSlotRole = 'active' | 'staging' | 'exiting';
+type IframeSlotRole = 'active' | 'staging';
+
+interface HeadlineTransition {
+  exitingText: string;
+  key: number;
+  durationMs: number;
+}
 
 interface IframeSlot {
   id: number;
@@ -331,6 +348,8 @@ export function Stage() {
   const [handoff, setHandoff] = useState(false);
   const [stitchCallout, setStitchCallout] = useState<StitchCallout | null>(null);
   const [calloutResultRevealed, setCalloutResultRevealed] = useState(false);
+  const [calloutExiting, setCalloutExiting] = useState(false);
+  const [headlineTransition, setHeadlineTransition] = useState<HeadlineTransition | null>(null);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const iframeIdSeqRef = useRef<number>(1);
@@ -347,7 +366,28 @@ export function Stage() {
   const rafRef = useRef<number | null>(null);
   const cancelCallbacksRef = useRef<Set<() => void>>(new Set());
   const safetySwitchTimerRef = useRef<number | null>(null);
-  const exitCleanupTimerRef = useRef<number | null>(null);
+  const calloutExitTimerRef = useRef<number | null>(null);
+  const headlineTimerRef = useRef<number | null>(null);
+  const headlineSeqRef = useRef<number>(0);
+  const safetySwitchRef = useRef<boolean>(safetySwitch);
+  safetySwitchRef.current = safetySwitch;
+
+  const clearCalloutExitTimer = useCallback(() => {
+    if (calloutExitTimerRef.current !== null) {
+      window.clearTimeout(calloutExitTimerRef.current);
+      calloutExitTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearCalloutExitTimer();
+      if (headlineTimerRef.current !== null) {
+        window.clearTimeout(headlineTimerRef.current);
+        headlineTimerRef.current = null;
+      }
+    };
+  }, [clearCalloutExitTimer]);
 
   const clearTimers = useCallback(() => {
     for (const id of timersRef.current) {
@@ -362,10 +402,6 @@ export function Stage() {
     if (safetySwitchTimerRef.current !== null) {
       window.clearTimeout(safetySwitchTimerRef.current);
       safetySwitchTimerRef.current = null;
-    }
-    if (exitCleanupTimerRef.current !== null) {
-      window.clearTimeout(exitCleanupTimerRef.current);
-      exitCleanupTimerRef.current = null;
     }
     if (cancelCallbacksRef.current.size > 0) {
       const callbacks = Array.from(cancelCallbacksRef.current);
@@ -773,11 +809,14 @@ export function Stage() {
           return 'ready';
         },
         PREVIEW_WAIT_MS,
-        80,
+        50,
       );
       if (previewOutcome !== 'ready') return;
 
-      // Hold on Preview, then tap "Show on Jie Wen's phone" to trigger handoff + chat sequence.
+      // Update immediately so the Preview headline cross-fade and callout fade-out start without poll lag.
+      setOwnerScreen('swap');
+
+      // Hold on Preview, then visibly press "Show on Jie Wen's phone" before tapping to trigger handoff.
       if (!(await waitMs(runId, reduced ? REDUCED_BEAT_MS : AUTOPLAY_POST_PREVIEW_MS, iframe))) {
         return;
       }
@@ -788,12 +827,54 @@ export function Stage() {
           findButton(ctx.doc, 'share-label-btn') ??
           findButton(ctx.doc, null, /show on jie wen|share label/i);
         if (!shareBtn || shareBtn.disabled) return;
-        activeRunIdRef.current = 0;
-        activeRunKindRef.current = null;
-        try {
-          shareBtn.click();
-        } catch {
-          // Ignore if iframe unloaded/navigated during cancellation.
+
+        if (!reduced) {
+          const prevTransform = shareBtn.style.transform;
+          const prevBoxShadow = shareBtn.style.boxShadow;
+          const prevBackground = shareBtn.style.backgroundColor;
+          const prevPressedAttr = shareBtn.getAttribute('data-stage-pressed');
+
+          const restoreBtnStyle = () => {
+            try {
+              shareBtn.style.transform = prevTransform;
+              shareBtn.style.boxShadow = prevBoxShadow;
+              shareBtn.style.backgroundColor = prevBackground;
+              if (prevPressedAttr === null) {
+                shareBtn.removeAttribute('data-stage-pressed');
+              } else {
+                shareBtn.setAttribute('data-stage-pressed', prevPressedAttr);
+              }
+            } catch {
+              // Ignore if iframe unloaded/navigated during cancellation.
+            }
+          };
+
+          try {
+            shareBtn.setAttribute('data-stage-pressed', 'true');
+            shareBtn.style.transform = 'translateY(3px)';
+            shareBtn.style.boxShadow = 'none';
+            shareBtn.style.backgroundColor = 'var(--red-dark)';
+
+            const held = await waitMs(runId, AUTOPLAY_SHARE_PRESS_MS, iframe);
+            if (!held) return;
+            if (!shareBtn.isConnected || shareBtn.disabled) return;
+
+            activeRunIdRef.current = 0;
+            activeRunKindRef.current = null;
+            shareBtn.click();
+          } catch {
+            // Ignore if iframe unloaded/navigated during cancellation.
+          } finally {
+            restoreBtnStyle();
+          }
+        } else {
+          activeRunIdRef.current = 0;
+          activeRunKindRef.current = null;
+          try {
+            shareBtn.click();
+          } catch {
+            // Ignore if iframe unloaded/navigated during cancellation.
+          }
         }
       }
     },
@@ -892,10 +973,12 @@ export function Stage() {
       if (!data || data.type !== 'care-label:sent') return;
       if (!isCareLabel(data.label)) return;
       cancelAutomation();
+      clearCalloutExitTimer();
       setSafetyDemo(false);
       setSafetySwitch(false);
       setStitchCallout(null);
       setCalloutResultRevealed(false);
+      setCalloutExiting(false);
       setReceivedLabel(data.label);
       setPayoffStage('none');
       setHandoff(true);
@@ -904,7 +987,7 @@ export function Stage() {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [cancelAutomation]);
+  }, [cancelAutomation, clearCalloutExitTimer]);
 
   useEffect(() => {
     const poll = () => {
@@ -913,10 +996,12 @@ export function Stage() {
       const { doc } = ctx;
 
       if (doc.querySelector('[data-testid="still-screen"], [data-testid="soft-fail-screen"]')) {
+        clearCalloutExitTimer();
         setOwnerScreen('still');
         setHandoff(false);
         setStitchCallout(null);
         setCalloutResultRevealed(false);
+        setCalloutExiting(false);
         return;
       }
 
@@ -933,8 +1018,10 @@ export function Stage() {
             doc.querySelector('.care-tag-stage[data-pending="true"]'),
         );
         if (isPending) {
+          clearCalloutExitTimer();
           setStitchCallout(null);
           setCalloutResultRevealed(false);
+          setCalloutExiting(false);
           return;
         }
 
@@ -975,16 +1062,18 @@ export function Stage() {
         return;
       }
 
+      clearCalloutExitTimer();
       setOwnerScreen('basket');
       setHandoff(false);
       setStitchCallout(null);
       setCalloutResultRevealed(false);
+      setCalloutExiting(false);
     };
 
     poll();
     const id = window.setInterval(poll, POLL_MS);
     return () => window.clearInterval(id);
-  }, [activeIframeId]);
+  }, [activeIframeId, clearCalloutExitTimer]);
 
   // Poll via rAF inside the left iframe to reveal the callout result text at the exact frame
   // the CareTag stitch thread lands on the `move` row.
@@ -1061,8 +1150,10 @@ export function Stage() {
     setIframeSlots([{ id: nextId, src: nextSrc, role: 'active' }]);
     setSafetyDemo(armRunKind === 'safety');
     setSafetySwitch(false);
+    clearCalloutExitTimer();
     setStitchCallout(null);
     setCalloutResultRevealed(false);
+    setCalloutExiting(false);
     setReceivedLabel(null);
     setSendCount(0);
     setThreadRunning(false);
@@ -1142,7 +1233,27 @@ export function Stage() {
 
       if (!readyIframe || activeRunIdRef.current !== runId) return;
 
-      // Wait two animation frames after the Basket textarea mounts so the staging iframe has painted.
+      // Finish any entrance animation (.screen-stage screenIn) on the hidden staging Basket so it is fully opaque before the cut.
+      const readyCtx = getIframeContext(readyIframe);
+      if (readyCtx) {
+        const animEls = readyCtx.doc.querySelectorAll<HTMLElement>('.screen-stage, .screen');
+        for (const el of animEls) {
+          if (typeof el.getAnimations !== 'function') continue;
+          for (const anim of el.getAnimations()) {
+            try {
+              const timing = anim.effect?.getComputedTiming();
+              if (timing?.iterations !== Infinity) {
+                anim.finish();
+              }
+            } catch {
+              // Ignore non-finishing animations.
+            }
+          }
+        }
+      }
+
+      // Wait two animation frames inside the staging iframe window so the rough-day Basket is painted before the cut.
+      const rafWin = readyCtx?.win ?? window;
       const painted = await new Promise<boolean>((resolve) => {
         let settled = false;
         let raf1 = 0;
@@ -1150,19 +1261,19 @@ export function Stage() {
         const finish = (ok: boolean) => {
           if (settled) return;
           settled = true;
-          if (raf1) window.cancelAnimationFrame(raf1);
-          if (raf2) window.cancelAnimationFrame(raf2);
+          if (raf1) rafWin.cancelAnimationFrame(raf1);
+          if (raf2) rafWin.cancelAnimationFrame(raf2);
           cancelCallbacksRef.current.delete(onCancel);
           resolve(ok);
         };
         const onCancel = () => finish(false);
         cancelCallbacksRef.current.add(onCancel);
-        raf1 = window.requestAnimationFrame(() => {
+        raf1 = rafWin.requestAnimationFrame(() => {
           if (activeRunIdRef.current !== runId) {
             finish(false);
             return;
           }
-          raf2 = window.requestAnimationFrame(() => {
+          raf2 = rafWin.requestAnimationFrame(() => {
             finish(activeRunIdRef.current === runId);
           });
         });
@@ -1175,31 +1286,19 @@ export function Stage() {
       activeSlotIdRef.current = stagingId;
       setActiveIframeId(stagingId);
 
-      // Switch both phones, captions, payoff, and headline together in a single transition.
+      // Clean cut: replace iframe, captions, phones, payoff, and right chat in the same frame (no iframe cross-dissolve).
+      setIframeSlots([{ id: stagingId, src: stagingSrc, role: 'active' }]);
       if (reduced) {
-        setIframeSlots([{ id: stagingId, src: stagingSrc, role: 'active' }]);
         setSafetySwitch(false);
       } else {
-        setIframeSlots((prev) =>
-          prev
-            .filter((slot) => slot.role === 'active' || slot.id === stagingId)
-            .map((slot) =>
-              slot.id === stagingId
-                ? { ...slot, role: 'active' as const }
-                : { ...slot, role: 'exiting' as const },
-            ),
-        );
         setSafetySwitch(true);
-        exitCleanupTimerRef.current = window.setTimeout(() => {
-          exitCleanupTimerRef.current = null;
-          setIframeSlots((prev) => prev.filter((slot) => slot.id === stagingId));
-        }, SAFETY_SWITCH_MS + 30);
         safetySwitchTimerRef.current = window.setTimeout(() => {
           safetySwitchTimerRef.current = null;
           setSafetySwitch(false);
-        }, SAFETY_SWITCH_MS + 80);
+        }, SAFETY_HEADLINE_FADE_MS + 40);
       }
 
+      clearCalloutExitTimer();
       setSafetyDemo(true);
       setOwnerScreen('basket');
       setHandoff(false);
@@ -1209,14 +1308,15 @@ export function Stage() {
       setPayoffStage('none');
       setStitchCallout(null);
       setCalloutResultRevealed(false);
+      setCalloutExiting(false);
 
       if (!reduced) {
-        if (!(await waitMs(runId, SAFETY_SWITCH_MS + 10, readyIframe))) return;
+        if (!(await waitMs(runId, SAFETY_POST_CUT_MS, readyIframe))) return;
       }
 
       void runSafetyTake(runId, readyIframe);
     },
-    [runSafetyTake, waitMs],
+    [clearCalloutExitTimer, runSafetyTake, waitMs],
   );
 
   function handleSafetyGate() {
@@ -1258,9 +1358,75 @@ export function Stage() {
     ? 'The draft stays private. Help comes first.'
     : focusState === 'handoff'
       ? 'A friend reads it next lunch.'
-      : focusState === 'stitch'
-        ? 'Peggy stitches them into a tag.'
-        : 'A few words on a calm day.';
+      : ownerScreen === 'swap'
+        ? 'Kai checks what Jie Wen will see.'
+        : focusState === 'stitch'
+          ? 'Peggy stitches them into a tag.'
+          : 'A few words on a calm day.';
+
+  const prevHeadlineRef = useRef<string>(storyHeadline);
+
+  useLayoutEffect(() => {
+    const prev = prevHeadlineRef.current;
+    if (prev === storyHeadline) return;
+    prevHeadlineRef.current = storyHeadline;
+
+    if (headlineTimerRef.current !== null) {
+      window.clearTimeout(headlineTimerRef.current);
+      headlineTimerRef.current = null;
+    }
+
+    if (prefersReducedMotion()) {
+      setHeadlineTransition(null);
+      return;
+    }
+
+    const durationMs = safetySwitchRef.current ? SAFETY_HEADLINE_FADE_MS : HEADLINE_CROSSFADE_MS;
+    const nextKey = ++headlineSeqRef.current;
+    setHeadlineTransition({ exitingText: prev, key: nextKey, durationMs });
+
+    headlineTimerRef.current = window.setTimeout(() => {
+      headlineTimerRef.current = null;
+      setHeadlineTransition(null);
+    }, durationMs + 30);
+  }, [storyHeadline]);
+
+  useLayoutEffect(() => {
+    if (ownerScreen === 'swap' && !isSafety && !handoff) {
+      if (!stitchCallout) return;
+      if (prefersReducedMotion()) {
+        clearCalloutExitTimer();
+        setStitchCallout(null);
+        setCalloutResultRevealed(false);
+        setCalloutExiting(false);
+        return;
+      }
+      if (!calloutExiting) {
+        setCalloutExiting(true);
+        clearCalloutExitTimer();
+        calloutExitTimerRef.current = window.setTimeout(() => {
+          calloutExitTimerRef.current = null;
+          setStitchCallout(null);
+          setCalloutResultRevealed(false);
+          setCalloutExiting(false);
+        }, CALLOUT_FADEOUT_MS);
+      }
+      return;
+    }
+
+    if (ownerScreen === 'stitch' && !isSafety && !handoff) {
+      if (calloutExiting) {
+        clearCalloutExitTimer();
+        setCalloutExiting(false);
+      }
+      return;
+    }
+
+    if (calloutExiting || calloutExitTimerRef.current !== null) {
+      clearCalloutExitTimer();
+      setCalloutExiting(false);
+    }
+  }, [ownerScreen, isSafety, handoff, stitchCallout, calloutExiting, clearCalloutExitTimer]);
 
   const {
     isNarrow,
@@ -1289,8 +1455,8 @@ export function Stage() {
   const leftTx = isNarrow ? 0 : leftFocused ? shiftIn : rightFocused ? -shiftOut : 0;
   const rightTx = isNarrow ? 0 : rightFocused ? -shiftIn : leftFocused ? shiftOut : 0;
 
-  const leftOpacity = isNarrow ? (showRightOnNarrow ? 0 : 1) : rightFocused ? DIM_OPACITY : 1;
-  const rightOpacity = isNarrow ? (showRightOnNarrow ? 1 : 0) : leftFocused ? DIM_OPACITY : 1;
+  const leftOpacity = isNarrow ? 1 : rightFocused ? DIM_OPACITY : 1;
+  const rightOpacity = isNarrow ? 1 : leftFocused ? DIM_OPACITY : 1;
 
   const leftCaptionDy = isNarrow ? 0 : -((leftFactor - 1) * scaledPhoneH) / 2;
   const rightCaptionDy = isNarrow ? 0 : -((rightFactor - 1) * scaledPhoneH) / 2;
@@ -1417,6 +1583,49 @@ export function Stage() {
     </>
   );
 
+  const renderHeadlineText = (text: string) => {
+    const idx = text.indexOf('Jie Wen');
+    if (idx === -1) return text;
+    return (
+      <>
+        {text.slice(0, idx)}
+        <span className="stage-nowrap">Jie Wen</span>
+        {text.slice(idx + 'Jie Wen'.length)}
+      </>
+    );
+  };
+
+  const headlineStack = (
+    <div
+      className="stage-headline-stack"
+      style={
+        headlineTransition
+          ? ({ '--headline-fade-ms': `${headlineTransition.durationMs}ms` } as CSSProperties)
+          : undefined
+      }
+    >
+      {headlineTransition && (
+        <span
+          key={`out-${headlineTransition.key}`}
+          className="stage-headline-text stage-headline-text--exiting"
+          aria-hidden="true"
+        >
+          {renderHeadlineText(headlineTransition.exitingText)}
+        </span>
+      )}
+      <h1
+        key={storyHeadline}
+        className={
+          headlineTransition
+            ? 'stage-headline-text stage-headline-text--entering'
+            : 'stage-headline-text'
+        }
+      >
+        {renderHeadlineText(storyHeadline)}
+      </h1>
+    </div>
+  );
+
   return (
     <div
       className={isNarrow ? 'stage-root stage-root--narrow' : 'stage-root'}
@@ -1433,9 +1642,7 @@ export function Stage() {
             data-testid="stage-headline"
             data-visible="true"
           >
-            <h1 key={storyHeadline} className="stage-headline-text">
-              {storyHeadline}
-            </h1>
+            {headlineStack}
           </div>
         )}
 
@@ -1689,14 +1896,14 @@ export function Stage() {
           data-testid="stage-headline"
           data-visible="true"
         >
-          <h1 key={storyHeadline} className="stage-headline-text">
-            {storyHeadline}
-          </h1>
+          {headlineStack}
           {!isSafety && !handoff && focusState === 'stitch' && stitchCallout && (
             <div
-              className="stage-callout"
+              className={calloutExiting ? 'stage-callout stage-callout--exiting' : 'stage-callout'}
               data-testid="stage-callout"
               data-result-revealed={calloutResultRevealed ? 'true' : 'false'}
+              data-exiting={calloutExiting ? 'true' : 'false'}
+              aria-hidden={calloutExiting ? true : undefined}
               aria-label={`${stitchCallout.phrase} becomes ${stitchCallout.result}`}
             >
               <p className="stage-callout-source" data-testid="stage-callout-source">

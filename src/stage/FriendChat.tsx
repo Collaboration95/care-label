@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Peggy } from '../art/Peggy';
 import { CareTag } from '../components/CareTag';
 import type { CareLabel } from '../types';
@@ -52,20 +52,27 @@ export function FriendChat({
   const kaiReply = 'Can, thanks. See you at lunch.';
   const payoffTrayText = 'See you at lunch.';
 
-  useEffect(() => {
-    onPhaseChangeRef.current?.(phase);
-    onReplyLandedRef.current?.(phase >= 4);
-  }, [phase]);
+  const effectivePhase: ChatPhase = !receivedLabel || sendCount === 0 ? 0 : phase;
 
   useEffect(() => {
+    onPhaseChangeRef.current?.(effectivePhase);
+    onReplyLandedRef.current?.(effectivePhase >= 4);
+  }, [effectivePhase]);
+
+  useLayoutEffect(() => {
     if (!receivedLabel || sendCount === 0) {
-      setPhase(0);
       if (tailRef.current) {
         tailRef.current.style.height = '0px';
       }
       if (messagesRef.current) {
         messagesRef.current.scrollTop = 0;
       }
+    }
+  }, [receivedLabel, sendCount]);
+
+  useEffect(() => {
+    if (!receivedLabel || sendCount === 0) {
+      setPhase(0);
       return;
     }
 
@@ -174,7 +181,7 @@ export function FriendChat({
   }, [phase, sendCount]);
 
   return (
-    <div className="fc-shell" data-testid="friend-chat" data-phase={phase}>
+    <div className="fc-shell" data-testid="friend-chat" data-phase={effectivePhase}>
       <header className="fc-header">
         <span className="fc-back" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -210,7 +217,7 @@ export function FriendChat({
           <span className="fc-meta">12:16 ✓✓</span>
         </div>
 
-        {phase >= 1 && receivedLabel && (
+        {effectivePhase >= 1 && receivedLabel && (
           <div
             ref={stickerRef}
             key={`sticker-${sendCount}`}
@@ -224,13 +231,13 @@ export function FriendChat({
           </div>
         )}
 
-        {phase >= 2 && (
+        {effectivePhase >= 2 && (
           <div className="fc-divider" data-testid="chat-next-day">
             <span>Next day · 12:05</span>
           </div>
         )}
 
-        {phase === 2 && (
+        {effectivePhase === 2 && (
           <div
             className="fc-bubble fc-out fc-typing"
             aria-label="Jie Wen is typing"
@@ -242,14 +249,14 @@ export function FriendChat({
           </div>
         )}
 
-        {phase >= 3 && (
+        {effectivePhase >= 3 && (
           <div className="fc-bubble fc-out fc-msg-in" data-testid="chat-jiewen-invite">
             <p className="fc-text">{askText}</p>
             <span className="fc-meta">12:05 ✓✓</span>
           </div>
         )}
 
-        {phase >= 4 && (
+        {effectivePhase >= 4 && (
           <div
             ref={lastReplyRef}
             className="fc-bubble fc-in fc-msg-in"
@@ -263,7 +270,7 @@ export function FriendChat({
         <div ref={tailRef} className="fc-scroll-tail" aria-hidden="true" />
       </div>
 
-      {phase >= 5 ? (
+      {effectivePhase >= 5 ? (
         <footer className="fc-payoff" data-testid="chat-peggy-payoff">
           <Peggy pose="nod" size={72} />
           <p className="fc-payoff-text">{payoffTrayText}</p>

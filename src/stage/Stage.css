@@ -46,6 +46,14 @@
   transform: none;
 }
 
+.stage-headline-stack {
+  position: relative;
+}
+
+.stage-nowrap {
+  white-space: nowrap;
+}
+
 .stage-headline-text {
   margin: 0;
   font-family: var(--font-ui);
@@ -56,10 +64,22 @@
   color: var(--ink);
   text-align: left;
   text-wrap: balance;
-  animation: stageHeadlineIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Large back-row phrase→row transformation callout under the headline during stitch & preview */
+.stage-headline-text--entering {
+  animation: stageHeadlineFadeIn var(--headline-fade-ms, 200ms) ease both;
+}
+
+.stage-headline-text--exiting {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  animation: stageHeadlineFadeOut var(--headline-fade-ms, 200ms) ease both;
+}
+
+/* Large back-row phrase→row transformation callout under the headline during stitch */
 .stage-callout {
   margin-top: 24px;
   max-width: 100%;
@@ -73,6 +93,11 @@
   color: var(--ink);
   text-align: left;
   animation: stageCalloutIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stage-callout--exiting {
+  pointer-events: none;
+  animation: stageCalloutOut 200ms ease both;
 }
 
 .stage-callout-source {
@@ -127,6 +152,8 @@
 }
 
 .stage-caption {
+  position: relative;
+  z-index: 2;
   margin: 0;
   font-family: var(--font-ui);
   font-size: clamp(20px, 1.45vw, 28px);
@@ -141,6 +168,7 @@
 
 .stage-phone-slot {
   position: relative;
+  z-index: 1;
   flex: 0 0 auto;
 }
 
@@ -190,33 +218,12 @@
   opacity: 1;
 }
 
-.stage-iframe-layer--exiting {
-  z-index: 3;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Single simultaneous 150 ms transition when switching to the Safety gate rough-day take */
-.stage-root[data-safety-switch='true'] .stage-col {
-  transition:
-    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
+/* Clean cut when switching to the Safety gate rough-day take (no iframe or layout cross-dissolve; headline text cross-fades <= 150ms) */
+.stage-root[data-safety-switch='true'] .stage-col,
 .stage-root[data-safety-switch='true'] .stage-caption,
-.stage-root[data-safety-switch='true'] .stage-phone-scaler {
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
+.stage-root[data-safety-switch='true'] .stage-phone-scaler,
 .stage-root[data-safety-switch='true'] .stage-thread {
-  transition:
-    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.stage-root[data-safety-switch='true'] .stage-headline-text {
-  animation-duration: 150ms;
+  transition: none !important;
 }
 
 /* Centred thin red thread connecting the two phones' midpoints */
@@ -393,14 +400,27 @@
   flex: 0 0 auto;
   width: 100%;
   max-width: none;
-  padding: 12px 16px 4px;
+  padding: 10px 16px 4px;
   pointer-events: none;
+}
+
+.stage-root--narrow .stage-headline--narrow .stage-headline-stack {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .stage-root--narrow .stage-headline--narrow .stage-headline-text {
   font-size: 24px;
   line-height: 1.18;
   text-align: center;
+}
+
+.stage-root--narrow .stage-headline--narrow .stage-headline-text--exiting {
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .stage-root--narrow .stage-callout {
@@ -416,11 +436,22 @@
 .stage-root--narrow .stage-col {
   grid-area: 1 / 1;
   gap: 6px;
+  transition: none;
 }
 
 .stage-root--narrow .stage-col--narrow-hidden {
-  visibility: hidden;
   pointer-events: none;
+}
+
+.stage-root--narrow .stage-col--narrow-hidden .stage-caption {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.stage-root--narrow .stage-col--narrow-hidden .stage-phone {
+  border-color: transparent;
+  box-shadow: none;
+  clip-path: inset(2px round 38px);
 }
 
 .stage-root--narrow .stage-caption {
@@ -796,14 +827,21 @@
 }
 
 /* Keyframes */
-@keyframes stageHeadlineIn {
+@keyframes stageHeadlineFadeIn {
   0% {
     opacity: 0;
-    transform: translateY(6px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+  }
+}
+
+@keyframes stageHeadlineFadeOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
@@ -815,6 +853,17 @@
   100% {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes stageCalloutOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }
 
@@ -935,13 +984,15 @@
   .stage-headline,
   .stage-headline-text,
   .stage-callout,
-  .stage-payoff-quote,
-  .stage-iframe-layer--exiting {
+  .stage-payoff-quote {
     transition: none !important;
   }
 
   .stage-headline-text,
+  .stage-headline-text--entering,
+  .stage-headline-text--exiting,
   .stage-callout,
+  .stage-callout--exiting,
   .stage-callout-result--revealed,
   .stage-thread-line--running,
   .stage-thread-pulse,
@@ -953,6 +1004,11 @@
   .fc-msg-in,
   .fc-payoff {
     animation: none !important;
+  }
+
+  .stage-headline-text--exiting,
+  .stage-callout--exiting {
+    display: none !important;
   }
 
   .stage-callout-result--revealed {
