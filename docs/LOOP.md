@@ -68,3 +68,4 @@
 - 00:55 · Astra R10 9.2 "ready for the demo". Fixed inline: recording note under Record. Kept ask/footer weights (safety copy stays). Sol + panel running.
 - 00:56 · Sol R10 9.2 "ready to record". R11 A launched (one headline per frame, opaque Stitch first frame). Sol #1 (walkthrough scale) deferred to media plan (no-zoom rule). Panel running.
 - 00:57 · heartbeat · 2 delegates running (R11 A, R10 panel) · live health {"live":true} · no new round.
+- 00:59 · R10 eval recorded: panel 8.80 (+0.21), PS 9.3, Sol 9.2, Astra 9.2. Fixed inline: clothesline recency, ask prompt "Want me to" (verified live). Local audit server restarted (bv765v39l) to load prompt. R11 A running.

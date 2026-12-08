@@ -98,3 +98,15 @@ Pitch-only gaps: primary youth quotes, validated outcome proxy, named pilot part
 **Next plan (R10 in flight)**
 - R10 A Stage preview beat ("Kai checks what Jie Wen will see."), pressed share button, clean safety cut. R10 B editable ask in Edit sheet, ask row in Jie Wen's view, share timeout + desktop Download tag.
 - Done inline after Sol/Astra R9: Stage received tag shows YOU COULD ASK, recording disclosure beside the field, heading focus no longer steals a typed name.
+
+## Round 10 (01:30 Wed) · panel 8.80 / 10 (+0.21) · PS 9.3 · Sol 9.2 · Astra 9.2
+Judges: NYC 8.88 · counsellor 8.71 · AI founder 8.79 · funder 8.54 · poly student 9.09. Evaluated main@a800af3; live stitch 5.3 s kept "Koufu" and "iced Milo". Sol and Astra both: ready to record. Deployed main@a800af3.
+
+**Top 3 weaknesses**
+1. Live ask pronoun slip ("…and sit with you?" without "me") — fixed inline in the prompt; verified live: "Want me to jio you to Koufu for iced Milo?". YOU COULD ASK not visible on the Stitch tag (kept: Stitch animation stays as is; editable via Edit).
+2. Unsafe text in the Edit sheet only gates on Preview, not on Done — next.
+3. Clothesline badge lacked recency — fixed inline ("Checked in today / yesterday / N days ago").
+Pitch-only gaps: primary youth quotes, validated outcome proxy, named pilot partner.
+
+**Next plan**
+- R11 A (in flight): one Stage headline per frame, opaque first Stitch frame. Then screen Edit-sheet fields on Done. Final pre-media deploy ~06:30, then media.
