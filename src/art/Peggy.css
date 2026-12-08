@@ -1,0 +1,76 @@
+/* Peggy motion. Static pose shapes live in Peggy.tsx; this file only animates.
+   Origins are in the 120×120 viewBox (transform-box: view-box). */
+.peggy { overflow: visible; display: inline-block; vertical-align: middle; flex: none; }
+.peggy .peggy-motion,
+.peggy .peggy-shadow,
+.peggy .peggy-thread,
+.peggy .peggy-peg-top,
+.peggy .peggy-peg-bot { transform-box: view-box; }
+.peggy .peggy-motion { transform-origin: 56px 104px; }
+.peggy .peggy-shadow { transform-origin: 57px 109px; }
+.peggy .peggy-thread { transform-origin: 110px 60px; }
+.peggy .peggy-peg-top { transform-origin: 86px 59px; }
+.peggy .peggy-peg-bot { transform-origin: 86px 61px; }
+.peggy .peggy-eyes { transform-box: fill-box; transform-origin: 50% 55%; }
+
+/* idle: slow breath, thread sways, an occasional blink */
+.peggy--idle .peggy-motion,
+.peggy--clip .peggy-motion { animation: peggy-breathe 2.4s ease-in-out infinite; }
+.peggy--idle .peggy-shadow { animation: peggy-shadow 2.4s ease-in-out infinite; }
+.peggy--idle .peggy-thread { animation: peggy-sway 2.4s ease-in-out infinite; }
+.peggy--idle .peggy-eyes,
+.peggy--clip .peggy-eyes { animation: peggy-blink 5.2s linear infinite 1.1s; }
+
+/* stitch: pecking forward like pulling a needle; the thread runs as a stitch */
+.peggy--stitch .peggy-motion { animation: peggy-peck 0.72s cubic-bezier(.45,0,.35,1) infinite; }
+.peggy--stitch .peggy-shadow { animation: peggy-shadow 0.72s ease-in-out infinite; }
+.peggy--stitch .peggy-thread { stroke-dasharray: 8 4; animation: peggy-run 0.72s linear infinite; }
+.peggy--stitch .peggy-peg-top { animation: peggy-jaw-top 0.72s ease-in-out infinite; }
+.peggy--stitch .peggy-peg-bot { animation: peggy-jaw-bot 0.72s ease-in-out infinite; }
+
+/* nod: one slow, happy nod, then a gentle breath */
+.peggy--nod .peggy-motion {
+  animation: peggy-nod 1.5s cubic-bezier(.45,0,.3,1) 0.15s 1 both, peggy-breathe 2.4s ease-in-out 1.65s infinite;
+}
+
+/* still: nothing moves, on purpose. */
+
+@keyframes peggy-breathe {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-1.6px) scale(0.99, 1.02); }
+}
+@keyframes peggy-shadow {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.94); }
+}
+@keyframes peggy-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(7deg); }
+}
+@keyframes peggy-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  96.5% { transform: scaleY(0.1); }
+}
+@keyframes peggy-peck {
+  0%, 100% { transform: rotate(0deg) translate(0, 0); }
+  40% { transform: rotate(8deg) translate(1.5px, 0.5px); }
+  70% { transform: rotate(-2.5deg) translate(-0.5px, -1px); }
+}
+@keyframes peggy-run { to { stroke-dashoffset: -24; } }
+@keyframes peggy-jaw-top {
+  0%, 30%, 100% { transform: rotate(0deg); }
+  55% { transform: rotate(-6deg); }
+}
+@keyframes peggy-jaw-bot {
+  0%, 30%, 100% { transform: rotate(0deg); }
+  55% { transform: rotate(4deg); }
+}
+@keyframes peggy-nod {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  45% { transform: rotate(10deg) translateY(1.5px); }
+  70% { transform: rotate(-1.5deg) translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peggy, .peggy * { animation: none !important; }
+}
