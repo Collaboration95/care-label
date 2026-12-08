@@ -79,3 +79,4 @@
 - 01:24 · Media C (presentation pipeline: deck pages + ElevenLabs VO per slide + demo clips) + Neon frame audit of demo/walkthrough launched.
 - 01:34 · Neon frame audit: demo PASS except short payoff hold (fixed: demo now 39.4 s, payoff holds ~3 s). Walkthrough: music gap, tap highlights, 1-frame blanks, static Edit beat → Media B2 fixing. Local server restarted (bku1c7hi4, 2 h).
 - 01:35 · Media C done: media/care-label-presentation.mp4 (4:07, 18.6 MB, -16 LUFS, voice Sarah). Stitch lands 1:31 (script p1-4 = 78 s). Rebuild after 09:30 deck: scripts/media/build-presentation.sh. Pinged slides thread re timing.
+- 01:37 · heartbeat · 1 delegate running (Media B2 walkthrough fixes) · live health {"live":true} · no new round.
