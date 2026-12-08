@@ -4,7 +4,7 @@ Youth Impact Hack 2026 · Mental Health track. Submission closes 12:00 Wed (SGT)
 
 ## Live
 - App: https://care-label.54-251-104-130.sslip.io/ (scripted demo: `/?demo=1`, projector view: `/?stage=1`, self-playing take: `/?stage=1&autoplay=1`, clean recording frame: add `&record=1`).
-- Deployed: `main@b034412` (02:30 Wed). Health: `/api/health` → `{"live":true}` (live AI on).
+- Deployed: `main@43f1207` (03:00 Wed). Health: `/api/health` → `{"live":true}` (live AI on).
 - Host: shared Lightsail `yih-care-label` (ap-southeast-1, static IP 54.251.104.130) with plus-one and hi-lite. Redeploy **only** with `deploy/deploy.sh main`. Details: [deploy/README.md](../deploy/README.md).
 
 ## Run locally
@@ -54,9 +54,7 @@ On-device Singlish risk screen before anything leaves the phone (Basket, name, e
 
 ## Known issues
 - Repeat use beyond the check-in stamp is light (calendar .ics reminder).
-- At 390×844 the Edit sheet's loop-in chips sit under the sticky Done until scrolled.
 - The Stage's phone focus animation (1.25× / 0.8×) is part of the app UI and appears in the demo footage; the edit itself adds no zoom.
-- Exported PNG uses the system sans for body text (Fredoka only in the app).
 - Pitch-side gaps flagged by judges: primary youth quotes, a validated outcome proxy, a named pilot partner.
 
 ## Final steps (Wed)
