@@ -38,3 +38,4 @@
 - 23:37 · R7 Q launched (src/stage/*: safety gate types ramble ~1.5 s, Scripted/Live toggle, final exchange "Can, thanks. See you at lunch.", final-hold balance). S1 + R7 P running.
 - 23:38 · heartbeat · 3 delegates running (R6 S1, R7 P, R7 Q) · live health OK (live:true) · no new round.
 - 23:41 · R6 S1 merged (inline checking, 2.8 s continuous sew, phrase→row threads) + R7 P merged (name on tag, content-hash saves, deriveAsk, paper loop-in, scrubNames). shots.mjs IDs updated. Build, safety 71/71, shots 15/15, scan clean. R7 Q running.
+- 23:42 · R7 R launched (owner-voice loop-in row, drop loyalty from tag, picker reassurance, names note, soft-fail focus) + R7 eval launched on localhost:8787 (Neon panel, Sol, Astra). R7 Q running.
