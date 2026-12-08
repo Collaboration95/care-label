@@ -21,16 +21,19 @@
   <div class="ride">
     <div class="tag big">
       <div class="tab"></div>
-      <p class="fl hd">CARE LABEL · KAI</p>
-      <div class="sym">
-        <div class="wash on"><img data-inline src="../assets/art/wash-listen.svg" alt="">Just Listen</div>
-        <div class="wash"><img data-inline src="../assets/art/wash-sort.svg" alt="">Help Me Sort</div>
-        <div class="wash"><img data-inline src="../assets/art/wash-distract.svg" alt="">Distract Me</div>
-      </div>
-      <p class="move">“Bring bubble tea and sit. No lectures.”</p>
+      <p class="fl hd">KAI'S CARE LABEL</p>
+      <div class="wash on one"><img data-inline src="../assets/art/wash-listen.svg" alt="">Just Listen</div>
+      <p class="move">“Bring bubble tea and sit with me.”</p>
       <div class="fld"><p class="fl">KEEP JIO-ING ME</p><p class="v">If I skip lunch, ask again.</p></div>
       <div class="fld"><p class="fl">PLEASE DON'T</p><p class="v">Lecture me.</p></div>
-      <p class="foot">Everyday preference. Ask what helps today. Danger now? Call 995.</p>
+      <!-- the tag's printed fine print, drawn as part of the tag picture (as the app prints it) -->
+      <svg class="foot" viewBox="0 0 592 168" role="img" aria-label="If I'm quiet much longer than usual, or you're worried, check in today and loop someone in. A care label, not a diagnosis. Everyday preference. Ask what helps today. Danger now? Call 995.">
+        <text x="296" y="26" class="chk">If I'm quiet much longer than usual, or you're worried,</text>
+        <text x="296" y="55" class="chk">check in today and loop someone in.</text>
+        <text x="296" y="88" class="nd">A care label, not a diagnosis.</text>
+        <text x="296" y="124" class="ev">Everyday preference. Ask what helps today.</text>
+        <text x="296" y="158" class="dg">Danger now? Call 995.</text>
+      </svg>
     </div>
   </div>
   <aside class="notes"><b>Say</b>The brief asks for an everyday experience. Here's ours. You make your tag on a calm day. Your friends read it on a rough one. It looks like a laundry label. Hand-wash means just listen. Fold means help me sort. Tumble means distract me.</aside>
@@ -54,15 +57,20 @@
 #s3 .dr b{font:700 28px/1 var(--f);color:var(--thread-d);white-space:nowrap}
 #s3 .kw.right{left:1490px;width:360px}
 #s3 .ride{position:absolute;left:640px;top:296px;width:680px;z-index:2}
-#s3 .big{padding:34px 44px 30px}
-#s3 .hd{margin-bottom:18px}
-#s3 .sym{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-#s3 .wash{height:124px}
-#s3 .wash:not(.on) svg{stroke:#6E665B}
-#s3 .move{font:700 34px/1.18 var(--f);margin:22px 0 4px;padding-top:18px;border-top:3px dashed #DDD3C1}
-#s3 .fld{margin-top:14px;padding-top:14px;border-top:3px dashed #DDD3C1}
+#s3 .big{padding:30px 44px 26px}
+#s3 .hd{margin-bottom:14px}
+/* the app now prints only the chosen symbol, as one chip; the decode on the left still explains all three */
+#s3 .wash.one{display:inline-flex;align-items:center;gap:14px;padding:10px 26px 10px 18px;font-size:29px;border-radius:16px}
+#s3 .wash.one svg,#s3 .wash.one img{width:48px;height:48px}
+#s3 .move{font:700 34px/1.18 var(--f);margin:18px 0 4px;padding-top:16px;border-top:3px dashed #DDD3C1}
+#s3 .fld{margin-top:12px;padding-top:12px;border-top:3px dashed #DDD3C1}
 #s3 .fld .v{font:500 29px/1.2 var(--f);margin-top:6px}
-#s3 .foot{margin-top:16px;padding-top:14px;border-top:3px dashed #DDD3C1;text-align:center;font:700 25px/1.2 var(--f)}
+#s3 .foot{display:block;width:100%;height:auto;margin-top:14px;padding-top:10px;border-top:3px dashed #DDD3C1;overflow:visible}
+#s3 .foot text{text-anchor:middle;fill:var(--ink)}
+#s3 .foot .chk{font:500 23px var(--f);fill:var(--ink-2)}
+#s3 .foot .nd{font:500 22px var(--f);fill:var(--ink-2)}
+#s3 .foot .ev{font:500 25px var(--f)}
+#s3 .foot .dg{font:800 27px var(--f)}
 /* arrival: the tag rides the thread from the calm end to the middle; the cloud drifts in */
 #s3.play .ride{animation:s3-ride .95s cubic-bezier(.25,.8,.3,1) backwards}
 @keyframes s3-ride{0%{transform:translateX(-360px) rotate(-4deg)}70%{transform:translateX(8px) rotate(1deg)}}

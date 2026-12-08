@@ -17,7 +17,7 @@
     <span class="ph p3 on">just bring bubble tea and sit.</span>
     <span class="ph p4 on">if I skip lunch still ask me again lah</span>
   </div>
-  <div class="tag fx move pop" style="--t:.3;--o:0 50%"><p>“Bring bubble tea and sit. No lectures.”</p></div>
+  <div class="tag fx move pop" style="--t:.3;--o:0 50%"><p>“Bring bubble tea and sit with me.”</p></div>
   <div class="tag fx keep pop" style="--t:.5;--o:0 50%"><p class="fl">KEEP JIO-ING ME</p><p>If I skip lunch, ask again.</p></div>
   <div class="tag fx dont pop" style="--t:.7;--o:0 50%"><p class="fl">PLEASE DON'T</p><p>Lecture me.</p></div>
   <div class="phone p03 rise" style="--w:450px;--t:.1">
@@ -25,7 +25,7 @@
     <i class="lit l-move" style="--t:.8"></i><i class="lit l-keep" style="--t:.95"></i><i class="lit l-dont" style="--t:1.08"></i>
   </div>
   <div class="demo">Dramatised demo</div>
-  <aside class="notes"><b>Say</b>This is the live app; Kai and the chat are made up. On a calm day, Kai rambles in Singlish: "idk when I'm sian I just go MIA, don't lecture me, just bring bubble tea and sit." (point at the threads) Peggy, our sunbird, stitches that into a tag, in Kai's words. "Bring bubble tea and sit. No lectures." "If I skip lunch, ask again." Kai can edit every line, or skip typing and use a ready-made tag.<b>Do</b>On the demo phone: Ramble → Play example or speak → Stitch → Sound like you? → Looks right.<b>Why a model</b>A safety check runs first; then one model call turns the ramble into short editable lines that keep Kai's own phrasing, and the full draft is checked again. Ready-made tags and the paper kit need no AI at all.</aside>
+  <aside class="notes"><b>Say</b>This is the live app; Kai and the chat are made up. On a calm day, Kai rambles in Singlish: "idk when I'm sian I just go MIA, don't lecture me, just bring bubble tea and sit." (point at the threads) Peggy, our sunbird, stitches that into a tag, in Kai's words. "Bring bubble tea and sit with me." "If I skip lunch, ask again." Kai can edit every line, or skip typing and use a ready-made tag.<b>Do</b>On the demo phone: Ramble → Play example or speak → Stitch → Sound like you? → Preview my tag.<b>Why a model</b>A safety check runs first; then one model call turns the ramble into short editable lines that keep Kai's own phrasing, and the full draft is checked again. Ready-made tags and the paper kit need no AI at all.</aside>
 </section>
 
 <style>
@@ -34,14 +34,16 @@
 #s4 .phone{position:absolute;z-index:2}
 #s4 .p02{left:60px;top:300px}
 #s4 .p03{left:1405px;top:70px}
-/* the stitched screen, cropped to the tag: image x 36–744 fills the screen width, from image y 290 (below the header), the island over a plain cotton band */
+/* the stitched screen, cropped to "Sound like you?", the ramble note and the tag: image x 24–756 fills the screen width (scale .5717), from image y 75; the island over a plain cotton band, a cotton hem below the buttons */
 #s4 .p03 .screen{position:relative;background:var(--cotton)}
-#s4 .p03 .screen img{position:absolute;width:461px;max-width:none;height:auto;left:-21px;top:-110px}
+#s4 .p03 .screen img{position:absolute;width:446px;max-width:none;height:auto;left:-14px;top:19px}
+#s4 .p03 .screen::after{content:"";position:absolute;left:0;right:0;top:880px;bottom:0;background:var(--cotton);z-index:1}
 #s4 .p03 .screen::before{content:"";position:absolute;left:0;right:0;top:0;height:62px;background:var(--cotton);z-index:1}
-#s4 .lit{position:absolute;left:30px;width:390px;z-index:3;border:4px solid var(--thread);border-radius:14px;background:rgba(200,57,43,.1);box-shadow:0 0 0 5px rgba(200,57,43,.18)}
-#s4 .l-move{top:287px;height:50px}
-#s4 .l-keep{top:343px;height:58px}
-#s4 .l-dont{top:411px;height:54px}
+#s4 .lit{position:absolute;left:34px;width:382px;z-index:3;border:4px solid var(--thread);border-radius:14px;background:rgba(200,57,43,.1);box-shadow:0 0 0 5px rgba(200,57,43,.18)}
+/* lit rows over the tag (phone y = 15.75 pad + 19 + image y × .5717): move 529–601, keep 609–701, please don't 709–801 */
+#s4 .l-move{top:337px;height:42px}
+#s4 .l-keep{top:383px;height:53px}
+#s4 .l-dont{top:440px;height:53px}
 #s4.play .lit{animation:s4-lit .3s ease-out calc(var(--t)*1s) backwards}
 @keyframes s4-lit{from{opacity:0;transform:scale(1.04)}}
 #s4 .note{position:absolute;left:390px;top:300px;width:480px;z-index:2;padding:30px 34px;background:#F7EEDC;color:var(--ink);border:3px solid var(--ink);border-radius:10px 26px 14px 22px;

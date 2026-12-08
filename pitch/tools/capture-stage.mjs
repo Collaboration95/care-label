@@ -18,5 +18,5 @@ for (let i = 0; i < 6; i++) { await p.waitForTimeout(500); await snap('stitch');
 await f.locator('[data-testid="stitch-controls"]').waitFor({ timeout: 15000 }); await p.waitForTimeout(400); await snap('stitched');
 await f.locator('[data-testid="looks-right-btn"]').click(); await p.waitForTimeout(600); await snap('swap');
 await f.locator('[data-testid="share-label-btn"]').click();
-for (let i = 0; i < 14; i++) { await p.waitForTimeout(500); await snap('chat'); }
+for (let i = 0; i < 20; i++) { await p.waitForTimeout(500); await snap('chat'); }
 await b.close(); console.log('done', n);

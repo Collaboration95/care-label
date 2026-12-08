@@ -29,9 +29,10 @@
 - **R3 (23:00)**: Neon final audit fixes: "aged 14–18", proposed wording spoken on slide 10, weeks 3–4 detail, free tier, "← Back" crop, QR ≥ 420 px, citation contrast, appendix typos, reveal exit thread.
 
 - **R5 (23:25)**: fresh Fable critic (7.7/10) → script rewritten to 566 words ("This is the live app; Kai and the chat are made up", "never reads that chat", fair comparison, exact 14-day question); slide 10 gets a "Today: live web app" cell, paper kit → app row, 1,000 labels ≈ S$10; slide 7 fair axes, thread to mindline · SOS; slide 8 no strike-throughs, "The person invited tells us if it worked."; slide 6 "A heavy ramble opens human help." + loop-in strip; slide 2 strategy band; slide 9 Hart wording; "room to say no". Slide 2 runs 69 words (lint max 60) on purpose: every word is required claim wording or a citation.
+- **R6 (23:35)**: app deploy 0c0d0bc: screens recaptured; slides 3–6 show the new tag ("KAI'S CARE LABEL", one symbol, "Bring bubble tea and sit with me.", check-in line, bold "Danger now? Call 995."), the new "Sound like you?" review screen and help sheet; 94.1% is the clear hero again (twice 35.1%).
 
 ## Open / for the user
 
 - Team names (not in the repo by design).
 - One physical QR scan from a projector or the PDF.
-- If the app changes its demo copy again, rerun the two capture tools and the deck's slide 4/5 screens.
+- If the app changes its demo copy again (last deploy before media ~06:30), rerun `node pitch/tools/capture.mjs` and `node pitch/tools/capture-stage.mjs`, then swap slides 3–6.

@@ -61,10 +61,9 @@ async function main() {
   // Clean old round-1 screenshots so shots/ reflects current flow.
   for (const file of fs.readdirSync(SHOTS_DIR)) {
     if (file.endsWith('.png')) {
-      fs.unlinkSync(path.join(SHOTS_DIR, file));
+      if (!/^2\d-/.test(file)) fs.unlinkSync(path.join(SHOTS_DIR, file));
     }
   }
-
   const BASE_URL = (process.argv[2] || 'https://care-label.54-251-104-130.sslip.io').replace(/\/$/, '');
   const DEMO_URL = `${BASE_URL}/?demo=1&clean=1`;
   const FAIL_URL = `${BASE_URL}/?demo=1&clean=1&fail=1`;
@@ -184,11 +183,14 @@ async function main() {
     await page.waitForTimeout(250);
     await shot(page, '08-move');
 
-    // 09: Did it ("Seat saved.")
-    await page.click('[data-testid="did-it-btn"]');
+    // 09: Remind me in 2 weeks ("Reminder saved.")
+    await page.click('[data-testid="remind-btn"]');
     await page.waitForSelector('[data-testid="move-confirmation"]', { timeout: 5000 });
     const confirmText = (await page.locator('[data-testid="move-voice"]').textContent())?.trim();
-    assert(confirmText === 'Seat saved.', `Expected 'Seat saved.', got '${confirmText}'`);
+    assert(
+      confirmText === 'Reminder saved.',
+      `Expected 'Reminder saved.', got '${confirmText}'`,
+    );
     await page.waitForTimeout(250);
     await shot(page, '09-did-it');
 
@@ -226,6 +228,22 @@ async function main() {
     }
     await page.keyboard.press('Escape');
     await page.waitForSelector('[data-testid="safety-sheet"]', { state: 'detached', timeout: 3000 });
+    const focusAfterSafety = await page.evaluate(
+      () => document.activeElement?.getAttribute('data-testid'),
+    );
+    assert(
+      focusAfterSafety === 'heavy-to-safety',
+      `Expected focus on heavy-to-safety after SafetySheet Escape, got ${focusAfterSafety}`,
+    );
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('[data-testid="heavy-sheet"]', { state: 'detached', timeout: 3000 });
+    const focusAfterHeavy = await page.evaluate(
+      () => document.activeElement?.getAttribute('data-testid'),
+    );
+    assert(
+      focusAfterHeavy === 'heavy-btn',
+      `Expected focus on heavy-btn after HeavySheet Escape, got ${focusAfterHeavy}`,
+    );
 
     // Verify per-tag Remove works on MoveScreen
     await page.click('[data-testid="remove-tag-btn"]');
@@ -254,7 +272,7 @@ async function main() {
     await page.waitForSelector('[data-testid="heavy-loopin-empty"]', { timeout: 5000 });
     const haziqHeavyText = await page.locator('[data-testid="heavy-loopin-empty"]').textContent();
     assert(
-      haziqHeavyText?.includes("Haziq hasn't shared a contact."),
+      haziqHeavyText?.includes('You can ask someone you trust for help.'),
       `Unexpected Haziq heavy text: ${haziqHeavyText}`,
     );
     await page.click('[data-testid="heavy-close"]');
