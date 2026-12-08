@@ -33,6 +33,7 @@
 - **R7**: Neon final audit (audits/R7-final.md) → fixed slide 10 (Weeks 3–4 "14-day question" cell, Say line matches script), slide 2 comma, slide 3 fine print to 24px+, slide 7 dash, slide 9 spacing, appendix wording.
 - **R8**: app a7d4298: slide 4 stitch screen + lit rows, slide 5 friend chat (Kai "Can, thanks. See you at lunch.", Peggy "See you at lunch."), slide 11 Peggy line, script slide 5. Recapture: `python3 pitch/tools/regen-capture.py && node pitch/tools/capture.mjs && node pitch/tools/capture-stage.mjs`; slide 5's friend phone is a crop of stage/30-chat.png (`sips -c 1540 724 --cropOffset 240 2288`).
 - **R9**: app c3351a9: slide 3 tag + YOU COULD ASK row; slide 4 stitch screen + lit rows; slide 5 back phone is screens/05-swap.png (new preview); script slide 5 "Jie Wen uses the line on the tag".
+- **R10 (01:10)**: app deploy after 6282d00: Stage chat tag now carries YOU COULD ASK; slide 5 friend phone recropped so both phones match.
 
 ## Open / for the user
 
