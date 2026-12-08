@@ -14,6 +14,7 @@ export interface FriendChatProps {
   receivedLabel: CareLabel | null;
   sendCount: number;
   pulseDelayMs?: number;
+  onPhaseChange?: (phase: ChatPhase) => void;
   onReplyLanded?: (landed: boolean) => void;
 }
 
@@ -23,7 +24,7 @@ export interface FriendChatProps {
 // 3: Jie Wen sends receivedLabel.ask (or DEFAULT_ASK)
 // 4: Kai replies ("Can, thanks. See you at lunch.")
 // 5: Peggy (nod, 72px) pops in under the chat ("See you at lunch.")
-type ChatPhase = 0 | 1 | 2 | 3 | 4 | 5;
+export type ChatPhase = 0 | 1 | 2 | 3 | 4 | 5;
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
@@ -34,6 +35,7 @@ export function FriendChat({
   receivedLabel,
   sendCount,
   pulseDelayMs = 300,
+  onPhaseChange,
   onReplyLanded,
 }: FriendChatProps) {
   const [phase, setPhase] = useState<ChatPhase>(0);
@@ -41,6 +43,8 @@ export function FriendChat({
   const stickerRef = useRef<HTMLDivElement>(null);
   const lastReplyRef = useRef<HTMLDivElement>(null);
   const tailRef = useRef<HTMLDivElement>(null);
+  const onPhaseChangeRef = useRef(onPhaseChange);
+  onPhaseChangeRef.current = onPhaseChange;
   const onReplyLandedRef = useRef(onReplyLanded);
   onReplyLandedRef.current = onReplyLanded;
 
@@ -49,6 +53,7 @@ export function FriendChat({
   const payoffTrayText = 'See you at lunch.';
 
   useEffect(() => {
+    onPhaseChangeRef.current?.(phase);
     onReplyLandedRef.current?.(phase >= 4);
   }, [phase]);
 

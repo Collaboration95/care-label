@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEMO_LABEL, DEMO_RAMBLE, HEAVY_RAMBLE } from '../demo';
 import type { CareLabel } from '../types';
-import { FriendChat, resolveAsk } from './FriendChat';
+import { FriendChat, resolveAsk, type ChatPhase } from './FriendChat';
 import './Stage.css';
 
 // Unscaled phone frame dimensions (px):
@@ -25,6 +25,14 @@ const HANDOFF_PULSE_MS = 300;
 const BOTTOM_SAFE = 64;
 // Payoff bottom offset keeps the quote text clear of the bottom-right corner controls while staying >= 60px from the bottom edge.
 const PAYOFF_BOTTOM_SAFE = 78;
+// Narrow screen (< 900px) layout constants.
+const NARROW_BREAKPOINT = 900;
+const NARROW_GUTTER = 16;
+const NARROW_CONTROLS_H = 44;
+// Payoff cross-fade final caption text.
+const PAYOFF_REPLY_TEXT = 'See you at lunch.';
+// Safety gate simultaneous transition duration (ms).
+const SAFETY_SWITCH_MS = 150;
 // Visible typing durations & automation polling cadence/timeouts.
 const SAFETY_TYPE_DURATION_MS = 1500;
 const AUTOPLAY_TYPE_DURATION_MS = 1200;
@@ -44,6 +52,14 @@ const REDUCED_BEAT_MS = 180;
 type OwnerScreen = 'basket' | 'stitch' | 'swap' | 'still';
 type FocusState = 'idle' | 'stitch' | 'handoff' | 'safety';
 type RunKind = 'autoplay' | 'safety';
+type PayoffStage = 'none' | 'ask' | 'reply';
+type IframeSlotRole = 'active' | 'staging' | 'exiting';
+
+interface IframeSlot {
+  id: number;
+  src: string;
+  role: IframeSlotRole;
+}
 
 interface PendingRun {
   id: number;
@@ -61,6 +77,7 @@ const SCRIPTED_CALLOUT: StitchCallout = {
 };
 
 interface LayoutMetrics {
+  isNarrow: boolean;
   scale: number;
   payoffSlotH: number;
   topSafe: number;
@@ -140,9 +157,73 @@ function stripQuotes(text: string): string {
   return text.replace(/^[\s“"']+|[\s”"']+$/g, '').trim();
 }
 
+function isMoveRowRevealed(doc: Document, win: Window): boolean {
+  const slot = doc.querySelector<HTMLElement>('.care-tag-slot');
+  const stage = doc.querySelector<HTMLElement>('.care-tag-stage');
+  if (!stage) return false;
+  if (stage.getAttribute('data-pending') === 'true') return false;
+
+  const moveInner = doc.querySelector<HTMLElement>('.care-tag__row--move .care-tag__row-inner');
+  if (!moveInner) return false;
+
+  // If StitchScreen already marked the tag stitched (reduced motion, quick clip-on, or completed),
+  // the move row is already revealed.
+  if (slot?.getAttribute('data-stitched') === 'true') {
+    return true;
+  }
+
+  // Wait for CareTag's .is-stitching class to attach on initial render unless reduced motion is active.
+  if (!stage.classList.contains('is-stitching')) {
+    return prefersReducedMotion();
+  }
+
+  // Prefer Web Animations API: triggers on the exact frame the move-row wipe exits its delay.
+  if (typeof moveInner.getAnimations === 'function') {
+    const anims = moveInner.getAnimations();
+    for (const anim of anims) {
+      const timing = anim.effect?.getComputedTiming();
+      if (!timing) continue;
+      if (typeof timing.localTime === 'number' && typeof timing.delay === 'number') {
+        if (timing.localTime >= timing.delay) {
+          return true;
+        }
+      } else if (typeof timing.progress === 'number' && timing.progress > 0) {
+        return true;
+      }
+    }
+    if (anims.length > 0) {
+      return false;
+    }
+  }
+
+  // Fallback: inspect computed clip-path and opacity of .care-tag__row--move .care-tag__row-inner.
+  const cs = win.getComputedStyle(moveInner);
+  const clip = cs.clipPath || '';
+  if (!clip || clip === 'none') {
+    return true;
+  }
+  const match = clip.match(/inset\([^)]*?\s+([0-9.]+)%/);
+  if (match) {
+    const rightPct = parseFloat(match[1]);
+    if (!Number.isNaN(rightPct) && rightPct < 99.5) {
+      return true;
+    }
+  }
+  const opacity = parseFloat(cs.opacity);
+  if (!Number.isNaN(opacity) && opacity > 0.4) {
+    return true;
+  }
+  return false;
+}
+
+function iframeUrlForMode(live: boolean): string {
+  return live ? '/?clean=1&embed=1' : '/?demo=1&clean=1&embed=1';
+}
+
 function computeLayoutMetrics(): LayoutMetrics {
   if (typeof window === 'undefined') {
     return {
+      isNarrow: false,
       scale: 0.78,
       payoffSlotH: 144,
       topSafe: 68,
@@ -154,6 +235,32 @@ function computeLayoutMetrics(): LayoutMetrics {
   }
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+
+  if (vw < NARROW_BREAKPOINT) {
+    const safeX = NARROW_GUTTER;
+    const payoffSlotH = vw <= 480 ? 58 : 66;
+    const headlineReserve = vw <= 480 ? 78 : 56;
+    const captionReserve = 28;
+    const availPhoneH = Math.max(
+      240,
+      vh - headlineReserve - captionReserve - payoffSlotH - NARROW_CONTROLS_H - 20,
+    );
+    const scaleH = availPhoneH / (PHONE_H + PHONE_SHADOW);
+    const availPhoneW = Math.max(200, vw - safeX * 2);
+    const scaleW = availPhoneW / PHONE_W;
+
+    return {
+      isNarrow: true,
+      scale: Math.max(0.32, Math.min(1, scaleH, scaleW)),
+      payoffSlotH,
+      topSafe: 0,
+      safeX,
+      headlineW: availPhoneW,
+      phonesZoneLeft: safeX,
+      deckBottomGap: 8,
+    };
+  }
+
   const isLarge = vw >= 1600 && vh >= 980;
 
   const safeX = isLarge ? 96 : 64;
@@ -183,6 +290,7 @@ function computeLayoutMetrics(): LayoutMetrics {
   const scaleW = availPhonesW / (PHONE_W * maxHalfRatio * 2);
 
   return {
+    isNarrow: false,
     scale: Math.max(0.32, Math.min(scaleH, scaleW)),
     payoffSlotH,
     topSafe,
@@ -209,17 +317,25 @@ export function Stage() {
   const [isLive, setIsLive] = useState<boolean>(readIsLive);
   const [liveSupported, setLiveSupported] = useState<boolean>(false);
   const [metrics, setMetrics] = useState<LayoutMetrics>(computeLayoutMetrics);
-  const [iframeKey, setIframeKey] = useState(0);
+  const [iframeSlots, setIframeSlots] = useState<IframeSlot[]>(() => [
+    { id: 1, src: iframeUrlForMode(readIsLive()), role: 'active' },
+  ]);
+  const [activeIframeId, setActiveIframeId] = useState<number>(1);
   const [safetyDemo, setSafetyDemo] = useState(false);
+  const [safetySwitch, setSafetySwitch] = useState(false);
   const [receivedLabel, setReceivedLabel] = useState<CareLabel | null>(null);
   const [sendCount, setSendCount] = useState(0);
   const [threadRunning, setThreadRunning] = useState(false);
-  const [payoffVisible, setPayoffVisible] = useState(false);
+  const [payoffStage, setPayoffStage] = useState<PayoffStage>('none');
   const [ownerScreen, setOwnerScreen] = useState<OwnerScreen>('basket');
   const [handoff, setHandoff] = useState(false);
   const [stitchCallout, setStitchCallout] = useState<StitchCallout | null>(null);
+  const [calloutResultRevealed, setCalloutResultRevealed] = useState(false);
 
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const iframeIdSeqRef = useRef<number>(1);
+  const activeSlotIdRef = useRef<number>(1);
+  const slotElsRef = useRef<Map<number, HTMLIFrameElement>>(new Map());
   const isLiveRef = useRef<boolean>(isLive);
   isLiveRef.current = isLive;
 
@@ -230,6 +346,8 @@ export function Stage() {
   const timersRef = useRef<number[]>([]);
   const rafRef = useRef<number | null>(null);
   const cancelCallbacksRef = useRef<Set<() => void>>(new Set());
+  const safetySwitchTimerRef = useRef<number | null>(null);
+  const exitCleanupTimerRef = useRef<number | null>(null);
 
   const clearTimers = useCallback(() => {
     for (const id of timersRef.current) {
@@ -240,6 +358,14 @@ export function Stage() {
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
+    }
+    if (safetySwitchTimerRef.current !== null) {
+      window.clearTimeout(safetySwitchTimerRef.current);
+      safetySwitchTimerRef.current = null;
+    }
+    if (exitCleanupTimerRef.current !== null) {
+      window.clearTimeout(exitCleanupTimerRef.current);
+      exitCleanupTimerRef.current = null;
     }
     if (cancelCallbacksRef.current.size > 0) {
       const callbacks = Array.from(cancelCallbacksRef.current);
@@ -737,7 +863,10 @@ export function Stage() {
                 activeRunIdRef.current = nextRunId;
                 activeRunKindRef.current = 'autoplay';
               }
-              setIframeKey((k) => k + 1);
+              const nextId = ++iframeIdSeqRef.current;
+              activeSlotIdRef.current = nextId;
+              setActiveIframeId(nextId);
+              setIframeSlots([{ id: nextId, src: iframeUrlForMode(false), role: 'active' }]);
             }
             return false;
           });
@@ -764,9 +893,11 @@ export function Stage() {
       if (!isCareLabel(data.label)) return;
       cancelAutomation();
       setSafetyDemo(false);
+      setSafetySwitch(false);
       setStitchCallout(null);
+      setCalloutResultRevealed(false);
       setReceivedLabel(data.label);
-      setPayoffVisible(false);
+      setPayoffStage('none');
       setHandoff(true);
       setSendCount((n) => n + 1);
     };
@@ -785,6 +916,7 @@ export function Stage() {
         setOwnerScreen('still');
         setHandoff(false);
         setStitchCallout(null);
+        setCalloutResultRevealed(false);
         return;
       }
 
@@ -802,6 +934,7 @@ export function Stage() {
         );
         if (isPending) {
           setStitchCallout(null);
+          setCalloutResultRevealed(false);
           return;
         }
 
@@ -845,12 +978,43 @@ export function Stage() {
       setOwnerScreen('basket');
       setHandoff(false);
       setStitchCallout(null);
+      setCalloutResultRevealed(false);
     };
 
     poll();
     const id = window.setInterval(poll, POLL_MS);
     return () => window.clearInterval(id);
-  }, [iframeKey]);
+  }, [activeIframeId]);
+
+  // Poll via rAF inside the left iframe to reveal the callout result text at the exact frame
+  // the CareTag stitch thread lands on the `move` row.
+  useEffect(() => {
+    if (!stitchCallout) {
+      setCalloutResultRevealed(false);
+      return;
+    }
+    if (calloutResultRevealed) return;
+
+    let rafId = 0;
+    let cancelled = false;
+
+    const tick = () => {
+      if (cancelled) return;
+      const ctx = getIframeContext(iframeRef.current);
+      if (ctx && isMoveRowRevealed(ctx.doc, ctx.win)) {
+        setCalloutResultRevealed(true);
+        return;
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    tick();
+
+    return () => {
+      cancelled = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [stitchCallout, calloutResultRevealed, activeIframeId]);
 
   useEffect(() => {
     if (sendCount === 0 || prefersReducedMotion()) {
@@ -862,31 +1026,49 @@ export function Stage() {
     return () => window.clearTimeout(id);
   }, [sendCount]);
 
-  const handleReplyLanded = useCallback((landed: boolean) => {
-    setPayoffVisible(landed);
+  const handleChatPhaseChange = useCallback((phase: ChatPhase) => {
+    if (phase >= 4) {
+      setPayoffStage('reply');
+    } else if (phase >= 3) {
+      setPayoffStage('ask');
+    } else {
+      setPayoffStage('none');
+    }
   }, []);
 
-  const handleIframeLoad = useCallback(() => {
-    startPendingRun();
-  }, [startPendingRun]);
+  const handleIframeLoad = useCallback(
+    (slotId: number) => {
+      if (slotId === activeSlotIdRef.current) {
+        startPendingRun();
+      }
+    },
+    [startPendingRun],
+  );
 
-  function resetStage(armRunKind: RunKind | null = null) {
+  function resetStage(armRunKind: RunKind | null = null, liveOverride?: boolean) {
     cancelAutomation();
+    const nextLive = liveOverride ?? isLiveRef.current;
+    const nextSrc = iframeUrlForMode(armRunKind === 'safety' ? false : nextLive);
     if (armRunKind) {
       const nextRunId = ++runSeqRef.current;
       pendingRunRef.current = { id: nextRunId, kind: armRunKind };
       activeRunIdRef.current = nextRunId;
       activeRunKindRef.current = armRunKind;
     }
+    const nextId = ++iframeIdSeqRef.current;
+    activeSlotIdRef.current = nextId;
+    setActiveIframeId(nextId);
+    setIframeSlots([{ id: nextId, src: nextSrc, role: 'active' }]);
     setSafetyDemo(armRunKind === 'safety');
+    setSafetySwitch(false);
     setStitchCallout(null);
+    setCalloutResultRevealed(false);
     setReceivedLabel(null);
     setSendCount(0);
     setThreadRunning(false);
-    setPayoffVisible(false);
+    setPayoffStage('none');
     setOwnerScreen('basket');
     setHandoff(false);
-    setIframeKey((k) => k + 1);
   }
 
   function handleReplay() {
@@ -904,15 +1086,160 @@ export function Stage() {
     }
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     setIsLive(nextLive);
-    resetStage(null);
+    resetStage(null, nextLive);
   }
+
+  const prepareSafetyTransition = useCallback(
+    async (runId: number, stagingId: number, stagingSrc: string) => {
+      const startedAt = Date.now();
+      const readyIframe = await new Promise<HTMLIFrameElement | null>((resolve) => {
+        let settled = false;
+        let rafId = 0;
+
+        const finish = (el: HTMLIFrameElement | null) => {
+          if (settled) return;
+          settled = true;
+          if (rafId) window.cancelAnimationFrame(rafId);
+          cancelCallbacksRef.current.delete(onCancel);
+          resolve(el);
+        };
+        const onCancel = () => finish(null);
+        cancelCallbacksRef.current.add(onCancel);
+
+        const check = () => {
+          if (activeRunIdRef.current !== runId) {
+            finish(null);
+            return;
+          }
+          const el = slotElsRef.current.get(stagingId) ?? null;
+          const ctx = getIframeContext(el);
+          if (ctx) {
+            try {
+              const textarea =
+                ctx.doc.querySelector<HTMLTextAreaElement>('[data-testid="ramble-input"]') ??
+                ctx.doc.querySelector<HTMLTextAreaElement>('textarea');
+              const stitchBtn =
+                findButton(ctx.doc, 'stitch-btn') ??
+                findButton(ctx.doc, null, /^stitch$/i) ??
+                ctx.doc.querySelector<HTMLButtonElement>('form button[type="submit"]');
+              if (textarea && stitchBtn) {
+                finish(el);
+                return;
+              }
+            } catch {
+              // Ignore transient DOM access while iframe mounts.
+            }
+          }
+          if (Date.now() - startedAt >= BASKET_WAIT_MS) {
+            finish(el);
+            return;
+          }
+          rafId = window.requestAnimationFrame(check);
+        };
+
+        rafId = window.requestAnimationFrame(check);
+      });
+
+      if (!readyIframe || activeRunIdRef.current !== runId) return;
+
+      // Wait two animation frames after the Basket textarea mounts so the staging iframe has painted.
+      const painted = await new Promise<boolean>((resolve) => {
+        let settled = false;
+        let raf1 = 0;
+        let raf2 = 0;
+        const finish = (ok: boolean) => {
+          if (settled) return;
+          settled = true;
+          if (raf1) window.cancelAnimationFrame(raf1);
+          if (raf2) window.cancelAnimationFrame(raf2);
+          cancelCallbacksRef.current.delete(onCancel);
+          resolve(ok);
+        };
+        const onCancel = () => finish(false);
+        cancelCallbacksRef.current.add(onCancel);
+        raf1 = window.requestAnimationFrame(() => {
+          if (activeRunIdRef.current !== runId) {
+            finish(false);
+            return;
+          }
+          raf2 = window.requestAnimationFrame(() => {
+            finish(activeRunIdRef.current === runId);
+          });
+        });
+      });
+
+      if (!painted || activeRunIdRef.current !== runId) return;
+
+      const reduced = prefersReducedMotion();
+      iframeRef.current = readyIframe;
+      activeSlotIdRef.current = stagingId;
+      setActiveIframeId(stagingId);
+
+      // Switch both phones, captions, payoff, and headline together in a single transition.
+      if (reduced) {
+        setIframeSlots([{ id: stagingId, src: stagingSrc, role: 'active' }]);
+        setSafetySwitch(false);
+      } else {
+        setIframeSlots((prev) =>
+          prev
+            .filter((slot) => slot.role === 'active' || slot.id === stagingId)
+            .map((slot) =>
+              slot.id === stagingId
+                ? { ...slot, role: 'active' as const }
+                : { ...slot, role: 'exiting' as const },
+            ),
+        );
+        setSafetySwitch(true);
+        exitCleanupTimerRef.current = window.setTimeout(() => {
+          exitCleanupTimerRef.current = null;
+          setIframeSlots((prev) => prev.filter((slot) => slot.id === stagingId));
+        }, SAFETY_SWITCH_MS + 30);
+        safetySwitchTimerRef.current = window.setTimeout(() => {
+          safetySwitchTimerRef.current = null;
+          setSafetySwitch(false);
+        }, SAFETY_SWITCH_MS + 80);
+      }
+
+      setSafetyDemo(true);
+      setOwnerScreen('basket');
+      setHandoff(false);
+      setReceivedLabel(null);
+      setSendCount(0);
+      setThreadRunning(false);
+      setPayoffStage('none');
+      setStitchCallout(null);
+      setCalloutResultRevealed(false);
+
+      if (!reduced) {
+        if (!(await waitMs(runId, SAFETY_SWITCH_MS + 10, readyIframe))) return;
+      }
+
+      void runSafetyTake(runId, readyIframe);
+    },
+    [runSafetyTake, waitMs],
+  );
 
   function handleSafetyGate() {
-    resetStage('safety');
+    cancelAutomation();
+    const runId = ++runSeqRef.current;
+    activeRunIdRef.current = runId;
+    activeRunKindRef.current = 'safety';
+
+    const stagingSrc = iframeUrlForMode(false);
+    const stagingId = ++iframeIdSeqRef.current;
+
+    // Keep the current shot completely intact while the new Basket iframe mounts behind it.
+    setIframeSlots((prev) => {
+      const currentActive = prev.find((slot) => slot.role === 'active');
+      if (!currentActive) {
+        return [{ id: stagingId, src: stagingSrc, role: 'staging' }];
+      }
+      return [currentActive, { id: stagingId, src: stagingSrc, role: 'staging' }];
+    });
+
+    void prepareSafetyTransition(runId, stagingId, stagingSrc);
   }
 
-  const leftIframeSrc =
-    safetyDemo || !isLive ? '/?demo=1&clean=1&embed=1' : '/?clean=1&embed=1';
   const resolvedAsk = resolveAsk(receivedLabel);
 
   const isSafety = safetyDemo || ownerScreen === 'still';
@@ -935,28 +1262,38 @@ export function Stage() {
         ? 'Peggy stitches them into a tag.'
         : 'A few words on a calm day.';
 
-  const { scale, payoffSlotH, topSafe, safeX, headlineW, phonesZoneLeft, deckBottomGap } = metrics;
+  const {
+    isNarrow,
+    scale,
+    payoffSlotH,
+    topSafe,
+    safeX,
+    headlineW,
+    phonesZoneLeft,
+    deckBottomGap,
+  } = metrics;
   const scaledPhoneW = PHONE_W * scale;
   const scaledPhoneH = PHONE_H * scale;
-  const focusedShadow = Math.ceil(PHONE_SHADOW * scale * FOCUS_UP);
+  const focusedShadow = Math.ceil(PHONE_SHADOW * scale * (isNarrow ? 1 : FOCUS_UP));
 
   const leftFocused = focusState === 'stitch' || focusState === 'safety';
   const rightFocused = focusState === 'handoff';
+  const showRightOnNarrow = focusState === 'handoff';
 
-  const leftFactor = leftFocused ? FOCUS_UP : rightFocused ? FOCUS_DOWN : 1;
-  const rightFactor = rightFocused ? FOCUS_UP : leftFocused ? FOCUS_DOWN : 1;
+  const leftFactor = isNarrow ? 1 : leftFocused ? FOCUS_UP : rightFocused ? FOCUS_DOWN : 1;
+  const rightFactor = isNarrow ? 1 : rightFocused ? FOCUS_UP : leftFocused ? FOCUS_DOWN : 1;
 
   const shiftIn = scaledPhoneW * SHIFT_IN_RATIO;
   const shiftOut = scaledPhoneW * SHIFT_OUT_RATIO;
 
-  const leftTx = leftFocused ? shiftIn : rightFocused ? -shiftOut : 0;
-  const rightTx = rightFocused ? -shiftIn : leftFocused ? shiftOut : 0;
+  const leftTx = isNarrow ? 0 : leftFocused ? shiftIn : rightFocused ? -shiftOut : 0;
+  const rightTx = isNarrow ? 0 : rightFocused ? -shiftIn : leftFocused ? shiftOut : 0;
 
-  const leftOpacity = rightFocused ? DIM_OPACITY : 1;
-  const rightOpacity = leftFocused ? DIM_OPACITY : 1;
+  const leftOpacity = isNarrow ? (showRightOnNarrow ? 0 : 1) : rightFocused ? DIM_OPACITY : 1;
+  const rightOpacity = isNarrow ? (showRightOnNarrow ? 1 : 0) : leftFocused ? DIM_OPACITY : 1;
 
-  const leftCaptionDy = -((leftFactor - 1) * scaledPhoneH) / 2;
-  const rightCaptionDy = -((rightFactor - 1) * scaledPhoneH) / 2;
+  const leftCaptionDy = isNarrow ? 0 : -((leftFactor - 1) * scaledPhoneH) / 2;
+  const rightCaptionDy = isNarrow ? 0 : -((rightFactor - 1) * scaledPhoneH) / 2;
 
   // Keep the red connecting thread centred in the live gap between the two phone bezels.
   const leftRightEdge =
@@ -968,18 +1305,32 @@ export function Stage() {
   const threadScale = Math.min(1, Math.max(0.5, (liveGap - 16) / THREAD_SPAN));
   const threadOpacity = isSafety ? 0 : focusState === 'stitch' ? 0.45 : 1;
 
-  const arenaStyle = {
-    paddingTop: `${topSafe}px`,
-    paddingRight: `${safeX}px`,
-    paddingBottom: `${deckBottomGap}px`,
-    paddingLeft: `${phonesZoneLeft}px`,
-  };
-  const payoffSlotStyle = {
-    height: `${payoffSlotH}px`,
-    paddingLeft: `${phonesZoneLeft}px`,
-    paddingRight: `${safeX}px`,
-    paddingBottom: `${PAYOFF_BOTTOM_SAFE}px`,
-  };
+  const arenaStyle = isNarrow
+    ? {
+        paddingTop: '4px',
+        paddingRight: `${NARROW_GUTTER}px`,
+        paddingBottom: `${deckBottomGap}px`,
+        paddingLeft: `${NARROW_GUTTER}px`,
+      }
+    : {
+        paddingTop: `${topSafe}px`,
+        paddingRight: `${safeX}px`,
+        paddingBottom: `${deckBottomGap}px`,
+        paddingLeft: `${phonesZoneLeft}px`,
+      };
+  const payoffSlotStyle = isNarrow
+    ? {
+        height: `${payoffSlotH}px`,
+        paddingLeft: `${NARROW_GUTTER}px`,
+        paddingRight: `${NARROW_GUTTER}px`,
+        paddingBottom: '6px',
+      }
+    : {
+        height: `${payoffSlotH}px`,
+        paddingLeft: `${phonesZoneLeft}px`,
+        paddingRight: `${safeX}px`,
+        paddingBottom: `${PAYOFF_BOTTOM_SAFE}px`,
+      };
   const headlineStyle = {
     left: `${safeX}px`,
     width: `${headlineW}px`,
@@ -991,12 +1342,12 @@ export function Stage() {
   const leftColStyle = {
     transform: `translate3d(${leftTx.toFixed(2)}px, 0, 0)`,
     opacity: leftOpacity,
-    zIndex: leftFocused ? 2 : 1,
+    zIndex: isNarrow ? (showRightOnNarrow ? 1 : 2) : leftFocused ? 2 : 1,
   };
   const rightColStyle = {
     transform: `translate3d(${rightTx.toFixed(2)}px, 0, 0)`,
     opacity: rightOpacity,
-    zIndex: rightFocused ? 2 : 1,
+    zIndex: isNarrow ? (showRightOnNarrow ? 2 : 1) : rightFocused ? 2 : 1,
   };
   const leftCaptionStyle = {
     transform: `translate3d(0, ${leftCaptionDy.toFixed(2)}px, 0)`,
@@ -1016,20 +1367,99 @@ export function Stage() {
     opacity: threadOpacity,
   };
 
+  const leftCornerContent = (
+    <>
+      <span className="stage-demo-label" data-testid="stage-demo-label">
+        Dramatised demo
+      </span>
+      <span className="stage-mode-sep" aria-hidden="true">
+        ·
+      </span>
+      {liveSupported ? (
+        <button
+          type="button"
+          className="stage-corner-btn stage-mode-btn"
+          onClick={handleToggleMode}
+          aria-pressed={isLive}
+          data-testid="stage-mode-label"
+        >
+          {isLive ? 'Live AI' : 'Scripted'}
+        </button>
+      ) : (
+        <span className="stage-mode-label" data-testid="stage-mode-label">
+          Scripted
+        </span>
+      )}
+    </>
+  );
+
+  const rightCornerContent = (
+    <>
+      <button
+        type="button"
+        className="stage-corner-btn"
+        onClick={handleSafetyGate}
+        data-testid="stage-safety-gate-btn"
+      >
+        Safety gate
+      </button>
+      <span className="stage-mode-sep" aria-hidden="true">
+        ·
+      </span>
+      <button
+        type="button"
+        className="stage-corner-btn stage-replay-btn"
+        onClick={handleReplay}
+        data-testid="stage-replay-btn"
+      >
+        Replay
+      </button>
+    </>
+  );
+
   return (
     <div
-      className="stage-root"
+      className={isNarrow ? 'stage-root stage-root--narrow' : 'stage-root'}
       data-testid="stage-root"
       data-focus={focusState}
       data-safety={isSafety ? 'true' : 'false'}
+      data-safety-switch={safetySwitch ? 'true' : 'false'}
+      data-narrow={isNarrow ? 'true' : 'false'}
     >
       <div className="stage-layout">
+        {isNarrow && (
+          <div
+            className="stage-headline stage-headline--narrow"
+            data-testid="stage-headline"
+            data-visible="true"
+          >
+            <h1 key={storyHeadline} className="stage-headline-text">
+              {storyHeadline}
+            </h1>
+          </div>
+        )}
+
         <div className="stage-arena" style={arenaStyle}>
           <div className="stage-deck" style={{ paddingBottom: `${focusedShadow}px` }}>
             <section
-              className="stage-col"
+              className={
+                isNarrow && showRightOnNarrow
+                  ? 'stage-col stage-col--narrow-hidden'
+                  : 'stage-col'
+              }
               style={leftColStyle}
-              data-emphasis={leftFocused ? 'up' : rightFocused ? 'down' : 'normal'}
+              data-emphasis={
+                isNarrow
+                  ? showRightOnNarrow
+                    ? 'hidden'
+                    : 'normal'
+                  : leftFocused
+                    ? 'up'
+                    : rightFocused
+                      ? 'down'
+                      : 'normal'
+              }
+              aria-hidden={isNarrow && showRightOnNarrow ? true : undefined}
               aria-label={leftCaption}
             >
               <h2
@@ -1042,15 +1472,34 @@ export function Stage() {
               <div className="stage-phone-slot" style={phoneSlotStyle}>
                 <div className="stage-phone-scaler" style={leftScalerStyle}>
                   <div className="stage-phone stage-phone--left" data-testid="stage-left-phone">
-                    <iframe
-                      ref={iframeRef}
-                      key={iframeKey}
-                      src={leftIframeSrc}
-                      onLoad={handleIframeLoad}
-                      title="Kai's phone — Care Label"
-                      className="stage-iframe"
-                      data-testid="stage-left-iframe"
-                    />
+                    {iframeSlots.map((slot) => {
+                      const isActiveSlot = slot.role === 'active';
+                      return (
+                        <iframe
+                          key={slot.id}
+                          ref={(el) => {
+                            if (el) {
+                              slotElsRef.current.set(slot.id, el);
+                              if (slot.id === activeSlotIdRef.current) {
+                                iframeRef.current = el;
+                              }
+                            } else {
+                              slotElsRef.current.delete(slot.id);
+                              if (iframeRef.current && slot.id === activeSlotIdRef.current) {
+                                iframeRef.current = null;
+                              }
+                            }
+                          }}
+                          src={slot.src}
+                          onLoad={() => handleIframeLoad(slot.id)}
+                          title="Kai's phone — Care Label"
+                          className={`stage-iframe stage-iframe-layer stage-iframe-layer--${slot.role}`}
+                          data-testid={isActiveSlot ? 'stage-left-iframe' : undefined}
+                          aria-hidden={isActiveSlot ? undefined : true}
+                          tabIndex={isActiveSlot ? undefined : -1}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -1121,9 +1570,24 @@ export function Stage() {
             </div>
 
             <section
-              className="stage-col"
+              className={
+                isNarrow && !showRightOnNarrow
+                  ? 'stage-col stage-col--narrow-hidden'
+                  : 'stage-col'
+              }
               style={rightColStyle}
-              data-emphasis={rightFocused ? 'up' : leftFocused ? 'down' : 'normal'}
+              data-emphasis={
+                isNarrow
+                  ? showRightOnNarrow
+                    ? 'normal'
+                    : 'hidden'
+                  : rightFocused
+                    ? 'up'
+                    : leftFocused
+                      ? 'down'
+                      : 'normal'
+              }
+              aria-hidden={isNarrow && !showRightOnNarrow ? true : undefined}
               aria-label="Jie Wen · next lunch"
             >
               <h2
@@ -1140,7 +1604,7 @@ export function Stage() {
                       receivedLabel={receivedLabel}
                       sendCount={sendCount}
                       pulseDelayMs={HANDOFF_PULSE_MS}
-                      onReplyLanded={handleReplyLanded}
+                      onPhaseChange={handleChatPhaseChange}
                     />
                   </div>
                 </div>
@@ -1149,20 +1613,42 @@ export function Stage() {
           </div>
         </div>
 
-        <div
-          className="stage-payoff-slot"
-          style={payoffSlotStyle}
-          aria-live="polite"
-        >
-          {payoffVisible && (
+        <div className="stage-payoff-slot" style={payoffSlotStyle} aria-live="polite">
+          {payoffStage !== 'none' && (
             <figure
               key={`payoff-${sendCount}`}
               className="stage-payoff"
               data-testid="stage-payoff"
+              data-payoff-stage={payoffStage}
             >
-              <blockquote className="stage-payoff-quote" data-testid="stage-payoff-quote">
-                &ldquo;{resolvedAsk}&rdquo;
-              </blockquote>
+              <div className="stage-payoff-quote-stack">
+                <blockquote
+                  className={
+                    payoffStage === 'ask'
+                      ? 'stage-payoff-quote stage-payoff-quote--active'
+                      : 'stage-payoff-quote stage-payoff-quote--hidden'
+                  }
+                  data-testid={
+                    payoffStage === 'ask' ? 'stage-payoff-quote' : 'stage-payoff-quote-ask'
+                  }
+                  aria-hidden={payoffStage !== 'ask'}
+                >
+                  &ldquo;{resolvedAsk}&rdquo;
+                </blockquote>
+                <blockquote
+                  className={
+                    payoffStage === 'reply'
+                      ? 'stage-payoff-quote stage-payoff-quote--active'
+                      : 'stage-payoff-quote stage-payoff-quote--hidden'
+                  }
+                  data-testid={
+                    payoffStage === 'reply' ? 'stage-payoff-quote' : 'stage-payoff-quote-reply'
+                  }
+                  aria-hidden={payoffStage !== 'reply'}
+                >
+                  &ldquo;{PAYOFF_REPLY_TEXT}&rdquo;
+                </blockquote>
+              </div>
               <svg
                 className="stage-payoff-stitch"
                 width="132"
@@ -1185,105 +1671,92 @@ export function Stage() {
             </figure>
           )}
         </div>
+
+        {isNarrow && (
+          <footer className="stage-narrow-controls" data-testid="stage-narrow-controls">
+            <div className="stage-narrow-controls-left">{leftCornerContent}</div>
+            <div className="stage-narrow-controls-right">{rightCornerContent}</div>
+          </footer>
+        )}
       </div>
 
-      <div
-        className={focusState === 'stitch' ? 'stage-headline stage-headline--stitch' : 'stage-headline'}
-        style={headlineStyle}
-        data-testid="stage-headline"
-        data-visible="true"
-      >
-        <h1 key={storyHeadline} className="stage-headline-text">
-          {storyHeadline}
-        </h1>
-        {!isSafety && !handoff && focusState === 'stitch' && stitchCallout && (
-          <div
-            className="stage-callout"
-            data-testid="stage-callout"
-            aria-label={`${stitchCallout.phrase} becomes ${stitchCallout.result}`}
-          >
-            <p className="stage-callout-source" data-testid="stage-callout-source">
-              &ldquo;{stitchCallout.phrase}&rdquo;
-            </p>
-            <svg
-              className="stage-callout-stitch"
-              width="16"
-              height="36"
-              viewBox="0 0 16 36"
-              fill="none"
-              aria-hidden="true"
+      {!isNarrow && (
+        <div
+          className={
+            focusState === 'stitch' ? 'stage-headline stage-headline--stitch' : 'stage-headline'
+          }
+          style={headlineStyle}
+          data-testid="stage-headline"
+          data-visible="true"
+        >
+          <h1 key={storyHeadline} className="stage-headline-text">
+            {storyHeadline}
+          </h1>
+          {!isSafety && !handoff && focusState === 'stitch' && stitchCallout && (
+            <div
+              className="stage-callout"
+              data-testid="stage-callout"
+              data-result-revealed={calloutResultRevealed ? 'true' : 'false'}
+              aria-label={`${stitchCallout.phrase} becomes ${stitchCallout.result}`}
             >
-              <circle cx="8" cy="4" r="3" fill="#B33024" />
-              <line
-                x1="8"
-                y1="8"
-                x2="8"
-                y2="28"
-                stroke="#B33024"
-                strokeWidth="2.5"
-                strokeDasharray="5 4"
-                strokeLinecap="round"
-              />
-              <circle cx="8" cy="32" r="3" fill="#B33024" />
-            </svg>
-            <p className="stage-callout-result" data-testid="stage-callout-result">
-              {stitchCallout.result}
-            </p>
-          </div>
-        )}
-      </div>
+              <p className="stage-callout-source" data-testid="stage-callout-source">
+                &ldquo;{stitchCallout.phrase}&rdquo;
+              </p>
+              <svg
+                className="stage-callout-stitch"
+                width="16"
+                height="36"
+                viewBox="0 0 16 36"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="8" cy="4" r="3" fill="#B33024" />
+                <line
+                  x1="8"
+                  y1="8"
+                  x2="8"
+                  y2="28"
+                  stroke="#B33024"
+                  strokeWidth="2.5"
+                  strokeDasharray="5 4"
+                  strokeLinecap="round"
+                />
+                <circle cx="8" cy="32" r="3" fill="#B33024" />
+              </svg>
+              <p
+                className={
+                  calloutResultRevealed
+                    ? 'stage-callout-result stage-callout-result--revealed'
+                    : 'stage-callout-result'
+                }
+                data-testid="stage-callout-result"
+                data-revealed={calloutResultRevealed ? 'true' : 'false'}
+                aria-hidden={!calloutResultRevealed}
+              >
+                {stitchCallout.result}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
-      <div
-        className="stage-corner-left"
-        style={{ left: `${safeX}px`, bottom: `${BOTTOM_SAFE}px` }}
-      >
-        <span className="stage-demo-label" data-testid="stage-demo-label">
-          Dramatised demo
-        </span>
-        <span className="stage-mode-sep" aria-hidden="true">
-          ·
-        </span>
-        {liveSupported ? (
-          <button
-            type="button"
-            className="stage-corner-btn stage-mode-btn"
-            onClick={handleToggleMode}
-            aria-pressed={isLive}
-            data-testid="stage-mode-label"
+      {!isNarrow && (
+        <>
+          <div
+            className="stage-corner-left"
+            style={{ left: `${safeX}px`, bottom: `${BOTTOM_SAFE}px` }}
           >
-            {isLive ? 'Live AI' : 'Scripted'}
-          </button>
-        ) : (
-          <span className="stage-mode-label" data-testid="stage-mode-label">
-            Scripted
-          </span>
-        )}
-      </div>
+            {leftCornerContent}
+          </div>
 
-      <div
-        className="stage-corner-right"
-        style={{ right: `${safeX}px`, bottom: `${BOTTOM_SAFE}px` }}
-      >
-        <button
-          type="button"
-          className="stage-corner-btn"
-          onClick={handleSafetyGate}
-          data-testid="stage-safety-gate-btn"
-        >
-          Safety gate
-        </button>
-        <span className="stage-mode-sep" aria-hidden="true">
-          ·
-        </span>
-        <button
-          type="button"
-          className="stage-corner-btn stage-replay-btn"
-          onClick={handleReplay}
-          data-testid="stage-replay-btn"
-        >
-          Replay
-        </button>
-      </div>
+          <div
+            className="stage-corner-right"
+            style={{ right: `${safeX}px`, bottom: `${BOTTOM_SAFE}px` }}
+          >
+            {rightCornerContent}
+          </div>
+        </>
+      )}
     </div>
   );
 }

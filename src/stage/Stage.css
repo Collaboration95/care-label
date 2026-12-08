@@ -92,10 +92,21 @@
 
 .stage-callout-result {
   margin: 0;
+  font-family: var(--font-ui);
+  font-size: 38px;
   font-weight: 600;
+  line-height: 1.15;
   letter-spacing: -0.015em;
   color: var(--ink);
   text-wrap: balance;
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+}
+
+.stage-callout-result--revealed {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+  animation: stageCalloutResultWipe 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .stage-deck {
@@ -163,6 +174,51 @@
   background: var(--screen);
 }
 
+.stage-iframe-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.stage-iframe-layer--staging {
+  z-index: 1;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.stage-iframe-layer--active {
+  z-index: 2;
+  opacity: 1;
+}
+
+.stage-iframe-layer--exiting {
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Single simultaneous 150 ms transition when switching to the Safety gate rough-day take */
+.stage-root[data-safety-switch='true'] .stage-col {
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-root[data-safety-switch='true'] .stage-caption,
+.stage-root[data-safety-switch='true'] .stage-phone-scaler {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-root[data-safety-switch='true'] .stage-thread {
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-root[data-safety-switch='true'] .stage-headline-text {
+  animation-duration: 150ms;
+}
+
 /* Centred thin red thread connecting the two phones' midpoints */
 .stage-thread {
   width: 140px;
@@ -224,7 +280,15 @@
   animation: stagePayoffIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
 }
 
+.stage-payoff-quote-stack {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  max-width: 100%;
+}
+
 .stage-payoff-quote {
+  grid-area: 1 / 1;
   margin: 0;
   font-family: var(--font-ui);
   font-size: clamp(24px, 2.05vw, 40px);
@@ -233,6 +297,16 @@
   letter-spacing: -0.015em;
   color: var(--ink);
   text-wrap: balance;
+  transition: opacity 200ms ease;
+}
+
+.stage-payoff-quote--active {
+  opacity: 1;
+}
+
+.stage-payoff-quote--hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .stage-payoff-stitch {
@@ -304,6 +378,147 @@
 .stage-corner-btn:hover {
   color: var(--ink);
   background: var(--surface);
+}
+
+/* ==========================================================================
+   Narrow screens (< 900px) — single centred phone, 16px side gutters,
+   24px headline above, callout hidden, 44px bottom controls row in normal flow.
+   ========================================================================== */
+
+.stage-root--narrow .stage-headline--narrow {
+  position: static;
+  top: auto;
+  left: auto;
+  transform: none;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  padding: 12px 16px 4px;
+  pointer-events: none;
+}
+
+.stage-root--narrow .stage-headline--narrow .stage-headline-text {
+  font-size: 24px;
+  line-height: 1.18;
+  text-align: center;
+}
+
+.stage-root--narrow .stage-callout {
+  display: none;
+}
+
+.stage-root--narrow .stage-deck {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.stage-root--narrow .stage-col {
+  grid-area: 1 / 1;
+  gap: 6px;
+}
+
+.stage-root--narrow .stage-col--narrow-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.stage-root--narrow .stage-caption {
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.stage-root--narrow .stage-thread {
+  display: none;
+}
+
+.stage-root--narrow .stage-payoff-slot {
+  padding-top: 2px;
+  align-items: center;
+}
+
+.stage-root--narrow .stage-payoff {
+  gap: 5px;
+}
+
+.stage-root--narrow .stage-payoff-quote {
+  font-size: clamp(18px, 4.6vw, 24px);
+  line-height: 1.15;
+}
+
+.stage-root--narrow .stage-payoff-stitch {
+  width: 96px;
+  height: 8px;
+}
+
+.stage-narrow-controls {
+  flex: 0 0 44px;
+  height: 44px;
+  width: 100%;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  background: var(--page);
+  z-index: 5;
+}
+
+.stage-narrow-controls-left,
+.stage-narrow-controls-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.stage-narrow-controls .stage-demo-label,
+.stage-narrow-controls .stage-mode-label,
+.stage-narrow-controls .stage-corner-btn {
+  font-size: 14px;
+  padding: 4px 4px;
+}
+
+.stage-narrow-controls .stage-demo-label,
+.stage-narrow-controls .stage-mode-label {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.stage-narrow-controls .stage-mode-sep {
+  font-size: 13px;
+}
+
+@media (max-width: 899px) {
+  .stage-callout {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .stage-narrow-controls {
+    gap: 6px;
+  }
+
+  .stage-narrow-controls-left,
+  .stage-narrow-controls-right {
+    gap: 4px;
+  }
+
+  .stage-narrow-controls .stage-demo-label,
+  .stage-narrow-controls .stage-mode-label,
+  .stage-narrow-controls .stage-corner-btn {
+    font-size: 12.5px;
+    padding: 4px 3px;
+  }
+
+  .stage-narrow-controls .stage-demo-label,
+  .stage-narrow-controls .stage-mode-label {
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
 
 /* ==========================================================================
@@ -603,6 +818,17 @@
   }
 }
 
+@keyframes stageCalloutResultWipe {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
 @keyframes stageThreadRun {
   from {
     stroke-dashoffset: 0;
@@ -708,12 +934,15 @@
   .stage-thread,
   .stage-headline,
   .stage-headline-text,
-  .stage-callout {
+  .stage-callout,
+  .stage-payoff-quote,
+  .stage-iframe-layer--exiting {
     transition: none !important;
   }
 
   .stage-headline-text,
   .stage-callout,
+  .stage-callout-result--revealed,
   .stage-thread-line--running,
   .stage-thread-pulse,
   .stage-payoff,
@@ -724,5 +953,10 @@
   .fc-msg-in,
   .fc-payoff {
     animation: none !important;
+  }
+
+  .stage-callout-result--revealed {
+    clip-path: none !important;
+    opacity: 1 !important;
   }
 }
