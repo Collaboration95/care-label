@@ -32,3 +32,4 @@
 - HB · 23:18 · R5 judges + Sol + Astra running; live healthy. No new round.
 - R6 · 23:22 · Sol R5 7.6. Launched R6 S1 (continuous stitch: inline checking, faster sew, phrase→row highlight threads) + S2 (Stage left-margin headline, safety-gate framing, handoff pulse, 60px safe area). Astra + judges pending → S3.
 - R6 · 23:23 · Astra R5 8.0. Launched R6 S3 (private .ics, QR sheet, stacked-sheet inert, chat dedupe, Remove only when saved, print note, soft-fail wording). Deferred to R7: Stage last-exchange wording + Kai's request caption (after S2); loop-in tag line in owner's voice, drop loyalty line, inline picker reassurance (after S1).
+- R6 · 23:32 · R6 S3 merged (private .ics, QR sheet, stacked-sheet inert, chat dedupe, Remove only when saved, print note, Back to my tag). shots 15/15.
