@@ -34,6 +34,7 @@
 - **R8**: app a7d4298: slide 4 stitch screen + lit rows, slide 5 friend chat (Kai "Can, thanks. See you at lunch.", Peggy "See you at lunch."), slide 11 Peggy line, script slide 5. Recapture: `python3 pitch/tools/regen-capture.py && node pitch/tools/capture.mjs && node pitch/tools/capture-stage.mjs`; slide 5's friend phone is a crop of stage/30-chat.png (`sips -c 1540 724 --cropOffset 240 2288`).
 - **R9**: app c3351a9: slide 3 tag + YOU COULD ASK row; slide 4 stitch screen + lit rows; slide 5 back phone is screens/05-swap.png (new preview); script slide 5 "Jie Wen uses the line on the tag".
 - **R10 (01:10)**: app deploy after 6282d00: Stage chat tag now carries YOU COULD ASK; slide 5 friend phone recropped so both phones match.
+- **R11 (01:50)**: Neon audit audits/R10-audit.md → ship (doc nits fixed). Media thread notes: slides 1–3 narration trimmed (~32 words), cues re-timed to ~4:16; slide 6 loop-in line now matches the app ("If you're worried, you can ask my school counsellor."). Script block headers and the anchors "Peggy", "Want me to save", "If a ramble" are kept for the video pipeline.
 
 ## Open / for the user
 

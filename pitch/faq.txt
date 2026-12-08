@@ -58,4 +58,4 @@ One line: the person who received the invitation says so.
 
 12. Doesn't the friend become the rescuer? [A3]
 One line: no; for anything heavy the tag points to adults and services, and the friend can get help without waiting for anyone.
-  "Who I'd want looped in" starts blank and offers school counsellor, mindline 1771, or a trusted adult the owner names. "Bringing in an adult is loyalty, not snitching."
+  "Who I'd want looped in" starts blank and offers school counsellor, mindline 1771, or a trusted adult the owner names. If Kai picks one, the shared tag says, for example, "If you're worried, you can ask my school counsellor."

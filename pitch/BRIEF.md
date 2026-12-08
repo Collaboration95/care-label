@@ -30,7 +30,7 @@ Fictional characters: **Kai** (owner) and **Jie Wen** (friend, Poly FYP). Every 
    - PLEASE DON'T: "Lecture me."
    - on the preview and shared tag (app c3351a9+): YOU COULD ASK **"Want me to save you a seat again?"** (under the move) and, if Kai picks one, "If you're worried, you can ask my school counsellor."
    - check-in line "If I'm quiet much longer than usual, or you're worried, check in today and loop someone in." + fine print "A care label, not a diagnosis." + footer **"Everyday preference. Ask what helps today. Danger now? Call 995."**
-   - below the tag: WHO I'D WANT LOOPED IN, blank by default: "Bringing in an adult is loyalty, not snitching." Options in order: school counsellor · mindline 1771 · a trusted adult I name.
+   - below the tag: WHO I'D WANT LOOPED IN, blank by default (app c3351a9 dropped the "loyalty, not snitching" line; the shared tag now says "If you're worried, you can ask my school counsellor."). Options in order: school counsellor · mindline 1771 · a trusted adult I name.
    - mapping ramble → tag: "just bring bubble tea and sit" → move "Bring bubble tea and sit with me." · "don't lecture me" → please don't "Lecture me." · "if I skip lunch still ask me again lah" → keep jio-ing me "If I skip lunch, ask again." · "idk when I'm sian I just go MIA" → the reason a friend needs it
    - Peggy asks "Sound like you?" with Edit / Looks right. Edit can add WHO I'D WANT LOOPED IN (e.g. "School counsellor"), shared only if Kai ticks it.
 5. **Share** (05 / 22): "Kai's preview" → **View as Jie Wen →** (demo), **Share image** ("Friends can forward images."), More ways to share. Kai sends the tag image to Jie Wen in their private chat (9:14 pm).
@@ -145,6 +145,7 @@ Packs: v1 invent (thread) + `travel-stroke` carry as a starting point; v2 `pan-s
 ## Rounds
 
 - R0 21:55 SGT Tue: brief read, heartbeat set (20 min), live screens + driven Stage captured, spine written. Launching 4 Opus lanes.
+- R11 ~01:50 SGT: media-thread notes → script slides 1–3 trimmed (~32 words; stitch ~1:05 earlier in the TTS cut), cues re-timed (ends ~4:16); slide 6 loop-in now the app's "If you're worried, you can ask my school counsellor." (loyalty line dropped, matches app). R10 Neon audit: ship. Pushed.
 - R10 01:10 SGT: Stage chat tag now has YOU COULD ASK → slide 5 friend phone recropped (matches the preview). Pushed.
 - R9 ~00:45 SGT: app c3351a9 live → recaptured. Slide 3 tag gains the app's new row YOU COULD ASK "Want me to save you a seat again?" (bridges to slide 5); slide 4 new stitch screen (2-line move), lit rows realigned; slide 5 back phone = new preview (YOU COULD ASK row, View as Jie Wen / Share image / More ways to share); script: "Jie Wen uses the line on the tag". Pushed.
 - R8 ~00:05 SGT: app a7d4298 live → recaptured (capture.mjs regenerated via tools/regen-capture.py). Slide 4: new stitch screen (phrases underlined in the ramble), lit rows realigned. Slide 5/11 + script: Kai now replies "Can, thanks. See you at lunch."; Peggy says "See you at lunch." (was "Yes please. I'll bring the tea." / "Seat saved."). Pushed.
