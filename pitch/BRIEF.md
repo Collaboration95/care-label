@@ -145,6 +145,7 @@ Packs: v1 invent (thread) + `travel-stroke` carry as a starting point; v2 `pan-s
 ## Rounds
 
 - R0 21:55 SGT Tue: brief read, heartbeat set (20 min), live screens + driven Stage captured, spine written. Launching 4 Opus lanes.
+- R9 ~00:45 SGT: app c3351a9 live → recaptured. Slide 3 tag gains the app's new row YOU COULD ASK "Want me to save you a seat again?" (bridges to slide 5); slide 4 new stitch screen (2-line move), lit rows realigned; slide 5 back phone = new preview (YOU COULD ASK row, View as Jie Wen / Share image / More ways to share); script: "Jie Wen uses the line on the tag". Pushed.
 - R8 ~00:05 SGT: app a7d4298 live → recaptured (capture.mjs regenerated via tools/regen-capture.py). Slide 4: new stitch screen (phrases underlined in the ramble), lit rows realigned. Slide 5/11 + script: Kai now replies "Can, thanks. See you at lunch."; Peggy says "See you at lunch." (was "Yes please. I'll bring the tea." / "Seat saved."). Pushed.
 - R7 Neon audit "fix first" → applied: slide 10 Say/script now "we'd ask Impart… then run…", ribbon gains Weeks 3–4 "14-day question" (slide 10 trimmed to ≤60 words); slide 2 stray comma; slide 3 tag fine print ≥24px; slide 7 dash aligned; slide 9 card spacing; appendix "Singapore students aged 14–18", "NYC Microgrant". Pushed.
 - R6 done 23:35 SGT: screens swapped (slides 3–6 match deploy 0c0d0bc), 94.1% hero restored, slide 3's printed tag fine print drawn as SVG (part of the tag picture). Pushed.
