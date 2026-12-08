@@ -26,3 +26,4 @@
 - R4 · 23:04 · R4 A (stitch polish) + C (QR, draft restore, paper kit, loop-in row) merged; shots 15/15, 0 errors. (Turn died 23:00 on a sign-in change; resumed.)
 - R5 · 23:04 · launched R5 Z (Basket copy + privacy line, Preview my tag, no stitch replay on back, hide empty rows, footer clearance, single preview backing, uniform help rows). X, Y still running. Local audit server restarted on :8787.
 - R5 · 23:07 · R5 X merged (shared-link screening, Ask now, unnamed grammar, deriveAsk, .ics nudge, focus). shots 15/15 clean.
+- R5 · 23:08 · R5 Y merged (Stage focus layout 1.25×/0.8×, Safety gate beat). Waiting on R5 Z, then milestone deploy.
