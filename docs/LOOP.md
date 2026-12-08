@@ -55,3 +55,4 @@
 - 00:13 · Astra R8 8.5 (4/6 prior fixes landed). Fixed inline: Basket "Recordings go to OpenAI to transcribe.", "skip lunch today ya" bubble only for Kai demo, "Log another check-in". Queued after R9 B: ask line on preview + PNG (Astra 1). Shots 15/15, scan clean.
 - 00:17 · R8 eval recorded: panel 8.35 (+0.37), PS 9.1, Sol 8.6, Astra 8.5. Fixed inline: Name-on-tag safety screen (verified "kms" → still screen, "Mei" fine) + scrub allowlist. Safety 71/71, shots 15/15, scan clean.
 - 00:17 · heartbeat · 2 delegates running (R9 A, R9 B) · live health {"live":true} · no new round.
+- 00:20 · R9 B merged (active red phrase → done dotted muted, 120 ms contact, settle 3.3 s; Stage autoplay still reaches payoff). Shots 15/15, scan clean. R9 A running; launching R9 C (ask line on preview + PNG).
