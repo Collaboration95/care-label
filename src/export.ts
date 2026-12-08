@@ -1,7 +1,7 @@
 import { washIconSvgInner } from './art/WashIcon';
 import { formatHeaderTitle, formatLoopIn, splitFooter } from './components/CareTag';
 import type { CareLabel, CareSymbol } from './types';
-import { CHECK_IN, FINE_PRINT, FOOTER, LOYALTY, SYMBOL_NAMES } from './types';
+import { CHECK_IN, FINE_PRINT, FOOTER, SYMBOL_NAMES } from './types';
 
 const FONT_STACK = "'Fredoka', 'SF Pro Rounded', ui-rounded, system-ui, -apple-system, sans-serif";
 
@@ -253,37 +253,23 @@ export function tagSvgString(label: CareLabel): string {
     y += (dontLines.length - 1) * bodyLineH + 44;
   }
 
-  // 6. Optional WHO I'D WANT LOOPED IN (only when loopIn.kind !== 'none' && shareLoopIn === true)
+  // 6. Optional loop-in row in the owner's voice (only when loopIn.kind !== 'none' && shareLoopIn === true)
   if (loopInText) {
     pushDivider(y);
-    y += 50;
+    y += 52;
+    const loopInFontSize = 38;
+    const loopInLineH = 50;
+    const loopInLines = wrapText(loopInText, contentW, loopInFontSize);
     sections.push(
-      `<text x="${contentX}" y="${y}" font-family="${FONT_STACK}" font-size="30" font-weight="700" letter-spacing="2.5" fill="#5D554B">WHO I&apos;D WANT LOOPED IN</text>`,
+      renderTextLines(
+        loopInLines,
+        contentX,
+        y,
+        loopInLineH,
+        `font-family="${FONT_STACK}" font-size="${loopInFontSize}" font-weight="500" fill="#2B2620"`,
+      ),
     );
-    y += 24;
-    const badgeLines = wrapText(loopInText, contentW - 72, 36);
-    const badgeText = badgeLines[0] || loopInText;
-    const badgeLineH = 44;
-    const badgeH = badgeLines.length === 1 ? 64 : 24 + badgeLines.length * badgeLineH;
-    const maxLinePx = Math.max(...badgeLines.map((l) => measureApproxPx(l, 36)));
-    const badgeW = Math.min(contentW, Math.max(240, Math.ceil(maxLinePx) + 72));
-    sections.push(
-      `<rect x="${contentX}" y="${y}" width="${badgeW}" height="${badgeH}" rx="32" fill="#EFE7D6" stroke="#2B2620" stroke-width="4" />`,
-      badgeLines.length === 1
-        ? `<text x="${contentX + badgeW / 2}" y="${y + 44}" text-anchor="middle" font-family="${FONT_STACK}" font-size="36" font-weight="700" fill="#2B2620">${escapeXml(badgeText)}</text>`
-        : renderTextLines(
-            badgeLines,
-            contentX + 36,
-            y + 46,
-            badgeLineH,
-            `font-family="${FONT_STACK}" font-size="36" font-weight="700" fill="#2B2620"`,
-          ),
-    );
-    y += badgeH + 34;
-    sections.push(
-      `<text x="${contentX}" y="${y}" font-family="${FONT_STACK}" font-size="27" font-weight="500" fill="#5D554B">${escapeXml(LOYALTY)}</text>`,
-    );
-    y += 38;
+    y += (loopInLines.length - 1) * loopInLineH + 44;
   }
 
   // 7. Footer: CHECK_IN + FINE_PRINT + 2-line FOOTER (40px lead + 48px bold 995 line)

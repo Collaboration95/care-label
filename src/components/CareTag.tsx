@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { WashIcon } from '../art/WashIcon';
 import type { CareLabel, CareSymbol, LoopIn } from '../types';
-import { CHECK_IN, FINE_PRINT, FOOTER, LOYALTY, SYMBOL_NAMES } from '../types';
+import { CHECK_IN, FINE_PRINT, FOOTER, SYMBOL_NAMES } from '../types';
 import './CareTag.css';
 
 export interface CareTagProps {
@@ -327,16 +327,21 @@ function buildNoteSegments(ramble: string, phrases: Map<RowId, PhraseMatch>): No
   return segments;
 }
 
-export function formatLoopIn(loopIn: LoopIn): string | null {
+export function formatLoopIn(loopIn: LoopIn | null | undefined): string | null {
+  if (!loopIn) return null;
   switch (loopIn.kind) {
     case 'none':
       return null;
     case 'counsellor':
-      return 'School counsellor';
+      return "If you're worried, you can ask my school counsellor.";
     case 'mindline':
-      return 'mindline 1771';
-    case 'adult':
-      return loopIn.name.trim() || 'Trusted adult';
+      return "If you're worried, you can reach out to mindline 1771.";
+    case 'adult': {
+      const clean = loopIn.name.trim().replace(/\.+$/, '');
+      return clean
+        ? `If you're worried, you can ask ${clean}.`
+        : "If you're worried, you can ask a trusted adult.";
+    }
   }
 }
 
@@ -891,9 +896,17 @@ export function CareTag({
               {/* Header: "{OWNER}'S CARE LABEL" (or "MY CARE LABEL"); plain name at mini size */}
               <header className="care-tag__head">
                 <div className="care-tag__head-content">
-                  <span className="care-tag__owner">
-                    {size === 'mini' ? ownerDisplay : headerTitle}
-                  </span>
+                  {size === 'mini' ? (
+                    <span className="care-tag__owner">{ownerDisplay}</span>
+                  ) : (
+                    <h2
+                      className="care-tag__owner"
+                      tabIndex={size === 'full' ? -1 : undefined}
+                      data-testid={size === 'full' ? 'care-tag-heading' : undefined}
+                    >
+                      {headerTitle}
+                    </h2>
+                  )}
                 </div>
                 {isFullStitch && <SewUnderline />}
               </header>
@@ -959,11 +972,10 @@ export function CareTag({
                     <div
                       className="care-tag__row care-tag__row--loopin"
                       style={rowStyle(2.02)}
+                      data-testid="care-tag-loopin"
                     >
                       <div className="care-tag__row-inner">
-                        <span className="care-tag__k">Who I&apos;d want looped in</span>
-                        <span className="care-tag__loopin-val">{loopInText}</span>
-                        {size === 'full' && <span className="care-tag__k-note">{LOYALTY}</span>}
+                        <p className="care-tag__loopin">{loopInText}</p>
                       </div>
                       {isFullStitch && <SewUnderline />}
                     </div>

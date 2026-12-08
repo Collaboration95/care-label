@@ -25,12 +25,26 @@ export function StillScreen({
 }: StillScreenProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const lastOpenModeRef = useRef<StillMode>(mode);
+  if (open) {
+    lastOpenModeRef.current = mode;
+  }
 
   useModalDialog({
     open,
     containerRef,
     initialFocusRef: headingRef,
-    getReturnFocus,
+    getReturnFocus: () => {
+      const fromProp = getReturnFocus?.() ?? null;
+      if (fromProp) return fromProp;
+      if (lastOpenModeRef.current === 'soft') {
+        return (
+          document.querySelector<HTMLElement>('.screen-stitch [data-testid="care-tag-heading"]') ??
+          document.querySelector<HTMLElement>('.screen-stitch h1')
+        );
+      }
+      return null;
+    },
     onClose: onBack,
   });
 

@@ -3,6 +3,7 @@ import { Peggy } from '../art/Peggy';
 import { WashIcon } from '../art/WashIcon';
 import { CareTag } from '../components/CareTag';
 import { ModalPortal, useModalDialog } from '../components/ModalContext';
+import { lastScrubCount } from '../llm';
 import { toShareableLabel } from '../share';
 import type { CareLabel, CareSymbol, LoopIn } from '../types';
 import { SYMBOL_NAMES } from '../types';
@@ -180,6 +181,7 @@ export function StitchScreen({
   const headline = isVibes ? 'Ready-made tag' : 'Sound like you?';
   const previewLabel = toShareableLabel(label);
   const hasLoopChoice = label.loopIn.kind !== 'none';
+  const showNamesNote = !gating && label.source === 'ramble' && lastScrubCount() > 0;
 
   return (
     <section className="screen screen-stitch" aria-label="Stitch care label" data-testid="screen-stitch">
@@ -206,10 +208,18 @@ export function StitchScreen({
               Checking…
             </span>
           ) : (
-            <h1 className="screen-headline">{headline}</h1>
+            <h1 className="screen-headline" tabIndex={-1}>
+              {headline}
+            </h1>
           )}
         </div>
       </div>
+
+      {showNamesNote && (
+        <p className="stitch-privacy-note" data-testid="names-scrubbed-note">
+          Names stay on your phone.
+        </p>
+      )}
 
       <div className="care-tag-slot" data-stitched={stitched ? 'true' : 'false'}>
         <CareTag
@@ -264,6 +274,10 @@ export function StitchScreen({
             A trusted adult
           </button>
         </div>
+
+        <p className="stitch-loop-reassure" data-testid="stitch-loop-reassure">
+          Choosing someone here won&apos;t contact them.
+        </p>
 
         {hasLoopChoice && (
           <label

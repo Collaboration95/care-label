@@ -246,6 +246,7 @@
 }
 
 .care-tag__owner {
+  margin: 0;
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -398,14 +399,6 @@
   line-height: 1.2;
 }
 
-.care-tag__k-note {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--ct-muted);
-  line-height: 1.28;
-  margin-top: 2px;
-}
-
 .care-tag__v {
   margin: 0;
   font-size: 14.5px;
@@ -414,16 +407,11 @@
   color: var(--ct-ink);
 }
 
-.care-tag__loopin-val {
-  display: inline-block;
-  align-self: flex-start;
-  margin-top: 2px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--ct-linen);
-  border: 1.5px solid var(--ct-ink);
-  font-size: 13px;
-  font-weight: 600;
+.care-tag__loopin {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.34;
   color: var(--ct-ink);
 }
 
@@ -431,18 +419,32 @@
   font-size: 10.5px;
 }
 
-.care-tag-stage[data-size='chat'] .care-tag__k-note {
-  display: none;
-}
-
 .care-tag-stage[data-size='chat'] .care-tag__v {
   font-size: 13.5px;
   line-height: 1.3;
 }
 
-.care-tag-stage[data-size='chat'] .care-tag__loopin-val {
-  font-size: 12px;
-  padding: 2px 9px;
+.care-tag-stage[data-size='chat'] .care-tag__loopin {
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+/* StitchScreen quiet helper notes (picker reassurance & privacy note) */
+.stitch-loop-reassure {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--muted, #575046);
+}
+
+.stitch-privacy-note {
+  margin: -2px 0 0;
+  padding-left: 12px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--muted, #575046);
 }
 
 /* Short red running-stitch underline used during row stitch-in */
