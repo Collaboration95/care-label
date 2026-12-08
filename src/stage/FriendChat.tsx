@@ -3,23 +3,42 @@ import { Peggy } from '../art/Peggy';
 import { CareTag } from '../components/CareTag';
 import type { CareLabel } from '../types';
 
+export const DEFAULT_ASK = 'Want me to save you a seat again?';
+
+export function resolveAsk(label: CareLabel | null): string {
+  const trimmed = label?.ask?.trim();
+  return trimmed && trimmed.length > 0 ? trimmed : DEFAULT_ASK;
+}
+
 export interface FriendChatProps {
   receivedLabel: CareLabel | null;
   sendCount: number;
+  onReplyLanded?: (landed: boolean) => void;
 }
 
 // 0: history only
 // 1: sticker dropped in
 // 2: "Next day · 12:05" divider + Jie Wen typing dots
-// 3: Jie Wen sends "Want me to save you a seat again?"
-// 4: Kai replies "Yes please. I'll bring the tea."
-// 5: Peggy (nod, 72px) pops in under the chat with "Seat saved."
+// 3: Jie Wen sends receivedLabel.ask (or DEFAULT_ASK)
+// 4: Kai replies ("Yes please. I'll bring the tea." if ask mentions a seat, else "Yes please.")
+// 5: Peggy (nod, 72px) pops in under the chat
 type ChatPhase = 0 | 1 | 2 | 3 | 4 | 5;
 
-export function FriendChat({ receivedLabel, sendCount }: FriendChatProps) {
+export function FriendChat({ receivedLabel, sendCount, onReplyLanded }: FriendChatProps) {
   const [phase, setPhase] = useState<ChatPhase>(0);
   const messagesRef = useRef<HTMLDivElement>(null);
   const stickerRef = useRef<HTMLDivElement>(null);
+  const onReplyLandedRef = useRef(onReplyLanded);
+  onReplyLandedRef.current = onReplyLanded;
+
+  const askText = resolveAsk(receivedLabel);
+  const mentionsSeat = /\bseats?\b/i.test(askText);
+  const kaiReply = mentionsSeat ? "Yes please. I'll bring the tea." : 'Yes please.';
+  const payoffTrayText = mentionsSeat ? 'Seat saved.' : 'Checked in.';
+
+  useEffect(() => {
+    onReplyLandedRef.current?.(phase >= 4);
+  }, [phase]);
 
   useEffect(() => {
     if (!receivedLabel || sendCount === 0) {
@@ -156,14 +175,14 @@ export function FriendChat({ receivedLabel, sendCount }: FriendChatProps) {
 
         {phase >= 3 && (
           <div className="fc-bubble fc-out fc-msg-in" data-testid="chat-jiewen-invite">
-            <p className="fc-text">Want me to save you a seat again?</p>
+            <p className="fc-text">{askText}</p>
             <span className="fc-meta">12:05 ✓✓</span>
           </div>
         )}
 
         {phase >= 4 && (
           <div className="fc-bubble fc-in fc-msg-in" data-testid="chat-kai-reply">
-            <p className="fc-text">Yes please. I&apos;ll bring the tea.</p>
+            <p className="fc-text">{kaiReply}</p>
             <span className="fc-meta">12:06</span>
           </div>
         )}
@@ -172,7 +191,7 @@ export function FriendChat({ receivedLabel, sendCount }: FriendChatProps) {
       {phase >= 5 ? (
         <footer className="fc-payoff" data-testid="chat-peggy-payoff">
           <Peggy pose="nod" size={72} />
-          <p className="fc-payoff-text">Seat saved.</p>
+          <p className="fc-payoff-text">{payoffTrayText}</p>
         </footer>
       ) : (
         <div className="fc-composer" aria-hidden="true">
