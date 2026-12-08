@@ -6,13 +6,13 @@
 
 When a friend goes quiet, you want to show up without guessing wrong. Make a cotton laundry tag on a calm day and share the image straight into chat.
 
-[**Live app ↗**](https://care-label.54-251-104-130.sslip.io/) · [**Slides ↗**](media/deck.pdf) · [**Video ↗**](media/)
+[**Live app ↗**](https://care-label.54-251-104-130.sslip.io/) · [**Slides ↗**](media/deck.pdf) · [**Pitch video ↗**](media/care-label-presentation.mp4) · [**Demo ↗**](media/care-label-demo.mp4) · [**Walkthrough ↗**](media/care-label-walkthrough.mp4)
 
 ![Care Label Stage view: Kai stitches and shares a care label on the left; Jie Wen reads it in chat and offers to save a seat on the right](docs/images/hero.png)
 
 ## How it works
 
-1. **Ramble or pick Just vibes.** Type or record what helps when you are low, pick the offline *Just vibes* preset with no disclosure pressure, or pass privately.
+1. **Ramble or pick a ready-made tag.** Type or record what helps when you are low, pick an offline ready-made tag with no writing needed, or pass privately.
 2. **Peggy stitches your words.** After the safety check passes, Peggy stitches your ramble into a cotton tag with three care icons (*Just Listen*, *Help Me Sort*, *Distract Me*), a *Keep jio-ing me* line, and a *Please don't* line.
 3. **Approve and share the image.** Edit any line, optionally name who you would want looped in if things get heavy, and send the exported PNG straight into WhatsApp or Telegram.
 4. **A friend reads it and offers the move.** Friends can read the image right in chat, or save it to an optional *Clothesline* to open a *Move card* with one offer in your words.
