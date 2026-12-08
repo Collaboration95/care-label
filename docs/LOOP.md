@@ -58,3 +58,4 @@
 - 00:20 · R9 B merged (active red phrase → done dotted muted, 120 ms contact, settle 3.3 s; Stage autoplay still reaches payoff). Shots 15/15, scan clean. R9 A running; launching R9 C (ask line on preview + PNG).
 - 00:27 · R9 A merged (callout result reveals on move-row contact, payoff cross-fades to "See you at lunch." + still hold, no blank-phone safety switch, <900 px one-phone layout). Re-verified on merged build with R9 B: autoplay payoff, safety, 0 errors. R9 C running.
 - 00:28 · R9 C merged ("YOU COULD ASK" row on preview + PNG). Shots 15/15, scan clean. DEPLOY main@c3351a9 (all R9 live). R9 eval next.
+- 00:34 · Sol R9 9.0, Astra R9 9.0. Fixed inline: Stage received tag shows YOU COULD ASK (Sol 1, slides mismatch), recording disclosure moved to field note (Astra 2), heading focus skips when an input has focus (Astra 3). Shots 15/15, scan clean. Panel running.
