@@ -40,3 +40,4 @@
 - 23:41 · R6 S1 merged (inline checking, 2.8 s continuous sew, phrase→row threads) + R7 P merged (name on tag, content-hash saves, deriveAsk, paper loop-in, scrubNames). shots.mjs IDs updated. Build, safety 71/71, shots 15/15, scan clean. R7 Q running.
 - 23:42 · R7 R launched (owner-voice loop-in row, drop loyalty from tag, picker reassurance, names note, soft-fail focus) + R7 eval launched on localhost:8787 (Neon panel, Sol, Astra). R7 Q running.
 - 23:47 · R7 Q merged (visible safety typing, Scripted/Live toggle, "Can, thanks. See you at lunch.", payoff centred under phones). Astra 8.1, Sol 7.8. Build, shots 15/15, scan clean. R7 R + panel running.
+- 23:47 · R8 A (Stage auto-play take + phrase→row callout) + R8 C (name carry-through, preview actions, Basket AI line) launched. Queued after R7 R: stitch thread beats + "Checking safety…" in tag (Sol 1,4), soft-fail recovery layout (Sol 6, Astra 4), ask line on preview/PNG (Astra 1).
