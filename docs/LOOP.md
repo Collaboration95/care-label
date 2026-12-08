@@ -74,3 +74,4 @@
 - 01:10 · media/SHOTLIST.md locked (from Neon plan; Stage in-app focus kept, no edit zoom). Opus Media A (demo pipeline: Stage capture, cards, ElevenLabs music) + Media B (walkthrough pipeline) launched in shared checkout; scripts re-run on the 06:30 build. R11 panel running.
 - 01:15 · R11 eval recorded: panel 8.90 (+0.10), PS 9.4. Fixed inline: Back to draft after Edit/name risk returns to tag/preview (verified). Safety 71/71, shots 15/15, scan clean. Media A/B running.
 - 01:17 · heartbeat · 2 delegates running (Media A, Media B) · live health {"live":true} · no new round.
+- 01:22 · Media A done: media/care-label-demo.mp4 (37.5 s, 2.4 MB, safety beat silent -91 dB). Added Stage ?record=1 (hides Safety gate/Replay, plain "Scripted") and re-captured. Music kept at media/music.mp3. Re-run: scripts/media/build-demo.sh. Media B running.
