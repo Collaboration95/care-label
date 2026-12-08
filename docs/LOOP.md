@@ -61,3 +61,4 @@
 - 00:34 · Sol R9 9.0, Astra R9 9.0. Fixed inline: Stage received tag shows YOU COULD ASK (Sol 1, slides mismatch), recording disclosure moved to field note (Astra 2), heading focus skips when an input has focus (Astra 3). Shots 15/15, scan clean. Panel running.
 - 00:34 · R10 A launched (Stage preview beat headline "Kai checks what Jie Wen will see.", pressed share button, clean safety cut). Panel R9 running.
 - 00:37 · heartbeat · 2 delegates running (R10 A, R9 panel) · live health {"live":true} · no new round.
+- 00:37 · R9 eval recorded: panel 8.59 (+0.24), PS 9.2, Sol 9.0, Astra 9.0. R10 B launched (editable ask, friend-view ask row, share hang). Koufu etc. allowlisted inline. R10 A running.

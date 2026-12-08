@@ -85,3 +85,16 @@ Judges: NYC 8.47 · counsellor 8.18 · AI founder 8.27 · funder 8.04 · poly st
 **Next plan (R9 in flight)**
 - R9 A Stage: callout result revealed on thread contact (38 px wipe), payoff caption → "See you at lunch." + 2.5 s hold, no blank-phone frame on Safety gate, <900 px one-phone layout. R9 B: active vs done source phrases, 120 ms contact.
 - After R9 B: suggested reply on the preview and in the PNG (Astra 1). Done inline: recording disclosure, Kai-only chat bubble, "Log another check-in".
+
+## Round 9 (01:05 Wed) · panel 8.59 / 10 (+0.24) · PS 9.2 · Sol 9.0 · Astra 9.0
+Judges: NYC 8.71 · counsellor 8.52 · AI founder 8.52 · funder 8.27 · poly student 8.92. Evaluated main@c3351a9 on localhost:8787 plus one live stitch (6.9 s; "iced Milo" kept). Name-on-tag safety hole closed ("kms", "k.m.s" → still screen). Deployed main@c3351a9.
+
+**Top 3 weaknesses**
+1. The "You could ask" opener is baked into the PNG but can't be edited; friend chat view omits it.
+2. Desktop "Share image" can hang (navigator.share never resolves) and lock Save image.
+3. "Koufu" scrubbed to [name] (fixed inline: SG food-court/chain allowlist); check-in recency only on the Move card.
+Pitch-only gaps: primary youth quotes, validated outcome proxy, named pilot partner.
+
+**Next plan (R10 in flight)**
+- R10 A Stage preview beat ("Kai checks what Jie Wen will see."), pressed share button, clean safety cut. R10 B editable ask in Edit sheet, ask row in Jie Wen's view, share timeout + desktop Download tag.
+- Done inline after Sol/Astra R9: Stage received tag shows YOU COULD ASK, recording disclosure beside the field, heading focus no longer steals a typed name.
