@@ -14,3 +14,4 @@
 - Process · 21:54 Tue · switched to local-first loop (D4): audits on localhost, deploy only at milestones + ~06:30, final live UAT.
 - HB · 21:57 Tue · Tag-fix running; starting README/architecture slice in parallel.
 - R2 · 22:04 Tue · README + docs/architecture.html + hero/phone/architecture PNGs merged.
+- HB · 22:17 Tue · Tag-fix still running (only open slice); R2 audits + judges start when it lands.
