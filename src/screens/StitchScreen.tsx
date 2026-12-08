@@ -48,10 +48,13 @@ export function StitchScreen({
   const [askDraft, setAskDraft] = useState(() =>
     label.ask?.trim() ? label.ask : deriveAsk(label),
   );
+  const [editHasMoreBelow, setEditHasMoreBelow] = useState(false);
   const stitchRunIdRef = useRef(stitchRunId);
   stitchRunIdRef.current = stitchRunId;
   const fallbackTimerRef = useRef<number | null>(null);
   const editSheetRef = useRef<HTMLElement>(null);
+  const editBodyRef = useRef<HTMLDivElement>(null);
+  const editFooterRef = useRef<HTMLDivElement>(null);
   const editHeadingRef = useRef<HTMLHeadingElement>(null);
   const editBtnRef = useRef<HTMLButtonElement>(null);
   const consentCheckRef = useRef<HTMLLabelElement>(null);
@@ -74,6 +77,46 @@ export function StitchScreen({
     wasEditingRef.current = editing;
   }, [editing]);
 
+  const updateEditScrollCue = useCallback(() => {
+    const body = editBodyRef.current;
+    const footer = editFooterRef.current;
+    if (!body) {
+      setEditHasMoreBelow(false);
+      return;
+    }
+    const lastChild = body.lastElementChild as HTMLElement | null;
+    if (lastChild && footer) {
+      const lastRect = lastChild.getBoundingClientRect();
+      const footerRect = footer.getBoundingClientRect();
+      setEditHasMoreBelow(lastRect.bottom > footerRect.top + 2);
+      return;
+    }
+    setEditHasMoreBelow(body.scrollHeight - body.scrollTop - body.clientHeight > 2);
+  }, []);
+
+  useEffect(() => {
+    if (!editing) {
+      setEditHasMoreBelow(false);
+      return;
+    }
+    const rafId = window.requestAnimationFrame(updateEditScrollCue);
+    window.addEventListener('resize', updateEditScrollCue);
+    const body = editBodyRef.current;
+    const ro =
+      typeof ResizeObserver !== 'undefined' && body
+        ? new ResizeObserver(() => updateEditScrollCue())
+        : null;
+    if (ro && body) {
+      ro.observe(body);
+      if (body.lastElementChild) ro.observe(body.lastElementChild);
+    }
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', updateEditScrollCue);
+      ro?.disconnect();
+    };
+  }, [editing, label.loopIn.kind, label.move, label.jio, updateEditScrollCue]);
+
   useEffect(() => {
     if (
       editing &&
@@ -82,10 +125,11 @@ export function StitchScreen({
     ) {
       window.requestAnimationFrame(() => {
         consentCheckRef.current?.scrollIntoView({ block: 'nearest' });
+        updateEditScrollCue();
       });
     }
     prevLoopKindRef.current = label.loopIn.kind;
-  }, [editing, label.loopIn.kind]);
+  }, [editing, label.loopIn.kind, updateEditScrollCue]);
 
   const handleStitched = useCallback(() => {
     if (fallbackTimerRef.current !== null) {
@@ -393,7 +437,11 @@ export function StitchScreen({
               </button>
             </div>
 
-            <div className="edit-sheet-body">
+            <div
+              ref={editBodyRef}
+              className="edit-sheet-body"
+              onScroll={updateEditScrollCue}
+            >
               <div className="edit-field">
                 <label htmlFor="edit-owner">Name on tag</label>
                 <input
@@ -433,7 +481,7 @@ export function StitchScreen({
                 <label htmlFor="edit-move">What helps</label>
                 <textarea
                   id="edit-move"
-                  rows={2}
+                  rows={1}
                   maxLength={120}
                   value={label.move}
                   onChange={(e) => onChange({ ...label, move: e.target.value })}
@@ -445,7 +493,7 @@ export function StitchScreen({
                 <label htmlFor="edit-jio">Keep jio-ing me</label>
                 <textarea
                   id="edit-jio"
-                  rows={2}
+                  rows={1}
                   maxLength={120}
                   value={label.jio}
                   onChange={(e) => onChange({ ...label, jio: e.target.value })}
@@ -567,17 +615,23 @@ export function StitchScreen({
               </div>
             </div>
 
-            <button
-              type="button"
-              className="btn btn-primary btn-full"
-              onClick={() => {
-                setEditing(false);
-                onEditDone?.(label);
-              }}
-              data-testid="edit-done"
+            <div
+              ref={editFooterRef}
+              className={`edit-sheet-footer${editHasMoreBelow ? ' has-more-below' : ''}`}
+              data-testid="edit-footer"
             >
-              Done
-            </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-full"
+                onClick={() => {
+                  setEditing(false);
+                  onEditDone?.(label);
+                }}
+                data-testid="edit-done"
+              >
+                Done
+              </button>
+            </div>
           </aside>
         </div>
       </ModalPortal>
