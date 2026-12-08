@@ -20,3 +20,4 @@
 - HB · 22:37 Tue · running: R3 F1, R3 F2, Stage scale, Tag-fix (deadline 22:45). No new round.
 - R3 · 22:39 Tue · Stage projector scale merged (phones ~958px tall at 1080p).
 - R3 · 22:49 Tue · Tag-fix cancelled at deadline; its worktree edits salvaged + verified (header, chosen symbols, CHECK_IN, 2-line 995 footer, ramble→row threads). F1 + F2 merged; ramble + clothesline link wired. shots 15/15, 0 errors.
+- R4 · 22:50 Tue · launched R4 A (stitch polish), B (Stage live toggle + payoff caption), C (QR, draft restore, paper-kit print, loop-in row); R3 eval (Neon judges, Sol, Astra) running on localhost:8787.
