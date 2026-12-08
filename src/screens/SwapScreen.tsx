@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CareTag } from '../components/CareTag';
 import { labelToPng } from '../export';
+import { possessive } from '../names';
 import { buildShareUrl, toShareableLabel } from '../share';
 import type { CareLabel } from '../types';
 
@@ -36,8 +37,13 @@ export function SwapScreen({
   const [shared, setShared] = useState(false);
   const [note, setNote] = useState('');
 
+  const isEmbed =
+    embed ||
+    (typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('embed') === '1');
   const shareableLabel = toShareableLabel(label);
   const ownerDisplay = shareableLabel.owner.trim() || 'Me';
+  const ownerPossessive = possessive(shareableLabel.owner);
   const slug =
     ownerDisplay
       .toLowerCase()
@@ -50,14 +56,13 @@ export function SwapScreen({
     setNote('');
     try {
       const isInIframe = typeof window !== 'undefined' && window.parent !== window;
-      if (embed || isInIframe) {
+      if (isEmbed || isInIframe) {
         window.parent.postMessage(
           { type: 'care-label:sent', label: shareableLabel },
           window.location.origin,
         );
-        if (embed) {
+        if (isEmbed) {
           setShared(true);
-          setNote('Shared.');
           return;
         }
       }
@@ -74,7 +79,7 @@ export function SwapScreen({
         try {
           await navigator.share({
             files: [file],
-            title: `${ownerDisplay}'s Care Label`,
+            title: `${ownerPossessive} Care Label`,
           });
           setShared(true);
           setNote('Shared.');
@@ -151,7 +156,7 @@ export function SwapScreen({
         </button>
       </div>
 
-      <h1 className="screen-headline">{ownerDisplay}&apos;s preview</h1>
+      <h1 className="screen-headline">{ownerPossessive} preview</h1>
 
       <div className="swap-preview-wrap" data-testid="swap-preview">
         <div className="swap-preview-bubble">
@@ -163,12 +168,16 @@ export function SwapScreen({
         <div className="swap-share-block">
           <button
             type="button"
-            className="btn btn-primary btn-full"
+            className={`btn btn-full ${isEmbed && shared ? 'btn-done' : 'btn-primary'}`}
             disabled={busy}
             onClick={handleShareLabel}
             data-testid="share-label-btn"
           >
-            Share label
+            {isEmbed
+              ? shared
+                ? "Shown on Jie Wen's phone ✓"
+                : "Show on Jie Wen's phone"
+              : 'Share label'}
           </button>
           <p className="honest-note">Friends can forward images.</p>
         </div>
@@ -210,30 +219,31 @@ export function SwapScreen({
           </p>
         )}
 
-        {scripted ? (
-          <button
-            type="button"
-            className="btn btn-full swap-friend-btn"
-            onClick={onViewAsFriend}
-            data-testid="view-as-friend-btn"
-          >
-            View as Jie Wen →
-          </button>
-        ) : (
-          shared && (
-            <div className="swap-live-done" data-testid="swap-live-done">
-              <span className="swap-live-status">Shared.</span>
-              <button
-                type="button"
-                className="plain-link-btn"
-                onClick={onSeeClothesline}
-                data-testid="see-clothesline-btn"
-              >
-                See your clothesline
-              </button>
-            </div>
-          )
-        )}
+        {!isEmbed &&
+          (scripted ? (
+            <button
+              type="button"
+              className="btn btn-full swap-friend-btn"
+              onClick={onViewAsFriend}
+              data-testid="view-as-friend-btn"
+            >
+              View as Jie Wen →
+            </button>
+          ) : (
+            shared && (
+              <div className="swap-live-done" data-testid="swap-live-done">
+                <span className="swap-live-status">Shared.</span>
+                <button
+                  type="button"
+                  className="plain-link-btn"
+                  onClick={onSeeClothesline}
+                  data-testid="see-clothesline-btn"
+                >
+                  See your clothesline
+                </button>
+              </div>
+            )
+          ))}
       </div>
 
       <div className="print-only-tag" aria-hidden="true">

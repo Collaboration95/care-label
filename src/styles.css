@@ -553,6 +553,11 @@ textarea:focus-visible {
   color: var(--ink);
 }
 
+.voice-pill {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .voice-pill.is-rec {
   background: var(--red-soft);
   border-color: var(--red);
@@ -560,11 +565,17 @@ textarea:focus-visible {
   box-shadow: 0 2px 0 var(--red);
 }
 
+.play-tri {
+  display: block;
+  flex: 0 0 auto;
+}
+
 .rec-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: currentColor;
+  flex: 0 0 auto;
 }
 
 .ramble-input {
@@ -638,9 +649,10 @@ textarea:focus-visible {
 }
 
 .vibes-title {
-  font-size: 18px;
+  font-size: 16.5px;
   font-weight: 700;
   color: var(--ink);
+  line-height: 1.2;
 }
 
 .vibes-icons {
@@ -648,6 +660,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 8px;
   color: var(--red);
+  flex: 0 0 auto;
 }
 
 .pass-row {
@@ -655,6 +668,19 @@ textarea:focus-visible {
   flex-direction: column;
   align-items: center;
   gap: 2px;
+}
+
+.pass-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.basket-clothesline-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .pass-note {
@@ -841,8 +867,24 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: 8px;
+  padding-top: 10px;
   border-top: 1.5px dashed var(--line);
+}
+
+.edit-loop-heading {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.edit-loop-helper {
+  margin: -2px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.3;
 }
 
 .loyalty-line {

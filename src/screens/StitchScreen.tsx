@@ -5,7 +5,7 @@ import { CareTag, type CareTagProps } from '../components/CareTag';
 import { ModalPortal, useModalDialog } from '../components/ModalContext';
 import { toShareableLabel } from '../share';
 import type { CareLabel, CareSymbol, LoopIn } from '../types';
-import { LOYALTY, SYMBOL_NAMES } from '../types';
+import { SYMBOL_NAMES } from '../types';
 
 const ALL_SYMBOLS: CareSymbol[] = ['listen', 'sort', 'distract'];
 
@@ -39,6 +39,10 @@ export function StitchScreen({
   const fallbackTimerRef = useRef<number | null>(null);
   const editSheetRef = useRef<HTMLElement>(null);
   const editHeadingRef = useRef<HTMLHeadingElement>(null);
+  const editBtnRef = useRef<HTMLButtonElement>(null);
+  const consentCheckRef = useRef<HTMLLabelElement>(null);
+  const wasEditingRef = useRef(false);
+  const prevLoopKindRef = useRef<LoopIn['kind']>(label.loopIn.kind);
 
   useModalDialog({
     open: editing,
@@ -46,6 +50,28 @@ export function StitchScreen({
     initialFocusRef: editHeadingRef,
     onClose: () => setEditing(false),
   });
+
+  useEffect(() => {
+    if (wasEditingRef.current && !editing) {
+      window.setTimeout(() => {
+        editBtnRef.current?.focus({ preventScroll: true });
+      }, 0);
+    }
+    wasEditingRef.current = editing;
+  }, [editing]);
+
+  useEffect(() => {
+    if (
+      editing &&
+      label.loopIn.kind !== 'none' &&
+      prevLoopKindRef.current !== label.loopIn.kind
+    ) {
+      window.requestAnimationFrame(() => {
+        consentCheckRef.current?.scrollIntoView({ block: 'nearest' });
+      });
+    }
+    prevLoopKindRef.current = label.loopIn.kind;
+  }, [editing, label.loopIn.kind]);
 
   const handleStitched = useCallback(() => {
     if (fallbackTimerRef.current !== null) {
@@ -116,7 +142,7 @@ export function StitchScreen({
     onChange({
       ...label,
       loopIn: nextLoop,
-      shareLoopIn: label.loopIn.kind === 'none' ? false : Boolean(label.shareLoopIn),
+      shareLoopIn: false,
     });
   }
 
@@ -158,6 +184,7 @@ export function StitchScreen({
         data-testid={stitched ? 'stitch-controls' : 'stitch-controls-pending'}
       >
         <button
+          ref={editBtnRef}
           type="button"
           className="btn"
           disabled={!stitched}
@@ -285,9 +312,15 @@ export function StitchScreen({
               </div>
 
               <div className="edit-loop-section">
-                <span className="edit-field-label">Loop someone in</span>
-                <p className="loyalty-line">{LOYALTY}</p>
-                <div className="loop-chips" role="group" aria-label="Loop someone in">
+                <h3 className="edit-loop-heading">Who could a friend ask for help?</h3>
+                <p className="edit-loop-helper">
+                  Optional. Choosing someone here won&apos;t contact them.
+                </p>
+                <div
+                  className="loop-chips"
+                  role="group"
+                  aria-label="Who could a friend ask for help?"
+                >
                   <button
                     type="button"
                     className={`chip${label.loopIn.kind === 'counsellor' ? ' is-picked' : ''}`}
@@ -326,6 +359,24 @@ export function StitchScreen({
                   </button>
                 </div>
 
+                {hasLoopChoice && (
+                  <label
+                    ref={consentCheckRef}
+                    className="consent-check"
+                    data-testid="share-loopin-label"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(label.shareLoopIn)}
+                      onChange={(e) =>
+                        onChange({ ...label, shareLoopIn: e.target.checked })
+                      }
+                      data-testid="share-loopin-checkbox"
+                    />
+                    <span>Show this choice on my shared tag</span>
+                  </label>
+                )}
+
                 {label.loopIn.kind === 'adult' && (
                   <input
                     type="text"
@@ -341,20 +392,6 @@ export function StitchScreen({
                     aria-label="Name a trusted adult"
                     data-testid="loop-adult-name"
                   />
-                )}
-
-                {hasLoopChoice && (
-                  <label className="consent-check" data-testid="share-loopin-label">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(label.shareLoopIn)}
-                      onChange={(e) =>
-                        onChange({ ...label, shareLoopIn: e.target.checked })
-                      }
-                      data-testid="share-loopin-checkbox"
-                    />
-                    <span>Include on shared tag</span>
-                  </label>
                 )}
               </div>
             </div>

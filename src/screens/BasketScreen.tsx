@@ -11,6 +11,7 @@ interface BasketScreenProps {
   initialHint?: string;
   onStitch: (ramble: string, ownerName: string) => void;
   onJustVibes: () => void;
+  onOpenClothesline?: () => void;
 }
 
 export function BasketScreen({
@@ -19,6 +20,7 @@ export function BasketScreen({
   initialHint = '',
   onStitch,
   onJustVibes,
+  onOpenClothesline,
 }: BasketScreenProps) {
   const [ramble, setRamble] = useState(initialRamble);
   const [recording, setRecording] = useState(false);
@@ -167,13 +169,13 @@ export function BasketScreen({
     <section className="screen screen-basket" aria-label="Basket" data-testid="screen-basket">
       <div className="basket-hero">
         <Peggy pose="idle" size={92} />
-        <h1 className="screen-headline">What helps on rough days?</h1>
+        <h1 className="screen-headline">Make a care tag for rough days</h1>
       </div>
 
       <div className="basket-stack">
         <form className="card ramble-card" onSubmit={handleSubmit}>
           <div className="ramble-head">
-            <span className="card-title">Ramble 30 s</span>
+            <span className="card-title">A few words is enough</span>
             <button
               type="button"
               className={`pill-btn voice-pill${recording ? ' is-rec' : ''}`}
@@ -182,7 +184,20 @@ export function BasketScreen({
               onClick={handleVoiceToggle}
               data-testid="voice-btn"
             >
-              <span className="rec-dot" aria-hidden="true" />
+              {scripted ? (
+                <svg
+                  className="play-tri"
+                  width="10"
+                  height="10"
+                  viewBox="0 0 10 10"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <polygon points="2,1 9,5 2,9" fill="currentColor" />
+                </svg>
+              ) : (
+                <span className="rec-dot" aria-hidden="true" />
+              )}
               <span>{voiceLabel}</span>
             </button>
           </div>
@@ -197,9 +212,9 @@ export function BasketScreen({
               if (hint) setHint('');
               if (draftNote) setDraftNote('');
             }}
-            placeholder="What helps on rough days?"
+            placeholder="When I'm having a rough day, it helps when…"
             rows={3}
-            aria-label="What helps on rough days?"
+            aria-label="When I'm having a rough day, it helps when…"
             data-testid="ramble-input"
           />
 
@@ -227,7 +242,7 @@ export function BasketScreen({
           }}
           data-testid="vibes-btn"
         >
-          <span className="vibes-title">Just vibes</span>
+          <span className="vibes-title">Use a ready-made tag</span>
           <span className="vibes-icons" aria-hidden="true">
             <WashIcon symbol="listen" size={28} />
             <WashIcon symbol="sort" size={28} />
@@ -236,14 +251,29 @@ export function BasketScreen({
         </button>
 
         <div className="pass-row">
-          <button
-            type="button"
-            className="quiet-btn"
-            onClick={handleQuietAction}
-            data-testid="pass-btn"
-          >
-            {hasText ? 'Save draft' : 'Pass'}
-          </button>
+          <div className="pass-actions">
+            <button
+              type="button"
+              className="quiet-btn"
+              onClick={handleQuietAction}
+              data-testid="pass-btn"
+            >
+              {hasText ? 'Save draft' : 'Pass'}
+            </button>
+            {onOpenClothesline && (
+              <button
+                type="button"
+                className="quiet-btn basket-clothesline-link"
+                onClick={() => {
+                  if (typing) stopScriptedTyping();
+                  onOpenClothesline();
+                }}
+                data-testid="basket-clothesline-btn"
+              >
+                Clothesline
+              </button>
+            )}
+          </div>
           {draftNote && (
             <p className="pass-note" aria-live="polite" data-testid="pass-note">
               {draftNote}
