@@ -217,6 +217,8 @@ export default function App() {
 
     const frame = window.requestAnimationFrame(() => {
       if (document.querySelector('[role="dialog"]')) return;
+      const active = document.activeElement;
+      if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) return;
       const h1 =
         stageRef.current?.querySelector<HTMLHeadingElement>('h1') ??
         document.querySelector<HTMLHeadingElement>('.screen-stage h1');

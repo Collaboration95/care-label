@@ -243,7 +243,9 @@ export function BasketScreen({
             data-testid="ramble-input"
           />
 
-          <p className="basket-field-note">Leave other people&apos;s names out.</p>
+          <p className="basket-field-note">
+            Leave other people&apos;s names out.{scripted ? '' : ' Recordings go to OpenAI to transcribe.'}
+          </p>
 
           {draftRestored && (
             <p className="draft-restored-note" role="status" data-testid="draft-restored-note">
@@ -279,7 +281,7 @@ export function BasketScreen({
             <p className="basket-stitch-note">You&apos;ll see your tag before anyone does.</p>
           ) : (
             <p className="basket-stitch-note" data-testid="basket-ai-note">
-              AI turns your words into a tag. You choose what to share. Recordings go to OpenAI to transcribe.
+              AI turns your words into a tag. You choose what to share.
             </p>
           )}
         </form>
