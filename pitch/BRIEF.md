@@ -137,10 +137,13 @@ Packs: v1 invent (thread) + `travel-stroke` carry as a starting point; v2 `pan-s
 | F8 | Fable critic R1 (audits/R1-critic.md) | v1 8/10 > v2 7 > v4 6 > v3 5.5. Merge onto v1 with v2 slides 3/4/6, v3 slides 1/8 hierarchy, v4 stitched wordmark/chair/QR; slide 2 one hero; Impart "(proposed)"; thread off "A care label." | merging into pitch/final |
 | F9 | Neon legibility R1 (audits/R1-legibility.md) | v3 > v1 > v2 > v4. v1: thread over copy on 01/06/11, slide 05 phone header clipped, 22–23 px captions. v4 pixel digits misread: never use them | sent to merge lane |
 | F10 | app 365fae3 (22:42) | Basket copy: "Make a care tag for rough days", "A few words is enough", "Just vibes" → "Use a ready-made tag"; Stage scaled. Script/FAQ now say "ready-made tag". When deployed: recapture, swap slide 4's ramble phone, resync slide 4 notes + appendix card 2 | open, waiting for deploy |
-| F11 | Neon R2 final (audits/R2-final.md) | aged 14–18, slide 10 proposed/free tier/weeks 3–4, ← Back crop, QR ≥ 420, contrast, appendix typos | R3 fix round running |
+| F11 | Neon R2 final (audits/R2-final.md) | aged 14–18, slide 10 proposed/free tier/weeks 3–4, ← Back crop, QR ≥ 420, contrast, appendix typos | done (22:51) |
+| F12 | build thread 23:00 | Tag redesign landing: "{OWNER}'S CARE LABEL" header, only chosen symbols shown, check-in line on the tag, "Danger now? Call 995." on its own bold line; stitch shows red threads ramble → tag; R4 adds preview QR, Stage final caption "Want me to save you a seat again?", paper-kit print. Deploys ~00:00–00:30 and ~06:30. After each: recapture (capture.mjs + capture-stage.mjs), swap screens on 4/5/6, rebuild the HTML tag on slides 3 and 4 to the new layout, consider the paper-kit print for slide 10. Final recapture after 06:30 | open |
 
 ## Rounds
 
 - R0 21:55 SGT Tue: brief read, heartbeat set (20 min), live screens + driven Stage captured, spine written. Launching 4 Opus lanes.
+- R3 22:55 SGT: R2-final fixes applied, notes/appendix say "ready-made tag", lint clean, 3.5 MB. Draft shipped: media/deck.pdf, commit 21790cb, build thread told. Next: fresh critic pass on final for polish.
+- R2 22:35 SGT: merge into pitch/final (v1 base + v2/v3/v4 steals); Neon R2 audit → fix first.
 - R1 22:15 SGT: four lanes in (v1 3.6 MB, v2 2.8, v3 2.7, v4 5.2 PDF). Filmstrip pitch/compare/compare.png. Critic: v1 base. Pick: **v1**, merged in pitch/final by the v1 lane (it knows its code).
 - R0.1 22:05 SGT: Neon fact check (audits/R0-factcheck.md) applied: C1–C6 wording, slide 6 full crisis list + full footer, PIAL full credit, slide 9 → "Why we think it could help.", slide 10 → "We'd start with a paper kit at a community centre.", costs marked est./illustrative. App round 2 changed the demo copy: screens recaptured, golden run updated. Lanes steered.

@@ -33,3 +33,17 @@ Landed: fail-closed live checks, soft-fail screen, Stage view, friend-voiced rep
 - F1/F2 in flight: soft-fail loop, friend-side reply, heavy sheet 995-first, focus return, owner copy, Stage handoff, clothesline link.
 - Tag: footer ≥14px at chat size, CHECK_IN, header, chosen symbols only (cancel + re-split at 22:45 if still out).
 - Next: Stage Live/Demo toggle + FriendChat uses `label.ask`; QR of the #fragment link on Swap; draft restore; compact optional loop-in row on Stitch; 2-up A6 print (tag + blank fill-in card).
+
+## Round 3 (23:20 Tue) · panel 7.23 / 10 (+0.36) · PS 8.2
+Judges: NYC 7.35 · counsellor 7.10 · AI founder 7.15 · funder 6.65 · poly student 7.90.
+Landed: CHECK_IN + 2-line 995 footer on tag and PNG, chosen-symbols-only tag, ramble→row threads, friend reply under the tag, 995-first heavy sheet, honest soft-fail, focus return, Basket clothesline link, Stage scale + handoff.
+
+**Top 3 weaknesses**
+1. One-and-done / pilot loop: "I checked in" is a dead end; no privacy cue on Basket ("leave others' names out"); Jie Wen's own tag hangs on her clothesline.
+2. Share identity + import safety: unnamed live shares read "Me's care label"; `#l=` imports aren't re-screened; empty `dont` renders a blank row; Just vibes "Please don't: Don't make it…"; can't reply to a shared link without saving.
+3. Stage hides the safety gate; Kai's reply hardcodes tea on non-demo labels.
+
+**Next plan (R5)** — after R4 (stitch polish, Stage live + caption, QR, draft restore, paper kit, loop-in row) lands:
+- Screen decoded `#l=` labels (fail closed); "Ask now" on the shared-tag view; hide empty `dont`; fix vibes/demo `dont` lines; "Name on tag" prompt before sharing an unnamed live tag.
+- Basket privacy line; replace "I checked in" with a 14-day nudge (.ics) + local note; drop Jie Wen's own card from her clothesline.
+- Stage: neutral acceptance for non-demo labels; a "Safety gate" beat (heavy ramble → Still Peggy) in the Stage replay.
