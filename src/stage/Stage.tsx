@@ -22,6 +22,11 @@ const THREAD_SPAN = 124;
 const HANDOFF_PULSE_MS = 300;
 // Safe frame margin (>= 60px from every viewport edge).
 const BOTTOM_SAFE = 64;
+// Payoff bottom offset keeps the quote text clear of the bottom-right corner controls while staying >= 60px from the bottom edge.
+const PAYOFF_BOTTOM_SAFE = 78;
+// Visible typing duration for the safety gate ramble (~1.5 s).
+const SAFETY_TYPE_DURATION_MS = 1500;
+const SAFETY_TYPE_MIN_STEP = 2;
 
 const POLL_MS = 120;
 const HEAVY_RAMBLE =
@@ -69,8 +74,8 @@ function computeLayoutMetrics(): LayoutMetrics {
   const safeX = isLarge ? 96 : 64;
   const topSafe = isLarge ? 68 : 64;
   const deckBottomGap = isLarge ? 12 : 10;
-  // Payoff band includes BOTTOM_SAFE (64px) below the red stitch so the payoff sits >= 60px inside the frame.
-  const payoffSlotH = vh <= 920 ? 128 : 144;
+  // Payoff band sits cleanly above the corner buttons with >= 60px bottom safe margin.
+  const payoffSlotH = vh <= 920 ? 142 : 158;
   // Caption (~28-32px line height) + 12px gap above each phone.
   const captionBlockH = vw <= 1500 ? 40 : 46;
 
@@ -116,7 +121,8 @@ function isCareLabel(value: unknown): value is CareLabel {
 }
 
 export function Stage() {
-  const [isLive] = useState<boolean>(readIsLive);
+  const [isLive, setIsLive] = useState<boolean>(readIsLive);
+  const [liveSupported, setLiveSupported] = useState<boolean>(false);
   const [metrics, setMetrics] = useState<LayoutMetrics>(computeLayoutMetrics);
   const [iframeKey, setIframeKey] = useState(0);
   const [safetyDemo, setSafetyDemo] = useState(false);
@@ -128,8 +134,11 @@ export function Stage() {
   const [handoff, setHandoff] = useState(false);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const safetyRunSeqRef = useRef<number>(0);
   const pendingSafetyRunRef = useRef<number>(0);
+  const activeSafetyRunRef = useRef<number>(0);
   const safetyTimersRef = useRef<number[]>([]);
+  const safetyRafRef = useRef<number | null>(null);
 
   const clearSafetyTimers = useCallback(() => {
     for (const id of safetyTimersRef.current) {
@@ -137,14 +146,51 @@ export function Stage() {
       window.clearInterval(id);
     }
     safetyTimersRef.current = [];
+    if (safetyRafRef.current !== null) {
+      window.cancelAnimationFrame(safetyRafRef.current);
+      safetyRafRef.current = null;
+    }
   }, []);
+
+  const cancelSafetyRun = useCallback(() => {
+    pendingSafetyRunRef.current = 0;
+    activeSafetyRunRef.current = 0;
+    clearSafetyTimers();
+  }, [clearSafetyTimers]);
 
   useEffect(() => {
     return () => {
-      pendingSafetyRunRef.current = 0;
-      clearSafetyTimers();
+      cancelSafetyRun();
     };
-  }, [clearSafetyTimers]);
+  }, [cancelSafetyRun]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+
+    fetch('/api/health', { cache: 'no-store', signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) return false;
+        const data = (await res.json()) as { live?: unknown } | null;
+        return data?.live === true;
+      })
+      .catch(() => false)
+      .then((live) => {
+        if (cancelled) return;
+        setLiveSupported(live);
+        if (!live) {
+          setIsLive((prev) => {
+            if (prev) setIframeKey((k) => k + 1);
+            return false;
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, []);
 
   useEffect(() => {
     const onResize = () => setMetrics(computeLayoutMetrics());
@@ -158,6 +204,7 @@ export function Stage() {
       const data = event.data as { type?: unknown; label?: unknown } | null;
       if (!data || data.type !== 'care-label:sent') return;
       if (!isCareLabel(data.label)) return;
+      cancelSafetyRun();
       setSafetyDemo(false);
       setReceivedLabel(data.label);
       setPayoffVisible(false);
@@ -167,7 +214,7 @@ export function Stage() {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, []);
+  }, [cancelSafetyRun]);
 
   useEffect(() => {
     const poll = () => {
@@ -272,22 +319,80 @@ export function Stage() {
       const valueSetter = proto
         ? Object.getOwnPropertyDescriptor(proto, 'value')?.set
         : undefined;
-      if (valueSetter) {
-        valueSetter.call(textarea, HEAVY_RAMBLE);
-      } else {
-        textarea.value = HEAVY_RAMBLE;
-      }
-      textarea.dispatchEvent(new win.Event('input', { bubbles: true }));
-      textarea.dispatchEvent(new win.Event('change', { bubbles: true }));
 
-      const clickTimer = window.setTimeout(() => {
-        if (iframeRef.current !== iframe) return;
-        const btn =
-          doc?.querySelector<HTMLButtonElement>('[data-testid="stitch-btn"]') ??
-          doc?.querySelector<HTMLButtonElement>('form button[type="submit"]');
-        btn?.click();
-      }, 120);
-      safetyTimersRef.current.push(clickTimer);
+      const writeValue = (nextText: string, fireChange: boolean) => {
+        if (valueSetter) {
+          valueSetter.call(textarea, nextText);
+        } else {
+          textarea.value = nextText;
+        }
+        textarea.dispatchEvent(new win.Event('input', { bubbles: true }));
+        if (fireChange) {
+          textarea.dispatchEvent(new win.Event('change', { bubbles: true }));
+        }
+        textarea.scrollTop = textarea.scrollHeight;
+      };
+
+      const scheduleSubmit = () => {
+        const clickTimer = window.setTimeout(() => {
+          if (activeSafetyRunRef.current !== runId || iframeRef.current !== iframe) return;
+          activeSafetyRunRef.current = 0;
+          try {
+            const btn =
+              doc?.querySelector<HTMLButtonElement>('[data-testid="stitch-btn"]') ??
+              doc?.querySelector<HTMLButtonElement>('form button[type="submit"]');
+            btn?.click();
+          } catch {
+            // Ignore if iframe unloaded/navigated during cancellation.
+          }
+        }, 120);
+        safetyTimersRef.current.push(clickTimer);
+      };
+
+      if (prefersReducedMotion()) {
+        writeValue(HEAVY_RAMBLE, true);
+        scheduleSubmit();
+        return;
+      }
+
+      const total = HEAVY_RAMBLE.length;
+      const typeStart = performance.now();
+      let written = 0;
+
+      const stepTyping = (now: number) => {
+        if (activeSafetyRunRef.current !== runId || iframeRef.current !== iframe) {
+          safetyRafRef.current = null;
+          return;
+        }
+        try {
+          if (!textarea.isConnected) {
+            safetyRafRef.current = null;
+            return;
+          }
+          const elapsed = Math.max(0, now - typeStart);
+          const progress = Math.min(1, elapsed / SAFETY_TYPE_DURATION_MS);
+          const targetLen =
+            progress >= 1
+              ? total
+              : Math.min(total, Math.max(SAFETY_TYPE_MIN_STEP, Math.round(progress * total)));
+
+          if (targetLen === total || written === 0 || targetLen - written >= SAFETY_TYPE_MIN_STEP) {
+            written = targetLen;
+            writeValue(HEAVY_RAMBLE.slice(0, written), written === total);
+          }
+
+          if (written < total) {
+            safetyRafRef.current = window.requestAnimationFrame(stepTyping);
+          } else {
+            safetyRafRef.current = null;
+            scheduleSubmit();
+          }
+        } catch {
+          safetyRafRef.current = null;
+        }
+      };
+
+      safetyRafRef.current = window.requestAnimationFrame(stepTyping);
     };
 
     tryInject();
@@ -297,9 +402,8 @@ export function Stage() {
     }
   }, [clearSafetyTimers]);
 
-  function handleReplay() {
-    pendingSafetyRunRef.current = 0;
-    clearSafetyTimers();
+  function resetStage() {
+    cancelSafetyRun();
     setSafetyDemo(false);
     setReceivedLabel(null);
     setSendCount(0);
@@ -310,10 +414,29 @@ export function Stage() {
     setIframeKey((k) => k + 1);
   }
 
+  function handleReplay() {
+    resetStage();
+  }
+
+  function handleToggleMode() {
+    if (!liveSupported) return;
+    const nextLive = !isLive;
+    const url = new URL(window.location.href);
+    if (nextLive) {
+      url.searchParams.set('live', '1');
+    } else {
+      url.searchParams.delete('live');
+    }
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    setIsLive(nextLive);
+    resetStage();
+  }
+
   function handleSafetyGate() {
-    clearSafetyTimers();
-    const nextRunId = Date.now();
+    cancelSafetyRun();
+    const nextRunId = ++safetyRunSeqRef.current;
     pendingSafetyRunRef.current = nextRunId;
+    activeSafetyRunRef.current = nextRunId;
     setSafetyDemo(true);
     setReceivedLabel(null);
     setSendCount(0);
@@ -347,8 +470,6 @@ export function Stage() {
       : focusState === 'stitch'
         ? 'Peggy stitches them into a tag.'
         : 'A few words on a calm day.';
-
-  const headlineHidden = !isSafety && payoffVisible;
 
   const { scale, payoffSlotH, topSafe, safeX, headlineW, phonesZoneLeft, deckBottomGap } = metrics;
   const scaledPhoneW = PHONE_W * scale;
@@ -388,6 +509,12 @@ export function Stage() {
     paddingRight: `${safeX}px`,
     paddingBottom: `${deckBottomGap}px`,
     paddingLeft: `${phonesZoneLeft}px`,
+  };
+  const payoffSlotStyle = {
+    height: `${payoffSlotH}px`,
+    paddingLeft: `${phonesZoneLeft}px`,
+    paddingRight: `${safeX}px`,
+    paddingBottom: `${PAYOFF_BOTTOM_SAFE}px`,
   };
   const headlineStyle = {
     left: `${safeX}px`,
@@ -560,7 +687,7 @@ export function Stage() {
 
         <div
           className="stage-payoff-slot"
-          style={{ height: `${payoffSlotH}px`, paddingBottom: `${BOTTOM_SAFE}px` }}
+          style={payoffSlotStyle}
           aria-live="polite"
         >
           {payoffVisible && (
@@ -597,13 +724,10 @@ export function Stage() {
       </div>
 
       <div
-        className={
-          headlineHidden ? 'stage-headline stage-headline--hidden' : 'stage-headline'
-        }
+        className="stage-headline"
         style={headlineStyle}
-        aria-hidden={headlineHidden}
         data-testid="stage-headline"
-        data-visible={headlineHidden ? 'false' : 'true'}
+        data-visible="true"
       >
         <h1 key={storyHeadline} className="stage-headline-text">
           {storyHeadline}
@@ -620,9 +744,21 @@ export function Stage() {
         <span className="stage-mode-sep" aria-hidden="true">
           ·
         </span>
-        <span className="stage-mode-label" data-testid="stage-mode-label">
-          {isLive ? 'Live AI' : 'Scripted'}
-        </span>
+        {liveSupported ? (
+          <button
+            type="button"
+            className="stage-corner-btn stage-mode-btn"
+            onClick={handleToggleMode}
+            aria-pressed={isLive}
+            data-testid="stage-mode-label"
+          >
+            {isLive ? 'Live AI' : 'Scripted'}
+          </button>
+        ) : (
+          <span className="stage-mode-label" data-testid="stage-mode-label">
+            Scripted
+          </span>
+        )}
       </div>
 
       <div

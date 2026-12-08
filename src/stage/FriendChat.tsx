@@ -21,8 +21,8 @@ export interface FriendChatProps {
 // 1: sticker dropped in (reveals right when pulse arrives)
 // 2: "Next day · 12:05" divider + Jie Wen typing dots
 // 3: Jie Wen sends receivedLabel.ask (or DEFAULT_ASK)
-// 4: Kai replies ("Yes please. I'll bring the tea." if ask mentions a seat, else "Yes please.")
-// 5: Peggy (nod, 72px) pops in under the chat
+// 4: Kai replies ("Can, thanks. See you at lunch.")
+// 5: Peggy (nod, 72px) pops in under the chat ("See you at lunch.")
 type ChatPhase = 0 | 1 | 2 | 3 | 4 | 5;
 
 function prefersReducedMotion(): boolean {
@@ -45,9 +45,8 @@ export function FriendChat({
   onReplyLandedRef.current = onReplyLanded;
 
   const askText = resolveAsk(receivedLabel);
-  const mentionsSeat = /\bseats?\b/i.test(askText);
-  const kaiReply = mentionsSeat ? "Yes please. I'll bring the tea." : 'Yes please.';
-  const payoffTrayText = mentionsSeat ? 'Seat saved.' : 'Checked in.';
+  const kaiReply = 'Can, thanks. See you at lunch.';
+  const payoffTrayText = 'See you at lunch.';
 
   useEffect(() => {
     onReplyLandedRef.current?.(phase >= 4);
