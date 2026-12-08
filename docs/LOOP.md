@@ -29,3 +29,4 @@
 - R5 · 23:08 · R5 Y merged (Stage focus layout 1.25×/0.8×, Safety gate beat). Waiting on R5 Z, then milestone deploy.
 - Deploy · 23:18 · milestone R4+R5 live: main@0c0d0bc (live stitch OK). R5 Z merged: privacy line, Preview my tag, no replay on back, empty rows hidden, footer clearance, even help rows.
 - R5 eval · 23:18 · slides thread pinged; R5 judges + Sol + Astra running on localhost:8787 (dist rebuilt from 0c0d0bc).
+- HB · 23:18 · R5 judges + Sol + Astra running; live healthy. No new round.
