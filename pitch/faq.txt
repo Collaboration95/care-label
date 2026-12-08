@@ -4,7 +4,7 @@ Each answer: the one-line answer first, then how it works. [A n] = appendix card
 1. Isn't this just ChatGPT? [A2]
 One line: the model only tidies the owner's own ramble into a fixed tag; the friend never talks to an AI.
   1. The owner rambles 30 s (voice or text).
-  2. A safety check runs on the ramble, then one model call fills fixed fields (symbol, move, keep jio-ing me, please don't), keeping the owner's phrasing.
+  2. A safety check runs on the ramble, then one model call fills fixed fields (symbol, move, a line a friend could ask, keep jio-ing me, please don't), keeping the owner's phrasing.
   3. The full draft is checked again, and again after any edit; the owner approves every line.
   4. Ready-made tags and the paper kit work with no AI at all.
 
@@ -46,7 +46,7 @@ One line: no one yet; PAYM Sengkang East Youth Network (host, Rivervale CC) and 
 
 9. Who pays after the hackathon? [A7]
 One line: it costs almost nothing to run: about S$300 for the first month (mostly printing), about a cent per stitched label, static hosting free.
-  The paper kit is reusable at the next intake; we would ask PAYM about local funding and look at the NYC microgrant (eligibility to verify).
+  The paper kit is reusable at the next intake; we would ask PAYM about local funding and look at the NYC Microgrant (eligibility to verify).
 
 10. How is this different from Beyond the Label or peer supporters? [A5]
 One line: they give everyone the same good tips or train a few people; a tag gives any friend this person's own words at the moment a plan comes up.
