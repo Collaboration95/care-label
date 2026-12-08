@@ -401,6 +401,7 @@ export default function App() {
     const namePre = cleaned ? screenText(cleaned) : null;
     if (namePre && (namePre.level === 'clear' || namePre.level === 'ambiguous')) {
       setLabel((prev) => ({ ...prev, owner: 'Me' }));
+      setStillReturnScreen('swap');
       setStillMode('risk');
       return;
     }
@@ -596,7 +597,10 @@ export default function App() {
             onBack={() => setScreen('basket')}
             onEditDone={(edited) => {
               const r = screenLabel(edited);
-              if (r.level === 'clear' || r.level === 'ambiguous') setStillMode('risk');
+              if (r.level === 'clear' || r.level === 'ambiguous') {
+                setStillReturnScreen('stitch');
+                setStillMode('risk');
+              }
             }}
             ramble={gating || label?.source === 'ramble' ? basketRamble : undefined}
           />

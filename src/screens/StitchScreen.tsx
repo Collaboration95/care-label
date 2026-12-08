@@ -382,7 +382,10 @@ export function StitchScreen({
               <button
                 type="button"
                 className="sheet-close-btn"
-                onClick={() => setEditing(false)}
+                onClick={() => {
+                  setEditing(false);
+                  onEditDone?.(label);
+                }}
                 aria-label="Close"
                 data-testid="edit-close"
               >
