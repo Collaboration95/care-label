@@ -51,6 +51,21 @@ const CTX_OPTS = {
 
 const now = () => Date.now() / 1000;
 
+// Capture-only CSS (never shipped): no mobile tap-highlight boxes or focus
+// rings, and no screen entrance fade (screenIn starts at opacity 0, which
+// flashed a blank phone for one frame on every screen change).
+const CAPTURE_CSS = `
+  * { -webkit-tap-highlight-color: transparent !important; }
+  *:focus, *:focus-visible { outline: none !important; }
+  .screen-stage { animation: none !important; }
+`;
+
+// Tap a control, then drop focus so nothing stays highlighted.
+async function tap(page, locator) {
+  await locator.tap();
+  await page.evaluate(() => document.activeElement?.blur());
+}
+
 class Recorder {
   constructor(page, dir, tag) {
     this.page = page;
@@ -97,6 +112,7 @@ async function prepPage(context, url) {
     sessionStorage.clear();
   });
   await page.goto(url, { waitUntil: 'networkidle' });
+  await page.addStyleTag({ content: CAPTURE_CSS });
   await page.waitForSelector('[data-testid="screen-basket"]');
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(
@@ -107,7 +123,7 @@ async function prepPage(context, url) {
 }
 
 async function playExample(page) {
-  await page.locator('[data-testid="voice-btn"]').tap();
+  await tap(page, page.locator('[data-testid="voice-btn"]'));
   await page.waitForFunction(
     () => {
       const btn = document.querySelector('[data-testid="voice-btn"]');
@@ -150,7 +166,6 @@ async function main() {
     // the cut, so on camera beat 10 is Stitch → Preview my tag.
     const b = await prepPage(ctxB, FAIL_URL);
     await playExample(b);
-    await b.evaluate(() => document.activeElement?.blur());
     const a = await prepPage(ctxA, DEMO_URL);
     await a.bringToFront();
 
@@ -172,54 +187,76 @@ async function main() {
     await at(a, BEATS[2]);
     mark(3);
     await at(a, BEATS[2] + LEAD);
-    await a.getByRole('button', { name: 'Stitch', exact: true }).tap();
+    await tap(a, a.getByRole('button', { name: 'Stitch', exact: true }));
     await a.waitForSelector('[data-testid="looks-right-btn"]:not([disabled])', { timeout: 20000 });
+    await a.evaluate(() => document.activeElement?.blur());
     console.log(`   stitched @ ${(now() - t0).toFixed(2)}s`);
 
     // 4 · Edit → Done
     await at(a, BEATS[3]);
     mark(4);
     await at(a, BEATS[3] + LEAD);
-    await a.locator('[data-testid="edit-toggle"]').tap();
+    await tap(a, a.locator('[data-testid="edit-toggle"]'));
     await a.waitForSelector('[data-testid="edit-panel"]', { timeout: 5000 });
-    await at(a, BEATS[3] + LEAD + 3.6);
-    await a.locator('[data-testid="edit-done"]').tap();
+    await a.evaluate(() => document.activeElement?.blur());
+    // Rewrite the PLEASE DON'T line on camera: tap in, select all, type.
+    await at(a, BEATS[3] + LEAD + 1.0);
+    const dont = a.locator('[data-testid="edit-dont"]');
+    await dont.tap();
+    await dont.selectText();
+    await a.waitForTimeout(350);
+    await a.keyboard.type('Lecture me or ask why.', { delay: 60 });
+    await a.waitForTimeout(250);
+    await a.evaluate(() => document.activeElement?.blur());
+    // Scroll the sheet to its end so the loop-in pills sit fully above Done.
+    await a.evaluate(() => {
+      const body = document.querySelector('.edit-sheet-body');
+      body?.scrollTo({ top: body.scrollHeight, behavior: 'smooth' });
+    });
+    await a.waitForTimeout(1600); // scroll settles, then ~1 s hold
+    console.log(`   edit typed @ ${(now() - t0).toFixed(2)}s`);
+    await tap(a, a.locator('[data-testid="edit-done"]'));
 
     // 5 · Preview my tag
     await at(a, BEATS[4]);
     mark(5);
     await at(a, BEATS[4] + LEAD);
-    await a.locator('[data-testid="looks-right-btn"]').tap();
+    await tap(a, a.locator('[data-testid="looks-right-btn"]'));
     await a.waitForSelector('[data-testid="screen-swap"]', { timeout: 15000 });
+    await a.evaluate(() => document.activeElement?.blur());
     console.log(`   swap @ ${(now() - t0).toFixed(2)}s`);
 
     // 6 · View as Jie Wen
     await at(a, BEATS[5]);
     mark(6);
     await at(a, BEATS[5] + LEAD);
-    await a.locator('[data-testid="view-as-friend-btn"]').tap();
+    await tap(a, a.locator('[data-testid="view-as-friend-btn"]'));
     await a.waitForSelector('[data-testid="screen-friend-chat"]', { timeout: 5000 });
+    await a.evaluate(() => document.activeElement?.blur());
 
     // 7 · Save Kai's tag → Clothesline
     await at(a, BEATS[6]);
     mark(7);
     await at(a, BEATS[6] + LEAD);
-    await a.locator('[data-testid="save-clothesline-btn"]').tap();
+    await tap(a, a.locator('[data-testid="save-clothesline-btn"]'));
     await a.waitForSelector('[data-testid="screen-clothesline"]', { timeout: 10000 });
+    await a.evaluate(() => document.activeElement?.blur());
 
     // 8 · Open Kai → Move card
     await at(a, BEATS[7]);
     mark(8);
     await at(a, BEATS[7] + LEAD);
-    await a.locator('[data-testid^="clothesline-tag-saved-"]').first().tap();
+    await tap(a, a.locator('[data-testid^="clothesline-tag-saved-"]').first());
     await a.waitForSelector('[data-testid="screen-move"]', { timeout: 10000 });
+    await a.evaluate(() => document.activeElement?.blur());
 
     // 9 · I checked in
     await at(a, BEATS[8]);
     mark(9);
     await at(a, BEATS[8] + LEAD);
-    await a.locator('[data-testid="checkin-btn"]').tap();
+    await tap(a, a.locator('[data-testid="checkin-btn"]'));
     await a.waitForSelector('[data-testid="checkin-stamp"]', { timeout: 5000 });
+    await a.evaluate(() => document.activeElement?.blur());
 
     // 10 · Soft fail (hard cut to the fresh &fail=1 page)
     await at(a, BEATS[9]);
@@ -230,12 +267,14 @@ async function main() {
     await recB.start();
     mark(10);
     await at(b, BEATS[9] + LEAD);
-    await b.getByRole('button', { name: 'Stitch', exact: true }).tap();
+    await tap(b, b.getByRole('button', { name: 'Stitch', exact: true }));
     await b.waitForSelector('[data-testid="looks-right-btn"]:not([disabled])', { timeout: 20000 });
+    await b.evaluate(() => document.activeElement?.blur());
     console.log(`   fail stitched @ ${(now() - t0).toFixed(2)}s`);
     await b.waitForTimeout(700);
-    await b.locator('[data-testid="looks-right-btn"]').tap();
+    await tap(b, b.locator('[data-testid="looks-right-btn"]'));
     await b.waitForSelector('[data-testid="soft-fail-screen"]', { timeout: 15000 });
+    await b.evaluate(() => document.activeElement?.blur());
     const softAt = now() - t0;
     console.log(`   soft-fail screen @ ${softAt.toFixed(2)}s`);
     // Hold the soft-fail screen at least 4 s even if the run is late.

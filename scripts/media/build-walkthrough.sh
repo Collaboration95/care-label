@@ -9,8 +9,12 @@
 # placed at a fixed position (333,60) for the whole video; the per-beat card
 # PNGs (cream canvas, phone edge, step pill, callout, "Dramatised demo") lie on
 # top with a transparent hole over the screen. No zoom, pan or crop anywhere.
-# Music: if media/raw/music.mp3 exists it plays quietly under beats 1–9 and
-# fades out before beat 10 (the soft-fail beat is silent); otherwise silence.
+# Music: media/music.mp3 (40 s) is looped once with a 2 s crossfade so it plays
+# quietly under all of beats 1–9, then fades out before beat 10 (the soft-fail
+# beat is silent). The splice is phase-aligned: the track repeats on a 27 s
+# phrase, so source 31–33 s crossfades into source 4–6 s (over a bar-end dip).
+# Frames: any single near-blank phone frame between two non-blank ones is
+# dropped (safety net for screen-change flashes).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -21,7 +25,13 @@ RAW="media/raw/walk"
 CARDS="media/raw/walk-cards"
 SEQ="media/raw/walk-seq"
 CHECK="media/raw/walk-frames"
-MUSIC="media/raw/music.mp3"
+MUSIC="media/music.mp3"
+# Loop splice (seconds in the source track): out at LOOP_OUT, back in at
+# LOOP_IN, LOOP_XF crossfade. LOOP_OUT - LOOP_XF - LOOP_IN must be a whole
+# phrase (27 s) so the overlap is in phase.
+LOOP_OUT="${LOOP_OUT:-33}"
+LOOP_IN="${LOOP_IN:-4}"
+LOOP_XF="${LOOP_XF:-2}"
 OUTFILE="media/care-label-walkthrough.mp4"
 MUSIC_GAIN="${MUSIC_GAIN:-0.22}"
 
@@ -50,10 +60,41 @@ echo "▸ resample to 30 fps CFR"
 # Writes $SEQ/%06d.png (hard links to the captured frame on screen at k/30 s)
 # and prints shell vars: END, M1..M10.
 eval "$(python3 - "$RAW" "$SEQ" <<'PY'
-import json, os, shutil, sys, bisect
+import json, os, re, shutil, subprocess, sys, bisect
 raw, seq = sys.argv[1], sys.argv[2]
 meta = json.load(open(os.path.join(raw, 'walk.json')))
 frames = meta['frames']
+
+# Safety net: measure luma spread of the phone interior (below the app
+# header, above the bottom edge) on every captured frame; a near-uniform
+# frame whose neighbours are not is a one-frame blank flash, so drop it and
+# let the previous frame hold.
+probe = seq + '-probe'
+shutil.rmtree(probe, ignore_errors=True)
+os.makedirs(probe)
+for i, f in enumerate(frames):
+    os.link(os.path.join(raw, 'frames', f['file']), os.path.join(probe, f'{i:06d}.png'))
+out = subprocess.run(
+    ['ffmpeg', '-hide_banner', '-v', 'error', '-framerate', '30', '-i', os.path.join(probe, '%06d.png'),
+     '-vf', 'crop=iw-40:ih*0.68:20:ih*0.18,format=gray,signalstats,metadata=print:file=-', '-f', 'null', '-'],
+    capture_output=True, text=True, check=True).stdout
+shutil.rmtree(probe, ignore_errors=True)
+stats, cur = [], {}
+for line in out.splitlines():
+    if line.startswith('frame:'):
+        if cur: stats.append(cur)
+        cur = {}
+    m = re.match(r'lavfi\.signalstats\.(YMIN|YMAX|YLOW|YHIGH)=(\S+)', line)
+    if m: cur[m.group(1)] = float(m.group(2))
+if cur: stats.append(cur)
+if len(stats) == len(frames):
+    blank = [(s['YMAX'] - s['YMIN']) < 24 for s in stats]
+    drop = {i for i in range(1, len(frames) - 1) if blank[i] and not blank[i - 1] and not blank[i + 1]}
+    for i in sorted(drop):
+        print(f'# dropped blank frame {frames[i]["file"]} at {frames[i]["t"]:.3f}s', file=sys.stderr)
+    frames = [f for i, f in enumerate(frames) if i not in drop]
+else:
+    print(f'# blank check skipped ({len(stats)} stats for {len(frames)} frames)', file=sys.stderr)
 ts = [f['t'] for f in frames]
 end = meta['end']
 n = int(round(end * 30))
@@ -92,14 +133,20 @@ for b in 01 02 03 04 05 06 07 08 09 10; do
 done
 
 if [[ -f "$MUSIC" ]]; then
-  # Music stops at beat 10 or at the end of the track, whichever is first,
-  # with a 2.5 s fade-out finishing just before that point.
+  # Track + one crossfaded repeat; music stops at beat 10 (or the end of the
+  # looped track, whichever is first) with a 2.5 s fade-out finishing just
+  # before that point.
   MDUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$MUSIC")
-  MSTOP=$(python3 -c "print(round(min(${M10} - 0.3, ${MDUR} - 0.05), 3))")
+  LDUR=$(python3 -c "print(round(${LOOP_OUT} + (${MDUR} - ${LOOP_IN}) - ${LOOP_XF}, 3))")
+  MSTOP=$(python3 -c "print(round(min(${M10} - 0.3, ${LDUR} - 0.05), 3))")
   FADE_ST=$(python3 -c "print(max(0, ${MSTOP} - 2.5))")
-  echo "  music: $MUSIC (${MDUR}s, gain $MUSIC_GAIN, faded out by ${MSTOP}s; beat 10 at ${M10}s)"
+  echo "  music: $MUSIC (${MDUR}s looped to ${LDUR}s, gain $MUSIC_GAIN, faded out by ${MSTOP}s; beat 10 at ${M10}s)"
   INPUTS+=(-i "$MUSIC")
-  FILTER+=";[11:a]atrim=0:${MSTOP},asetpts=PTS-STARTPTS,volume=${MUSIC_GAIN},afade=t=in:st=0:d=1.0,afade=t=out:st=${FADE_ST}:d=2.5,apad,atrim=0:${END},aformat=sample_rates=48000:channel_layouts=stereo[aout]"
+  FILTER+=";[11:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[ma][mb]"
+  FILTER+=";[ma]atrim=0:${LOOP_OUT},asetpts=PTS-STARTPTS[m1]"
+  FILTER+=";[mb]atrim=start=${LOOP_IN},asetpts=PTS-STARTPTS[m2]"
+  FILTER+=";[m1][m2]acrossfade=d=${LOOP_XF}:c1=qsin:c2=qsin[mloop]"
+  FILTER+=";[mloop]atrim=0:${MSTOP},asetpts=PTS-STARTPTS,volume=${MUSIC_GAIN},afade=t=in:st=0:d=1.0,afade=t=out:st=${FADE_ST}:d=2.5,apad,atrim=0:${END},aformat=sample_rates=48000:channel_layouts=stereo[aout]"
 else
   echo "  music: none (silent track)"
   FILTER+=";anullsrc=r=48000:cl=stereo,atrim=0:${END}[aout]"
