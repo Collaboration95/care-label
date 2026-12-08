@@ -772,16 +772,16 @@ textarea:focus-visible {
   margin: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--muted);
-  line-height: 1.2;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
 }
 
 .stitch-checking-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--red);
   flex: 0 0 auto;
@@ -1887,6 +1887,105 @@ textarea:focus-visible {
 
 .still-soft-actions {
   margin-top: -2px;
+}
+
+/* Soft-fail recovery variant: warm recovery surface + quieter secondary support section */
+.still-overlay--soft {
+  background: var(--screen);
+  gap: 12px;
+  padding: 18px 18px 20px;
+}
+
+.still-overlay--soft .still-sub {
+  margin: -4px 0 2px;
+  color: var(--muted);
+}
+
+.still-overlay--soft .still-vibes-btn {
+  border: 1.5px solid var(--line);
+  background: var(--cotton);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .still-overlay--soft .still-vibes-btn:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+}
+
+.still-support-section {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.still-support-heading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.still-overlay--soft .help-list {
+  gap: 8px;
+}
+
+.still-overlay--soft .help-row {
+  min-height: 44px;
+  padding: 10px 14px;
+  background: var(--cotton);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+}
+
+.still-overlay--soft .help-row-urgent {
+  border-color: var(--line);
+  border-width: 1.5px;
+  background: var(--cotton);
+}
+
+.still-overlay--soft .help-row-main {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.still-overlay--soft .help-row-urgent .help-row-main {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.still-overlay--soft .help-group {
+  gap: 4px;
+}
+
+.still-overlay--soft .help-group-label {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.still-overlay--soft .help-btn {
+  height: 44px;
+  min-height: 44px;
+  background: var(--cotton);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .still-overlay--soft .help-row:hover,
+  .still-overlay--soft .help-row-urgent:hover,
+  .still-overlay--soft .help-btn:hover {
+    background: var(--surface);
+  }
 }
 
 .help-list {

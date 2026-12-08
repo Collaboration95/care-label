@@ -125,7 +125,7 @@ export function StitchScreen({
       () => {
         handleStitched();
       },
-      reduced ? 40 : 3800,
+      reduced ? 40 : 4200,
     );
 
     return () => {
@@ -182,9 +182,24 @@ export function StitchScreen({
   const previewLabel = toShareableLabel(label);
   const hasLoopChoice = label.loopIn.kind !== 'none';
   const showNamesNote = !gating && label.source === 'ramble' && lastScrubCount() > 0;
+  const statusAnnouncement = gating
+    ? 'Checking safety…'
+    : stitched
+      ? 'Tag ready to review.'
+      : 'Stitching your tag';
 
   return (
     <section className="screen screen-stitch" aria-label="Stitch care label" data-testid="screen-stitch">
+      <div
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="stitch-status"
+      >
+        {statusAnnouncement}
+      </div>
+
       <div className="stitch-top-row">
         <button
           type="button"
@@ -197,17 +212,7 @@ export function StitchScreen({
         </button>
         <div className="screen-head-inline stitch-head-inline">
           <Peggy pose="stitch" size={38} />
-          {gating ? (
-            <span
-              className="stitch-checking-label"
-              role="status"
-              aria-live="polite"
-              data-testid="stitch-checking"
-            >
-              <span className="stitch-checking-dot" aria-hidden="true" />
-              Checking…
-            </span>
-          ) : (
+          {!gating && (
             <h1 className="screen-headline" tabIndex={-1}>
               {headline}
             </h1>

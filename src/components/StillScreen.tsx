@@ -54,7 +54,7 @@ export function StillScreen({
     <ModalPortal open={open}>
       <div
         ref={containerRef}
-        className="still-overlay"
+        className={`still-overlay${isSoft ? ' still-overlay--soft' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="still-screen-title"
@@ -62,20 +62,22 @@ export function StillScreen({
       >
         <div className="still-header-bar">
           <div className="still-title-group">
-            <Peggy pose="still" size={68} />
+            <Peggy pose="still" size={isSoft ? 56 : 68} />
             <h2
               id="still-screen-title"
               ref={headingRef}
               tabIndex={-1}
               className="still-heading"
             >
-              {isSoft ? "We couldn't finish checking your tag." : 'Talk to someone now'}
+              {isSoft ? "The safety check didn't finish" : 'Talk to someone now'}
             </h2>
           </div>
         </div>
 
         <p className="still-sub" data-testid={isSoft ? 'still-soft-sub' : 'still-risk-sub'}>
-          {isSoft ? 'Nothing was shared.' : 'Your draft is still here. Nothing has been shared.'}
+          {isSoft
+            ? 'Your tag is still private.'
+            : 'Your draft is still here. Nothing has been shared.'}
         </p>
 
         {isSoft && (
@@ -86,7 +88,7 @@ export function StillScreen({
               onClick={onTryAgain}
               data-testid="soft-try-again"
             >
-              Try the check again
+              Try again
             </button>
             <button
               type="button"
@@ -96,18 +98,29 @@ export function StillScreen({
             >
               Back to my tag
             </button>
-            <button
-              type="button"
-              className="still-vibes-btn"
-              onClick={onJustVibes}
-              data-testid="soft-just-vibes"
-            >
-              Use a ready-made tag
-            </button>
+            {onJustVibes && (
+              <button
+                type="button"
+                className="still-vibes-btn"
+                onClick={onJustVibes}
+                data-testid="soft-just-vibes"
+              >
+                Start with a ready-made tag
+              </button>
+            )}
           </div>
         )}
 
-        <HelpList />
+        {isSoft ? (
+          <section className="still-support-section" aria-labelledby="still-support-heading">
+            <h3 id="still-support-heading" className="still-support-heading">
+              Support if you need it
+            </h3>
+            <HelpList />
+          </section>
+        ) : (
+          <HelpList />
+        )}
 
         {!isSoft && (
           <div className="still-foot-actions">

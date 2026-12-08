@@ -24,29 +24,29 @@ export interface CareTagProps {
 
 type RowId = 'move' | 'jio' | 'dont';
 
-// Sewing timeline after check resolves (total 2.80s <= 3.2s):
-//   0.00–0.50s: perimeter stitch + silver needle
-//   0.30–0.62s: header wipe + symbol chip stamp
-//   0.40 / 0.44 / 0.76s: move phrase highlight -> thread draws -> move row reveals
-//   0.85 / 0.89 / 1.21s: jio phrase highlight -> thread draws -> jio row reveals (+450ms)
-//   1.30 / 1.34 / 1.66s: dont phrase highlight -> thread draws -> dont row reveals (+450ms)
-//   2.08–2.44s: footer fades in; 2.46–2.76s: gentle settle; 2.80s: onStitched()
-const STITCH_DURATION_MS = 2800;
+// Sequential single-thread sewing timeline after check resolves (~3.20s for 3 rows):
+//   0.00–0.48s: perimeter stitch + silver needle (0.50s)
+//   0.24–0.48s: header wipe; 0.34–0.56s: symbol chip stamp
+//   Per active row (700 ms beat stride, zero overlap between threads):
+//     +0.00–0.12s (120 ms): source phrase highlights (stays highlighted at the end)
+//     +0.12–0.50s (380 ms): 5px red thread draws down left gutter into row
+//     +0.50s:               row reveals on contact (260 ms wipe)
+//     +0.52–0.66s (140 ms): thread fades out completely before the next beat starts (+0.70s)
+//   After last row: footer fades in, gentle settle, onStitched() fires once (~3.20s) and holds.
 const QUICK_DURATION_MS = 360;
 
-const ROW_TIMING: Record<
-  RowId,
-  { phraseDelay: number; threadDelay: number; rowDelay: number; fadeDelay: number }
-> = {
-  move: { phraseDelay: 0.4, threadDelay: 0.44, rowDelay: 0.76, fadeDelay: 1.16 },
-  jio: { phraseDelay: 0.85, threadDelay: 0.89, rowDelay: 1.21, fadeDelay: 1.61 },
-  dont: { phraseDelay: 1.3, threadDelay: 1.34, rowDelay: 1.66, fadeDelay: 2.06 },
-};
+const BEAT_START_SEC = 0.58;
+const PHRASE_HIGHLIGHT_SEC = 0.12;
+const THREAD_DRAW_SEC = 0.38;
+const THREAD_CONTACT_HOLD_SEC = 0.02;
+const THREAD_FADE_SEC = 0.14;
+const BEAT_GAP_SEC = 0.04;
+const BEAT_STRIDE_SEC =
+  PHRASE_HIGHLIGHT_SEC + THREAD_DRAW_SEC + THREAD_CONTACT_HOLD_SEC + THREAD_FADE_SEC + BEAT_GAP_SEC;
 
-const THREAD_DRAW_SEC = 0.32;
-const THREAD_DASH_ON = 6.5;
-const THREAD_DASH_OFF = 6;
-const THREAD_DASH_PERIOD = THREAD_DASH_ON + THREAD_DASH_OFF;
+const THREAD_TICK_ON = 2.5;
+const THREAD_TICK_OFF = 10;
+const THREAD_TICK_PERIOD = THREAD_TICK_ON + THREAD_TICK_OFF;
 
 const STOPWORDS = new Set([
   'a',
@@ -536,6 +536,39 @@ export function CareTag({
   const hasJio = jioText.length > 0;
   const hasDont = dontText.length > 0;
 
+  const timingPlan = useMemo(() => {
+    const activeRows: RowId[] = ['move'];
+    if (hasJio) activeRows.push('jio');
+    if (hasDont) activeRows.push('dont');
+
+    const rows: Record<
+      RowId,
+      { phraseDelay: number; threadDelay: number; rowDelay: number; fadeDelay: number }
+    > = {
+      move: { phraseDelay: 0.58, threadDelay: 0.7, rowDelay: 1.08, fadeDelay: 1.1 },
+      jio: { phraseDelay: 1.28, threadDelay: 1.4, rowDelay: 1.78, fadeDelay: 1.8 },
+      dont: { phraseDelay: 1.98, threadDelay: 2.1, rowDelay: 2.48, fadeDelay: 2.5 },
+    };
+
+    activeRows.forEach((id, idx) => {
+      const phraseDelay = Number((BEAT_START_SEC + idx * BEAT_STRIDE_SEC).toFixed(2));
+      const threadDelay = Number((phraseDelay + PHRASE_HIGHLIGHT_SEC).toFixed(2));
+      const rowDelay = Number((threadDelay + THREAD_DRAW_SEC).toFixed(2));
+      const fadeDelay = Number((rowDelay + THREAD_CONTACT_HOLD_SEC).toFixed(2));
+      rows[id] = { phraseDelay, threadDelay, rowDelay, fadeDelay };
+    });
+
+    const lastId = activeRows[activeRows.length - 1];
+    const lastFadeEnd = Number((rows[lastId].fadeDelay + THREAD_FADE_SEC).toFixed(2));
+    const loopInDelay = Number((lastFadeEnd + 0.04).toFixed(2));
+    const footerDelay = Number((lastFadeEnd + 0.04).toFixed(2));
+    const rambleSoftenDelay = Number((lastFadeEnd + 0.06).toFixed(2));
+    const settleDelay = Number((lastFadeEnd + 0.26).toFixed(2));
+    const totalMs = Math.round((settleDelay + 0.3) * 1000);
+
+    return { rows, loopInDelay, footerDelay, rambleSoftenDelay, settleDelay, totalMs };
+  }, [hasJio, hasDont]);
+
   const matchedPhrases = useMemo(() => {
     if (!showRambleNote || pending) return new Map<RowId, PhraseMatch>();
     const rows: { id: RowId; text: string }[] = [{ id: 'move', text: label.move }];
@@ -582,11 +615,11 @@ export function CareTag({
           const move = getOffsetRelativeTo(moveEl, stageEl);
 
           // Left gutter sits cleanly OUTSIDE the left edge of both the ramble note and the cotton tag,
-          // so threads never cross text or tangle with the inner red running-stitch perimeter border.
+          // keeping the 5px thread visually distinct from the inner red running-stitch border.
           const textLeft = move.x;
-          const gutterX = Math.max(2.5, card.x - 7);
-          const hookEndX = Math.max(card.x + 8, textLeft - 5);
-          const hookRadius = Math.max(4, Math.min(7, hookEndX - gutterX - 2));
+          const gutterX = Math.max(4, card.x - 10);
+          const hookEndX = Math.max(card.x + 9, textLeft - 6);
+          const hookRadius = Math.max(5, Math.min(8, hookEndX - gutterX - 2));
           const gapY = noteBottom + Math.max(6, Math.min(11, (card.y - noteBottom) * 0.48));
           const cardEntryY = card.y + 8;
           const noteTiltSlope = Math.tan(Math.PI / 180);
@@ -644,7 +677,7 @@ export function CareTag({
 
             const entryLen = measureSvgPathLength(entryD);
             const dashOffset =
-              (THREAD_DASH_PERIOD - (entryLen % THREAD_DASH_PERIOD)) % THREAD_DASH_PERIOD;
+              (THREAD_TICK_PERIOD - (entryLen % THREAD_TICK_PERIOD)) % THREAD_TICK_PERIOD;
 
             const d = [
               entryD,
@@ -653,7 +686,7 @@ export function CareTag({
               `H ${hookEndX.toFixed(1)}`,
             ].join(' ');
 
-            const timing = ROW_TIMING[id];
+            const timing = timingPlan.rows[id];
             return {
               id,
               d,
@@ -704,7 +737,7 @@ export function CareTag({
       cancelled = true;
       ro.disconnect();
     };
-  }, [size, label, pending, stitching, showRambleNote, rambleTrimmed, matchedPhrases]);
+  }, [size, label, pending, stitching, showRambleNote, rambleTrimmed, matchedPhrases, timingPlan]);
 
   // Listen for live reduced-motion changes
   useEffect(() => {
@@ -743,10 +776,10 @@ export function CareTag({
 
     hasFiredRef.current = false;
     setDone(false);
-    const duration = quick ? QUICK_DURATION_MS : STITCH_DURATION_MS;
+    const duration = quick ? QUICK_DURATION_MS : timingPlan.totalMs;
     const timer = window.setTimeout(fireOnce, duration);
     return () => window.clearTimeout(timer);
-  }, [pending, stitching, reduced, size, quick]);
+  }, [pending, stitching, reduced, size, quick, timingPlan.totalMs]);
 
   const isFullStitch = !pending && stitching && size === 'full' && !isQuickMode && !reduced && !done;
   const isQuickAnim = !pending && stitching && size === 'full' && isQuickMode && !reduced && !done;
@@ -779,10 +812,17 @@ export function CareTag({
     .filter(Boolean)
     .join(' ');
 
+  const stageStyle = {
+    '--footer-delay': `${timingPlan.footerDelay}s`,
+    '--ramble-soften-delay': `${timingPlan.rambleSoftenDelay}s`,
+    '--settle-delay': `${timingPlan.settleDelay}s`,
+  } as CSSProperties;
+
   return (
     <div
       ref={stageRef}
       className={stageClass}
+      style={stageStyle}
       data-size={size}
       data-pending={pending ? 'true' : 'false'}
       data-stitching={isFullStitch || isQuickAnim ? 'true' : 'false'}
@@ -812,7 +852,7 @@ export function CareTag({
                       data-phrase-row={seg.id}
                       style={
                         {
-                          '--phrase-delay': `${ROW_TIMING[seg.id].phraseDelay}s`,
+                          '--phrase-delay': `${timingPlan.rows[seg.id].phraseDelay}s`,
                         } as CSSProperties
                       }
                     >
@@ -829,7 +869,7 @@ export function CareTag({
         <article
           ref={cardRef}
           className={`care-tag${pending ? ' is-pending' : ''}`}
-          aria-label={pending ? 'Blank care label ready to stitch' : `Care label for ${ownerDisplay}`}
+          aria-label={pending ? 'Checking safety before stitching' : `Care label for ${ownerDisplay}`}
         >
           {/* Sewn top hanger loop / tab */}
           <div className="care-tag__loop" aria-hidden="true">
@@ -846,6 +886,13 @@ export function CareTag({
               />
             </svg>
           </div>
+
+          {pending && (
+            <div className="care-tag__checking" data-testid="stitch-checking">
+              <span className="stitch-checking-dot" aria-hidden="true" />
+              <span>Checking safety…</span>
+            </div>
+          )}
 
           {!pending && (
             <>
@@ -929,7 +976,7 @@ export function CareTag({
               <div
                 ref={moveRowRef}
                 className="care-tag__row care-tag__row--move"
-                style={rowStyle(ROW_TIMING.move.rowDelay)}
+                style={rowStyle(timingPlan.rows.move.rowDelay)}
               >
                 <div className="care-tag__row-inner">
                   <p className="care-tag__move">&ldquo;{label.move}&rdquo;</p>
@@ -944,7 +991,7 @@ export function CareTag({
                     <div
                       ref={jioRowRef}
                       className="care-tag__row care-tag__row--jio"
-                      style={rowStyle(ROW_TIMING.jio.rowDelay)}
+                      style={rowStyle(timingPlan.rows.jio.rowDelay)}
                     >
                       <div className="care-tag__row-inner">
                         <span className="care-tag__k">Keep jio-ing me</span>
@@ -958,7 +1005,7 @@ export function CareTag({
                     <div
                       ref={dontRowRef}
                       className="care-tag__row care-tag__row--dont"
-                      style={rowStyle(ROW_TIMING.dont.rowDelay)}
+                      style={rowStyle(timingPlan.rows.dont.rowDelay)}
                     >
                       <div className="care-tag__row-inner">
                         <span className="care-tag__k">Please don&apos;t</span>
@@ -971,7 +1018,7 @@ export function CareTag({
                   {loopInText && (
                     <div
                       className="care-tag__row care-tag__row--loopin"
-                      style={rowStyle(2.02)}
+                      style={rowStyle(timingPlan.loopInDelay)}
                       data-testid="care-tag-loopin"
                     >
                       <div className="care-tag__row-inner">
@@ -999,7 +1046,7 @@ export function CareTag({
         </article>
       </div>
 
-      {/* 3.5px red running-stitch threads drawn from highlighted phrase -> row left edge */}
+      {/* 5px solid red threads with subtle stitch ticks drawn one at a time from phrase -> row */}
       {showRambleNote && isFullStitch && threads.length > 0 && (
         <svg
           className="care-tag__threads-svg"
@@ -1016,7 +1063,7 @@ export function CareTag({
                   pathLength={1000}
                   fill="none"
                   stroke="#FFFFFF"
-                  strokeWidth={14}
+                  strokeWidth={16}
                   strokeLinecap="butt"
                 />
               </mask>
@@ -1034,23 +1081,35 @@ export function CareTag({
                 } as CSSProperties
               }
             >
+              <path
+                d={t.d}
+                fill="none"
+                stroke="#B33024"
+                strokeWidth={5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                mask={`url(#${maskId}-thread-${t.id})`}
+              />
+              <path
+                d={t.d}
+                fill="none"
+                stroke="#FCECE9"
+                strokeWidth={1.6}
+                strokeDasharray={`${THREAD_TICK_ON} ${THREAD_TICK_OFF}`}
+                strokeDashoffset={t.dashOffset}
+                strokeLinecap="round"
+                opacity={0.78}
+                mask={`url(#${maskId}-thread-${t.id})`}
+              />
               <circle
                 className="care-tag__thread-dot"
                 style={{ '--dot-delay': `${t.delaySec}s` } as CSSProperties}
                 cx={t.sx}
                 cy={t.sy}
-                r={3.4}
+                r={4.2}
                 fill="#B33024"
-              />
-              <path
-                d={t.d}
-                fill="none"
-                stroke="#B33024"
-                strokeWidth={3.5}
-                strokeDasharray={`${THREAD_DASH_ON} ${THREAD_DASH_OFF}`}
-                strokeDashoffset={t.dashOffset}
-                strokeLinecap="round"
-                mask={`url(#${maskId}-thread-${t.id})`}
+                stroke="#FFFDF7"
+                strokeWidth={1.5}
               />
               <circle
                 className="care-tag__thread-dot"
@@ -1061,8 +1120,10 @@ export function CareTag({
                 }
                 cx={t.ex}
                 cy={t.ey}
-                r={3}
+                r={3.8}
                 fill="#B33024"
+                stroke="#FFFDF7"
+                strokeWidth={1.2}
               />
             </g>
           ))}
