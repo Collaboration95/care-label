@@ -224,6 +224,11 @@ export function BasketScreen({
               <span>{voiceLabel}</span>
             </button>
           </div>
+          {!scripted && (
+            <p className="basket-rec-note" data-testid="basket-rec-note">
+              Recordings go to OpenAI to transcribe.
+            </p>
+          )}
 
           <textarea
             id="ramble-input"
@@ -244,7 +249,7 @@ export function BasketScreen({
           />
 
           <p className="basket-field-note">
-            Leave other people&apos;s names out.{scripted ? '' : ' Recordings go to OpenAI to transcribe.'}
+            Leave other people&apos;s names out.
           </p>
 
           {draftRestored && (
