@@ -81,3 +81,4 @@
 - 01:35 · Media C done: media/care-label-presentation.mp4 (4:07, 18.6 MB, -16 LUFS, voice Sarah). Stitch lands 1:31 (script p1-4 = 78 s). Rebuild after 09:30 deck: scripts/media/build-presentation.sh. Pinged slides thread re timing.
 - 01:37 · heartbeat · 1 delegate running (Media B2 walkthrough fixes) · live health {"live":true} · no new round.
 - 01:39 · Presentation rebuilt from slides 16e1c9c: 3:51, 18.0 MB, stitch at 1:15, loop-in line matches app. Only changed VO blocks regenerated.
+- 01:42 · Media B2 merged: walkthrough re-cut (music through 0:59, soft-fail silent, no tap boxes/blank frames, visible edit "Lecture me or ask why."). All 3 videos have first cuts; final re-run on 06:30 build.
