@@ -67,3 +67,4 @@
 - 00:50 · R10 eval launched on localhost:8787 @a800af3 (Neon panel, Sol, Astra).
 - 00:55 · Astra R10 9.2 "ready for the demo". Fixed inline: recording note under Record. Kept ask/footer weights (safety copy stays). Sol + panel running.
 - 00:56 · Sol R10 9.2 "ready to record". R11 A launched (one headline per frame, opaque Stitch first frame). Sol #1 (walkthrough scale) deferred to media plan (no-zoom rule). Panel running.
+- 00:57 · heartbeat · 2 delegates running (R11 A, R10 panel) · live health {"live":true} · no new round.
