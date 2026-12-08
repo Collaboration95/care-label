@@ -22,3 +22,4 @@
 - R3 · 22:49 Tue · Tag-fix cancelled at deadline; its worktree edits salvaged + verified (header, chosen symbols, CHECK_IN, 2-line 995 footer, ramble→row threads). F1 + F2 merged; ramble + clothesline link wired. shots 15/15, 0 errors.
 - R4 · 22:50 Tue · launched R4 A (stitch polish), B (Stage live toggle + payoff caption), C (QR, draft restore, paper-kit print, loop-in row); R3 eval (Neon judges, Sol, Astra) running on localhost:8787.
 - R5 · 22:57 Tue · R3 audits: Sol 7.3, Astra 7.6 (panel 7.23). R4 B merged (Stage live mode, ask-driven reply, handoff run, payoff caption). Launched R5 X (shared-link screening, Ask now, unnamed grammar, fresh ask, 2-week .ics nudge, focus) + R5 Y (Stage stitch close-up + safety-gate beat). R4 A, C still running.
+- HB · 22:57 · running: R4 A, R4 C, R5 X, R5 Y. No new round.
