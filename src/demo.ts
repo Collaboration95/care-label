@@ -7,7 +7,7 @@ export const DEMO_RAMBLE =
 export const DEMO_LABEL: CareLabel = {
   owner: 'Kai',
   mine: ['listen'],
-  move: 'Bring bubble tea and sit. No lectures.',
+  move: 'Bring bubble tea and sit with me.',
   jio: 'If I skip lunch, ask again.',
   dont: 'Lecture me.',
   ask: 'Want me to save you a seat again?',
@@ -21,7 +21,7 @@ export const VIBES_LABEL: CareLabel = {
   mine: ['listen', 'distract'],
   move: 'Ask me out for food. Small talk is fine.',
   jio: "If I'm quiet a while, still invite. No need to reply.",
-  dont: "Don't make it a big talk.",
+  dont: 'Make it a big talk.',
   ask: 'Want to go makan later?',
   loopIn: { kind: 'none' },
   shareLoopIn: false,
@@ -34,11 +34,11 @@ export const HEAVY_RAMBLE =
 
 export const DEMO_FRIENDS: Friend[] = [
   {
-    id: 'demo-jiewen',
+    id: 'demo-mei',
     group: 'Poly FYP',
     savedAt: Date.UTC(2026, 11, 5, 9, 0),
     label: {
-      owner: 'Jie Wen',
+      owner: 'Mei',
       mine: ['listen'],
       move: 'Bring iced teh, sit with me, no advice.',
       jio: 'If I go quiet, still jio me for lunch.',
@@ -156,13 +156,13 @@ export function scriptedStitch(ramble: string, owner?: string): CareLabel {
     jio = 'Still jio me along. No pressure to talk much.';
   }
 
-  let dont = "Don't wring me for details.";
+  let dont = 'Wring me for details.';
   if (/\b(lecture|advice|fix|preach)\b/.test(t)) {
-    dont = "Don't lecture me or try to fix it.";
+    dont = 'Lecture me or try to fix it.';
   } else if (/\b(deadline|pile|overwhelm|rush)\b/.test(t)) {
-    dont = "Don't pile everything on at once.";
+    dont = 'Pile everything on at once.';
   } else if (/\b(big talk|deep talk|heavy|serious)\b/.test(t)) {
-    dont = "Don't make it a big talk.";
+    dont = 'Make it a big talk.';
   }
 
   return {

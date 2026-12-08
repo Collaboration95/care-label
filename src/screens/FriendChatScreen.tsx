@@ -1,6 +1,5 @@
 import { CareTag } from '../components/CareTag';
-import { defaultAskForSymbol } from '../demo';
-import { friendRef, possessive } from '../names';
+import { deriveAsk, friendRef, friendSaveTagText } from '../names';
 import { toShareableLabel } from '../share';
 import type { CareLabel } from '../types';
 import './friend.css';
@@ -21,9 +20,8 @@ export function FriendChatScreen({
   const shareableLabel = toShareableLabel(label);
   const ownerRef = friendRef(shareableLabel.owner);
   const ownerSender = ownerRef.charAt(0).toUpperCase() + ownerRef.slice(1);
-  const ownerPossessive = possessive(shareableLabel.owner);
-  const primarySym = shareableLabel.mine[0] ?? 'listen';
-  const suggestedReply = shareableLabel.ask?.trim() || defaultAskForSymbol(primarySym);
+  const saveLabelText = friendSaveTagText(shareableLabel.owner);
+  const suggestedReply = shareableLabel.ask?.trim() || deriveAsk(shareableLabel);
 
   return (
     <section
@@ -42,7 +40,9 @@ export function FriendChatScreen({
         </button>
       </div>
 
-      <h1 className="screen-headline">Jie Wen&apos;s chat</h1>
+      <h1 className="screen-headline" tabIndex={-1}>
+        Jie Wen&apos;s chat
+      </h1>
 
       <div className="chat-frame" data-testid="friend-chat-frame">
         <div className="chat-body friend-chat-body">
@@ -83,7 +83,7 @@ export function FriendChatScreen({
           onClick={() => onSaveTag(shareableLabel)}
           data-testid="save-clothesline-btn"
         >
-          Save {ownerPossessive} tag for later
+          {saveLabelText}
         </button>
       </div>
     </section>

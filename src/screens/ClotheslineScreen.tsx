@@ -1,6 +1,6 @@
 import { Peggy } from '../art/Peggy';
 import { WashIcon } from '../art/WashIcon';
-import { isAnon } from '../names';
+import { friendCardTitle } from '../names';
 import { isSeededFriend } from '../store';
 import type { Friend } from '../types';
 import { SYMBOL_NAMES } from '../types';
@@ -56,9 +56,7 @@ export function ClotheslineScreen({
         <div className="hang-row">
           {row.map((friend, colIndex) => {
             const primarySym = friend.label.mine[0] ?? 'listen';
-            const displayName = isAnon(friend.label.owner)
-              ? 'Your tag'
-              : friend.label.owner.trim();
+            const displayName = friendCardTitle(friend.label.owner);
             const isJustSaved = friend.id === justSavedId;
 
             return (
@@ -108,7 +106,9 @@ export function ClotheslineScreen({
         </button>
       </div>
 
-      <h1 className="screen-headline">{title}</h1>
+      <h1 className="screen-headline" tabIndex={-1}>
+        {title}
+      </h1>
 
       {friends.length === 0 ? (
         <div className="clothesline-empty">

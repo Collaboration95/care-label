@@ -196,3 +196,37 @@
   height: 1.5px;
   background: var(--line);
 }
+
+/* MoveScreen stacked primary + secondary actions */
+.move-actions-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.move-actions-stack .btn {
+  min-height: 46px;
+}
+
+/* SharedTagView primary + secondary action stack */
+.shared-view .shared-actions {
+  gap: 8px;
+}
+
+.shared-view .shared-actions .btn {
+  min-height: 46px;
+}
+
+/* Visually hidden live region */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

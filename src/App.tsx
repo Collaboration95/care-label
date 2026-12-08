@@ -6,27 +6,35 @@ import { Shell } from './components/Shell';
 import { StillScreen, type StillMode } from './components/StillScreen';
 import * as demo from './demo';
 import { checkDraft, liveAvailable, stitch } from './llm';
+import { deriveAsk } from './names';
+import { screenLabel } from './safety';
 import { BasketScreen } from './screens/BasketScreen';
 import { ClotheslineScreen } from './screens/ClotheslineScreen';
 import { FriendChatScreen } from './screens/FriendChatScreen';
 import { MoveScreen } from './screens/MoveScreen';
 import { StitchScreen } from './screens/StitchScreen';
 import { SwapScreen } from './screens/SwapScreen';
+import './screens/friend.css';
 import { decodeLabel } from './share';
 import {
   friendIdForOwner,
   getAllFriends,
-  loadDidItMap,
   removeSavedFriend,
   saveFriendLabel,
-  toggleDidIt,
 } from './store';
 import type { CareLabel, Friend, Screen } from './types';
 
-type ViewScreen = Screen | 'friend-chat';
+type ViewScreen = Screen | 'friend-chat' | 'shared';
 type PendingAction =
   | { type: 'stitch'; ramble: string; owner: string }
   | { type: 'check'; label: CareLabel };
+
+interface StitchedOriginals {
+  move: string;
+  jio: string;
+  dont: string;
+  ask?: string;
+}
 
 const HEAVY_KEY = 'HEAVY_RAMBLE';
 const demoExports = demo as Record<string, unknown>;
@@ -50,6 +58,16 @@ function readParams() {
   };
 }
 
+function decodeAndScreenHash(hash: string): { label: CareLabel | null; blocked: boolean } {
+  const parsed = decodeLabel(hash);
+  if (!parsed) return { label: null, blocked: false };
+  const result = screenLabel(parsed);
+  if (result.level !== 'none') {
+    return { label: null, blocked: true };
+  }
+  return { label: parsed, blocked: false };
+}
+
 function isUneditedVibesLabel(edited: CareLabel): boolean {
   const preset = demo.VIBES_LABEL;
   return (
@@ -66,10 +84,28 @@ function isUneditedVibesLabel(edited: CareLabel): boolean {
   );
 }
 
+function applyFreshAsk(edited: CareLabel, originals: StitchedOriginals): CareLabel {
+  const fieldsEdited =
+    edited.move.trim() !== originals.move.trim() ||
+    edited.jio.trim() !== originals.jio.trim() ||
+    edited.dont.trim() !== originals.dont.trim();
+  const baseAsk = (originals.ask ?? edited.ask ?? '').trim();
+  const nextAsk = fieldsEdited || !baseAsk ? deriveAsk(edited) : baseAsk;
+
+  return {
+    ...edited,
+    owner: edited.owner.trim() || 'Me',
+    ask: nextAsk,
+  };
+}
+
 export default function App() {
   const [{ demoParam, cleanParam, failParam, embedParam }] = useState(readParams);
+  const [initialHash] = useState(() => decodeAndScreenHash(window.location.hash));
   const [scripted, setScripted] = useState<boolean>(true);
-  const [screen, setScreen] = useState<ViewScreen>('basket');
+  const [screen, setScreen] = useState<ViewScreen>(() =>
+    initialHash.label ? 'shared' : 'basket',
+  );
   const [clotheslineBack, setClotheslineBack] = useState<ViewScreen>('swap');
   const [moveBack, setMoveBack] = useState<ViewScreen>('clothesline');
   const [basketRamble, setBasketRamble] = useState('');
@@ -80,10 +116,19 @@ export default function App() {
     loopIn: { kind: 'none' },
     shareLoopIn: false,
   }));
+  const [stitchedOriginals, setStitchedOriginals] = useState<StitchedOriginals>(() => ({
+    move: demo.DEMO_LABEL.move,
+    jio: demo.DEMO_LABEL.jio,
+    dont: demo.DEMO_LABEL.dont,
+    ask: demo.DEMO_LABEL.ask,
+  }));
   const [stitchRunId, setStitchRunId] = useState(0);
+  const [stitchAnnouncement, setStitchAnnouncement] = useState('');
   const [gating, setGating] = useState(false);
   const [draftChecking, setDraftChecking] = useState(false);
-  const [stillMode, setStillMode] = useState<StillMode | null>(null);
+  const [stillMode, setStillMode] = useState<StillMode | null>(() =>
+    initialHash.blocked ? 'risk' : null,
+  );
   const [stillReturnScreen, setStillReturnScreen] = useState<ViewScreen>('basket');
   const pendingActionRef = useRef<PendingAction | null>(null);
   const [safetyOpen, setSafetyOpen] = useState(false);
@@ -92,9 +137,11 @@ export default function App() {
   const [transientFriend, setTransientFriend] = useState<Friend | null>(null);
   const [justSavedId, setJustSavedId] = useState<string | null>(null);
   const [activeFriendId, setActiveFriendId] = useState<string>(() => getAllFriends()[0]?.id ?? '');
-  const [sharedLabel, setSharedLabel] = useState<CareLabel | null>(() =>
-    decodeLabel(window.location.hash),
-  );
+  const [sharedLabel, setSharedLabel] = useState<CareLabel | null>(() => initialHash.label);
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const prevScreenRef = useRef<ViewScreen>(screen);
+  const prevStitchRunRef = useRef<number>(0);
 
   useEffect(() => {
     if (demoParam) {
@@ -116,17 +163,72 @@ export default function App() {
 
   useEffect(() => {
     const onHash = () => {
-      const parsed = decodeLabel(window.location.hash);
+      const { label: parsed, blocked } = decodeAndScreenHash(window.location.hash);
+      if (blocked) {
+        setSharedLabel(null);
+        setTransientFriend(null);
+        setSafetyOpen(false);
+        setGating(false);
+        setStillReturnScreen('basket');
+        setStillMode('risk');
+        setScreen('basket');
+        return;
+      }
       if (parsed) {
         setStillMode(null);
         setSafetyOpen(false);
         setGating(false);
+        setTransientFriend(null);
         setSharedLabel(parsed);
+        setScreen('shared');
       }
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  // Announce "Stitching your tag" once per stitch run via the aria-live polite region.
+  useEffect(() => {
+    if (gating || screen !== 'stitch' || stitchRunId === 0) {
+      setStitchAnnouncement('');
+      return;
+    }
+    setStitchAnnouncement('Stitching your tag');
+    const timer = window.setTimeout(() => {
+      setStitchAnnouncement('');
+    }, 4200);
+    return () => window.clearTimeout(timer);
+  }, [stitchRunId, screen, gating]);
+
+  // Focus the new screen's h1 (tabIndex -1) after each screen transition, unless a sheet is active.
+  useEffect(() => {
+    if (gating || stillMode !== null || safetyOpen) {
+      return;
+    }
+
+    const screenChanged = prevScreenRef.current !== screen;
+    const restitched = screen === 'stitch' && prevStitchRunRef.current !== stitchRunId;
+    prevScreenRef.current = screen;
+    prevStitchRunRef.current = stitchRunId;
+
+    if (!screenChanged && !restitched) {
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      if (document.querySelector('[role="dialog"]')) return;
+      const h1 =
+        stageRef.current?.querySelector<HTMLHeadingElement>('h1') ??
+        document.querySelector<HTMLHeadingElement>('.screen-stage h1');
+      if (!h1) return;
+      if (!h1.hasAttribute('tabindex')) {
+        h1.tabIndex = -1;
+      }
+      h1.focus({ preventScroll: true });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [screen, stitchRunId, gating, stillMode, safetyOpen]);
 
   const activeFriend = useMemo(() => {
     if (transientFriend && transientFriend.id === activeFriendId) {
@@ -177,10 +279,17 @@ export default function App() {
         ...outcome.label,
         owner: ownerName || outcome.label.owner || 'Me',
         mine: outcome.label.mine.length > 0 ? [...outcome.label.mine].slice(0, 2) : ['listen'],
+        ask: outcome.label.ask?.trim() || deriveAsk(outcome.label),
         loopIn: { kind: 'none' },
         shareLoopIn: false,
       };
       setLabel(nextLabel);
+      setStitchedOriginals({
+        move: nextLabel.move,
+        jio: nextLabel.jio,
+        dont: nextLabel.dont,
+        ask: nextLabel.ask,
+      });
       setStitchRunId((n) => n + 1);
       setScreen('stitch');
     } catch {
@@ -200,6 +309,12 @@ export default function App() {
       source: 'vibes',
     };
     setLabel(nextLabel);
+    setStitchedOriginals({
+      move: nextLabel.move,
+      jio: nextLabel.jio,
+      dont: nextLabel.dont,
+      ask: nextLabel.ask,
+    });
     setStitchRunId((n) => n + 1);
     setScreen('stitch');
   }
@@ -215,14 +330,16 @@ export default function App() {
       return;
     }
 
+    const prepared = applyFreshAsk(edited, stitchedOriginals);
+
     setDraftChecking(true);
     setStillReturnScreen('stitch');
-    pendingActionRef.current = { type: 'check', label: edited };
+    pendingActionRef.current = { type: 'check', label: prepared };
     try {
       const result =
         scripted && failParam
           ? ({ ok: false, reason: 'check-failed' } as const)
-          : await checkDraft(edited, { demo: scripted });
+          : await checkDraft(prepared, { demo: scripted });
       setDraftChecking(false);
 
       if (!result.ok) {
@@ -235,10 +352,7 @@ export default function App() {
         return;
       }
 
-      setLabel({
-        ...edited,
-        owner: edited.owner.trim() || 'Me',
-      });
+      setLabel(prepared);
       setScreen('swap');
     } catch {
       setDraftChecking(false);
@@ -262,6 +376,9 @@ export default function App() {
 
   function handleStillBack() {
     const returnTo = stillReturnScreen;
+    if (stillMode === 'risk' && window.location.hash.includes('l=')) {
+      clearUrlFragment();
+    }
     setStillMode(null);
     setScreen(returnTo);
     if (returnTo === 'basket') {
@@ -275,13 +392,15 @@ export default function App() {
 
   function handleReplyFromChat(tagToReply: CareLabel) {
     const id = friendIdForOwner(tagToReply.owner);
-    const didItMap = loadDidItMap();
     const replyFriend: Friend = {
       id,
-      label: { ...tagToReply, mine: [...tagToReply.mine] },
+      label: {
+        ...tagToReply,
+        mine: [...tagToReply.mine],
+        ask: tagToReply.ask?.trim() || deriveAsk(tagToReply),
+      },
       group: tagToReply.source === 'vibes' ? 'Just vibes' : 'Saved tag',
       savedAt: Date.now(),
-      didIt: didItMap[id],
     };
     setTransientFriend(replyFriend);
     setActiveFriendId(id);
@@ -300,6 +419,25 @@ export default function App() {
     setScreen('clothesline');
   }
 
+  function handleAskSharedTag() {
+    if (!sharedLabel) return;
+    const id = friendIdForOwner(sharedLabel.owner);
+    const replyFriend: Friend = {
+      id,
+      label: {
+        ...sharedLabel,
+        mine: [...sharedLabel.mine],
+        ask: sharedLabel.ask?.trim() || deriveAsk(sharedLabel),
+      },
+      group: 'Shared link',
+      savedAt: Date.now(),
+    };
+    setTransientFriend(replyFriend);
+    setActiveFriendId(id);
+    setMoveBack('shared');
+    setScreen('move');
+  }
+
   function handleSaveSharedTag() {
     if (!sharedLabel) return;
     const saved = saveFriendLabel(sharedLabel, 'Shared link');
@@ -316,6 +454,7 @@ export default function App() {
 
   function handleDismissSharedTag() {
     setSharedLabel(null);
+    setTransientFriend(null);
     clearUrlFragment();
     setScreen('basket');
   }
@@ -327,14 +466,6 @@ export default function App() {
     setScreen('move');
   }
 
-  function handleToggleDidIt(friendId: string) {
-    const nextVal = toggleDidIt(friendId);
-    setFriends(getAllFriends());
-    setTransientFriend((prev) =>
-      prev && prev.id === friendId ? { ...prev, didIt: nextVal } : prev,
-    );
-  }
-
   function handleRemoveFriend(friendId: string) {
     removeSavedFriend(friendId);
     const updated = getAllFriends();
@@ -342,12 +473,19 @@ export default function App() {
     setTransientFriend((prev) => (prev?.id === friendId ? null : prev));
     setJustSavedId((prev) => (prev === friendId ? null : prev));
     setActiveFriendId(updated[0]?.id ?? '');
-    setScreen(moveBack === 'friend-chat' ? 'friend-chat' : 'clothesline');
+    setScreen(
+      moveBack === 'friend-chat'
+        ? 'friend-chat'
+        : moveBack === 'shared'
+          ? 'shared'
+          : 'clothesline',
+    );
   }
 
   const showDemoBadge = scripted && !cleanParam;
   const isStillActive = stillMode !== null || safetyOpen;
-  const progressScreen: Screen = screen === 'friend-chat' ? 'swap' : screen;
+  const progressScreen: Screen =
+    screen === 'friend-chat' ? 'swap' : screen === 'shared' ? 'basket' : screen;
 
   return (
     <Shell
@@ -355,21 +493,37 @@ export default function App() {
       onOpenSafety={() => openSafety('shell')}
       showDemoBadge={showDemoBadge}
       isStill={isStillActive}
-      hidePager={Boolean(sharedLabel) || gating || isStillActive}
+      hidePager={
+        screen === 'shared' ||
+        (screen === 'move' && moveBack === 'shared') ||
+        gating ||
+        isStillActive
+      }
     >
+      <div
+        className="sr-only"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="stitch-announcement"
+      >
+        {stitchAnnouncement}
+      </div>
+
       {gating ? (
         <section className="screen screen-checking" aria-live="polite" data-testid="screen-checking">
           <Peggy pose="idle" size={108} />
           <p className="voice">Checking…</p>
         </section>
-      ) : sharedLabel ? (
-        <SharedTagView
-          label={sharedLabel}
-          onSave={handleSaveSharedTag}
-          onDismiss={handleDismissSharedTag}
-        />
       ) : (
-        <div key={screen} className="screen-stage">
+        <div key={screen} ref={stageRef} className="screen-stage">
+          {screen === 'shared' && sharedLabel && (
+            <SharedTagView
+              label={sharedLabel}
+              onAsk={handleAskSharedTag}
+              onSave={handleSaveSharedTag}
+              onDismiss={handleDismissSharedTag}
+            />
+          )}
           {screen === 'basket' && (
             <BasketScreen
               scripted={scripted}
@@ -427,7 +581,7 @@ export default function App() {
           {screen === 'move' && activeFriend && (
             <MoveScreen
               friend={activeFriend}
-              onToggleDidIt={handleToggleDidIt}
+              canRemove={moveBack !== 'shared'}
               onRemoveFriend={handleRemoveFriend}
               onOpenSafety={() => openSafety('heavy')}
               onBack={() => setScreen(moveBack)}

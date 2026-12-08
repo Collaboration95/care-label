@@ -1,5 +1,6 @@
 import type { CareLabel, Friend } from './types';
 import { DEMO_FRIENDS } from './demo';
+import { isAnon } from './names';
 
 const FRIENDS_KEY = 'care-label:friends:v1';
 const DISMISSED_KEY = 'care-label:dismissed:v1';
@@ -71,6 +72,7 @@ export function isSeededFriend(id: string): boolean {
 }
 
 export function friendIdForOwner(owner: string): string {
+  if (isAnon(owner)) return 'saved-friend';
   const slug =
     owner
       .toLowerCase()

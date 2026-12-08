@@ -190,13 +190,13 @@ async function main() {
     await page.waitForTimeout(250);
     await shot(page, '08-move');
 
-    // 09: Did it ("Marked as checked in.")
-    await page.click('[data-testid="did-it-btn"]');
+    // 09: Remind me in 2 weeks ("Reminder saved.")
+    await page.click('[data-testid="remind-btn"]');
     await page.waitForSelector('[data-testid="move-confirmation"]', { timeout: 5000 });
     const confirmText = (await page.locator('[data-testid="move-voice"]').textContent())?.trim();
     assert(
-      confirmText === 'Marked as checked in.',
-      `Expected 'Marked as checked in.', got '${confirmText}'`,
+      confirmText === 'Reminder saved.',
+      `Expected 'Reminder saved.', got '${confirmText}'`,
     );
     await page.waitForTimeout(250);
     await shot(page, '09-did-it');

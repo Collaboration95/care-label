@@ -4,8 +4,7 @@ import { WashIcon } from '../art/WashIcon';
 import { CareTag } from '../components/CareTag';
 import { HeavySheet } from '../components/HeavySheet';
 import { ModalPortal, useModalDialog } from '../components/ModalContext';
-import { defaultAskForSymbol } from '../demo';
-import { friendRef, possessive } from '../names';
+import { deriveAsk, friendLabelSheetTitle, friendRef, isAnon } from '../names';
 import { toShareableLabel } from '../share';
 import type { Friend } from '../types';
 import { FOOTER, SYMBOL_NAMES } from '../types';
@@ -13,24 +12,80 @@ import './friend.css';
 
 interface MoveScreenProps {
   friend: Friend;
-  onToggleDidIt: (friendId: string) => void;
+  canRemove?: boolean;
   onRemoveFriend: (friendId: string) => void;
   onOpenSafety: () => void;
   onBack: () => void;
 }
 
+function escapeIcsText(text: string): string {
+  return text
+    .replace(/\\/g, '\\\\')
+    .replace(/\r?\n/g, '\\n')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,');
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function formatLocalIcsDate(d: Date): string {
+  return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
+}
+
+function formatUtcIcsDate(d: Date): string {
+  return `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`;
+}
+
+export function buildCheckInIcs(name: string, moveLine: string, now = new Date()): string {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14, 9, 0, 0);
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14, 9, 30, 0);
+  const dateStamp = `${start.getFullYear()}${pad2(start.getMonth() + 1)}${pad2(start.getDate())}`;
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Care Label//Check-in Reminder//EN',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:care-label-${dateStamp}-${now.getTime()}@carelabel.local`,
+    `DTSTAMP:${formatUtcIcsDate(now)}`,
+    `DTSTART:${formatLocalIcsDate(start)}`,
+    `DTEND:${formatLocalIcsDate(end)}`,
+    `SUMMARY:${escapeIcsText(`Check in with ${name}`)}`,
+    `DESCRIPTION:${escapeIcsText(moveLine.trim())}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+    '',
+  ];
+  return lines.join('\r\n');
+}
+
+function triggerIcsDownload(content: string, filename: string) {
+  const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function MoveScreen({
   friend,
-  onToggleDidIt,
+  canRemove = true,
   onRemoveFriend,
   onOpenSafety,
   onBack,
 }: MoveScreenProps) {
   const { label } = friend;
   const primarySym = label.mine[0] ?? 'listen';
-  const initialReply = label.ask?.trim() || defaultAskForSymbol(primarySym);
+  const initialReply = label.ask?.trim() || deriveAsk(label);
 
   const [reply, setReply] = useState(initialReply);
+  const [reminderSaved, setReminderSaved] = useState(false);
   const [heavyOpen, setHeavyOpen] = useState(false);
   const [fullTagOpen, setFullTagOpen] = useState(false);
 
@@ -48,20 +103,32 @@ export function MoveScreen({
   });
 
   useEffect(() => {
-    setReply(label.ask?.trim() || defaultAskForSymbol(label.mine[0] ?? 'listen'));
+    setReply(label.ask?.trim() || deriveAsk(label));
+    setReminderSaved(false);
     setHeavyOpen(false);
     setFullTagOpen(false);
-  }, [friend.id, label.ask, label.mine]);
+  }, [friend.id, label.ask, label.move, label.jio, label.dont]);
 
-  const done = Boolean(friend.didIt);
   const waHref = `https://wa.me/?text=${encodeURIComponent(reply.trim() || initialReply)}`;
   const ownerRef = friendRef(label.owner);
-  const ownerPossessive = possessive(label.owner);
+  const sheetTitle = friendLabelSheetTitle(label.owner);
 
   const dangerMarker = ' Danger now?';
   const markerIdx = FOOTER.indexOf(dangerMarker);
   const footerLead = markerIdx >= 0 ? FOOTER.slice(0, markerIdx) : FOOTER;
   const footerDanger = markerIdx >= 0 ? FOOTER.slice(markerIdx + 1) : 'Danger now? Call 995.';
+
+  function handleSaveReminder() {
+    const slug = isAnon(label.owner)
+      ? 'friend'
+      : label.owner
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'friend';
+    const ics = buildCheckInIcs(ownerRef, label.move);
+    triggerIcsDownload(ics, `check-in-${slug}.ics`);
+    setReminderSaved(true);
+  }
 
   return (
     <section className="screen screen-move" aria-label="Move card" data-testid="screen-move">
@@ -74,17 +141,19 @@ export function MoveScreen({
         >
           ← Back
         </button>
-        <button
-          type="button"
-          className="remove-tag-btn"
-          onClick={() => onRemoveFriend(friend.id)}
-          data-testid="remove-tag-btn"
-        >
-          Remove
-        </button>
+        {canRemove && (
+          <button
+            type="button"
+            className="remove-tag-btn"
+            onClick={() => onRemoveFriend(friend.id)}
+            data-testid="remove-tag-btn"
+          >
+            Remove
+          </button>
+        )}
       </div>
 
-      <h1 className="screen-headline" data-testid="move-who">
+      <h1 className="screen-headline" tabIndex={-1} data-testid="move-who">
         Ask {ownerRef}
       </h1>
 
@@ -143,9 +212,9 @@ export function MoveScreen({
           </div>
         </article>
 
-        <div className="btn-row move-actions">
+        <div className="move-actions-stack">
           <a
-            className="btn btn-primary"
+            className="btn btn-primary btn-full"
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
@@ -155,21 +224,20 @@ export function MoveScreen({
           </a>
           <button
             type="button"
-            className={`btn${done ? ' btn-done' : ''}`}
-            aria-pressed={done}
-            onClick={() => onToggleDidIt(friend.id)}
-            data-testid="did-it-btn"
+            className={`btn btn-full${reminderSaved ? ' btn-done' : ''}`}
+            onClick={handleSaveReminder}
+            data-testid="remind-btn"
           >
-            I checked in
+            Remind me in 2 weeks
           </button>
         </div>
       </div>
 
-      {done && (
+      {reminderSaved && (
         <div className="payoff-peggy" data-testid="move-confirmation">
-          <Peggy pose="nod" size={76} />
+          <Peggy pose="nod" size={68} />
           <p className="voice" aria-live="polite" data-testid="move-voice">
-            Marked as checked in.
+            Reminder saved.
           </p>
         </div>
       )}
@@ -204,7 +272,7 @@ export function MoveScreen({
                 tabIndex={-1}
                 className="heavy-title"
               >
-                {ownerPossessive} label
+                {sheetTitle}
               </h2>
               <button
                 type="button"

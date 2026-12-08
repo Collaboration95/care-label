@@ -1,19 +1,30 @@
+import { Peggy } from '../art/Peggy';
+import { friendCareLabelTitle, friendRef } from '../names';
 import type { CareLabel } from '../types';
 import { CareTag } from './CareTag';
-import { Peggy } from '../art/Peggy';
 
 interface SharedTagViewProps {
   label: CareLabel;
+  onAsk: () => void;
   onSave: () => void;
   onDismiss: () => void;
 }
 
-export function SharedTagView({ label, onSave, onDismiss }: SharedTagViewProps) {
+export function SharedTagView({ label, onAsk, onSave, onDismiss }: SharedTagViewProps) {
+  const ownerRef = friendRef(label.owner);
+  const heading = friendCareLabelTitle(label.owner);
+
   return (
-    <section className="screen shared-view" aria-label="Shared care label" data-testid="shared-tag-view">
+    <section
+      className="screen shared-view"
+      aria-label="Shared care label"
+      data-testid="shared-tag-view"
+    >
       <div className="screen-head-inline">
-        <Peggy pose="idle" size={62} />
-        <p className="voice">{label.owner}&apos;s care label.</p>
+        <Peggy pose="idle" size={56} />
+        <h1 className="screen-headline" tabIndex={-1}>
+          {heading}
+        </h1>
       </div>
       <div className="shared-tag-wrap">
         <CareTag label={label} size="full" />
@@ -22,10 +33,18 @@ export function SharedTagView({ label, onSave, onDismiss }: SharedTagViewProps) 
         <button
           type="button"
           className="btn btn-primary btn-full"
+          onClick={onAsk}
+          data-testid="shared-ask-btn"
+        >
+          Ask {ownerRef} now
+        </button>
+        <button
+          type="button"
+          className="btn btn-full"
           onClick={onSave}
           data-testid="shared-save-btn"
         >
-          Save to my clothesline +
+          Save to my clothesline
         </button>
         <button
           type="button"
