@@ -21,7 +21,7 @@ const DEFAULT_TRANSCRIBE_TIMEOUT_MS = 10000;
 
 const DEFAULT_LLM_DAILY_CAP = 1500;
 const DEFAULT_ALLOWED_ORIGINS =
-  'https://18-143-177-0.sslip.io,http://localhost:5184,http://127.0.0.1:5184,http://localhost:8787';
+  'https://care-label.54-251-104-130.sslip.io,https://54-251-104-130.sslip.io,http://localhost:5184,http://127.0.0.1:5184,http://localhost:8787';
 
 const ENDPOINT_LIMITS = {
   '/api/stitch': { perMin: 8, perDay: 60 },
