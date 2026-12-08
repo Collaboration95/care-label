@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { WashIcon } from '../art/WashIcon';
 import { CareTag } from '../components/CareTag';
 import { ModalPortal, useModalDialog } from '../components/ModalContext';
@@ -11,6 +11,24 @@ import type { CareLabel, CareSymbol } from '../types';
 import { CHECK_IN, FINE_PRINT, FOOTER, SYMBOL_NAMES } from '../types';
 
 const ALL_SYMBOLS: CareSymbol[] = ['listen', 'sort', 'distract'];
+const SHARE_TIMEOUT_MS = 8000;
+
+function isFinePointer(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: fine)').matches
+  );
+}
+
+function isAbortError(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'name' in err &&
+    (err as { name?: unknown }).name === 'AbortError'
+  );
+}
 
 interface SwapScreenProps {
   label: CareLabel;
@@ -24,6 +42,9 @@ interface SwapScreenProps {
 }
 
 function detectCanSharePng(): boolean {
+  if (isFinePointer()) {
+    return false;
+  }
   if (
     typeof navigator === 'undefined' ||
     typeof navigator.share !== 'function' ||
@@ -61,7 +82,8 @@ export function SwapScreen({
   onViewAsFriend,
   onSeeClothesline,
 }: SwapScreenProps) {
-  const [busy, setBusy] = useState(false);
+  const [shareBusy, setShareBusy] = useState(false);
+  const [saveBusy, setSaveBusy] = useState(false);
   const [shared, setShared] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -73,6 +95,19 @@ export function SwapScreen({
   const showQrBtnRef = useRef<HTMLButtonElement | null>(null);
   const qrSheetRef = useRef<HTMLElement | null>(null);
   const qrHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const mountedRef = useRef(true);
+  const shareTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+        shareTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useModalDialog({
     open: showQr,
@@ -111,7 +146,7 @@ export function SwapScreen({
   const showSaveImageBtn = canShareImage && !isEmbed;
 
   async function handleShareLabel() {
-    setBusy(true);
+    setShareBusy(true);
     setNote('');
     try {
       const isInIframe = typeof window !== 'undefined' && window.parent !== window;
@@ -127,8 +162,11 @@ export function SwapScreen({
       }
 
       const blob = await labelToPng(shareableLabel);
+      if (!mountedRef.current) return;
+
       const file = new File([blob], filename, { type: blob.type || 'image/png' });
       const canShareFiles =
+        !isFinePointer() &&
         typeof navigator !== 'undefined' &&
         typeof navigator.share === 'function' &&
         typeof navigator.canShare === 'function' &&
@@ -136,14 +174,45 @@ export function SwapScreen({
 
       if (canShareFiles) {
         try {
-          await navigator.share({
+          const sharePromise = navigator.share({
             files: [file],
             title: `${ownerPossessive} Care Label`,
           });
-          setShared(true);
-          setNote('Shared.');
+          // Swallow late rejections if timeout wins so no unhandledrejection fires.
+          sharePromise.catch(() => {});
+
+          const outcome = await Promise.race<'shared' | 'timeout'>([
+            sharePromise.then(() => 'shared'),
+            new Promise<'timeout'>((resolve) => {
+              shareTimerRef.current = window.setTimeout(() => {
+                shareTimerRef.current = null;
+                resolve('timeout');
+              }, SHARE_TIMEOUT_MS);
+            }),
+          ]);
+
+          if (shareTimerRef.current !== null) {
+            window.clearTimeout(shareTimerRef.current);
+            shareTimerRef.current = null;
+          }
+          if (!mountedRef.current) return;
+
+          if (outcome === 'shared') {
+            setShared(true);
+            setNote('Shared.');
+          } else {
+            triggerDownload(blob, filename);
+            setShared(true);
+            setNote('Tag downloaded.');
+          }
         } catch (err) {
-          if (err instanceof Error && err.name === 'AbortError') {
+          if (shareTimerRef.current !== null) {
+            window.clearTimeout(shareTimerRef.current);
+            shareTimerRef.current = null;
+          }
+          if (!mountedRef.current) return;
+
+          if (isAbortError(err)) {
             setNote('');
           } else {
             triggerDownload(blob, filename);
@@ -157,23 +226,24 @@ export function SwapScreen({
         setNote('Tag downloaded.');
       }
     } catch {
-      setNote('Could not prepare image.');
+      if (mountedRef.current) setNote('Could not prepare image.');
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setShareBusy(false);
     }
   }
 
   async function handleSaveImage() {
-    setBusy(true);
+    setSaveBusy(true);
     setNote('');
     try {
       const blob = await labelToPng(shareableLabel);
+      if (!mountedRef.current) return;
       triggerDownload(blob, filename);
       setNote('Image saved.');
     } catch {
-      setNote('Could not export image.');
+      if (mountedRef.current) setNote('Could not export image.');
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setSaveBusy(false);
     }
   }
 
@@ -253,7 +323,7 @@ export function SwapScreen({
             <button
               type="button"
               className={`btn btn-full ${shared ? 'btn-done' : 'btn-primary'}`}
-              disabled={busy}
+              disabled={shareBusy}
               onClick={handleShareLabel}
               data-testid="share-label-btn"
             >
@@ -272,7 +342,7 @@ export function SwapScreen({
               <button
                 type="button"
                 className="btn btn-full swap-secondary-primary-btn"
-                disabled={busy}
+                disabled={shareBusy}
                 onClick={handleShareLabel}
                 data-testid="share-label-btn"
               >
@@ -283,7 +353,7 @@ export function SwapScreen({
             <button
               type="button"
               className="btn btn-primary btn-full"
-              disabled={busy}
+              disabled={shareBusy}
               onClick={handleShareLabel}
               data-testid="share-label-btn"
             >
@@ -333,7 +403,7 @@ export function SwapScreen({
                   <button
                     type="button"
                     className="pill-btn swap-sec-btn"
-                    disabled={busy}
+                    disabled={saveBusy}
                     onClick={handleSaveImage}
                     data-testid="save-image-btn"
                   >

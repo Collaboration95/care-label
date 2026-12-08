@@ -4,6 +4,7 @@ import { WashIcon } from '../art/WashIcon';
 import { CareTag } from '../components/CareTag';
 import { ModalPortal, useModalDialog } from '../components/ModalContext';
 import { lastScrubCount } from '../llm';
+import { deriveAsk } from '../names';
 import { toShareableLabel } from '../share';
 import type { CareLabel, CareSymbol, LoopIn } from '../types';
 import { SYMBOL_NAMES } from '../types';
@@ -41,6 +42,9 @@ export function StitchScreen({
   const [loopSkipped, setLoopSkipped] = useState(false);
   const [adultName, setAdultName] = useState(
     label.loopIn.kind === 'adult' ? label.loopIn.name : '',
+  );
+  const [askDraft, setAskDraft] = useState(() =>
+    label.ask?.trim() ? label.ask : deriveAsk(label),
   );
   const stitchRunIdRef = useRef(stitchRunId);
   stitchRunIdRef.current = stitchRunId;
@@ -136,6 +140,11 @@ export function StitchScreen({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stitchRunId, gating, handleStitched]);
+
+  function openEdit() {
+    setAskDraft(label.ask?.trim() ? label.ask : deriveAsk(label));
+    setEditing(true);
+  }
 
   function toggleSymbol(sym: CareSymbol) {
     const has = label.mine.includes(sym);
@@ -328,7 +337,7 @@ export function StitchScreen({
           type="button"
           className="btn"
           disabled={!stitched}
-          onClick={() => setEditing(true)}
+          onClick={openEdit}
           data-testid="edit-toggle"
         >
           Edit
@@ -448,6 +457,23 @@ export function StitchScreen({
                   value={label.dont}
                   onChange={(e) => onChange({ ...label, dont: e.target.value })}
                   data-testid="edit-dont"
+                />
+              </div>
+
+              <div className="edit-field">
+                <label htmlFor="edit-ask">You could ask</label>
+                <input
+                  id="edit-ask"
+                  type="text"
+                  maxLength={80}
+                  value={askDraft}
+                  placeholder={deriveAsk(label)}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setAskDraft(next);
+                    onChange({ ...label, ask: next.trim() ? next : undefined });
+                  }}
+                  data-testid="edit-ask"
                 />
               </div>
 

@@ -1,6 +1,6 @@
 import { CareTag } from '../components/CareTag';
 import { DEMO_LABEL } from '../demo';
-import { deriveAsk, friendRef, friendSaveTagText, isAnon } from '../names';
+import { friendRef, friendSaveTagText, isAnon } from '../names';
 import { toShareableLabel } from '../share';
 import type { CareLabel } from '../types';
 import './friend.css';
@@ -26,7 +26,6 @@ export function FriendChatScreen({
   const ownerRef = friendRef(shareableLabel.owner);
   const ownerSender = ownerRef.charAt(0).toUpperCase() + ownerRef.slice(1);
   const saveLabelText = friendSaveTagText(shareableLabel.owner);
-  const suggestedReply = shareableLabel.ask?.trim() || deriveAsk(shareableLabel);
 
   return (
     <section
@@ -60,13 +59,8 @@ export function FriendChatScreen({
 
           <div className="chat-tag-in">
             <div className="chat-tag-bubble">
-              <CareTag label={shareableLabel} size="chat" />
+              <CareTag label={shareableLabel} size="chat" showAsk />
             </div>
-          </div>
-
-          <div className="friend-reply-preview" data-testid="friend-chat-reply-preview">
-            <span className="friend-reply-kicker">Suggested reply</span>
-            <p className="chat-text">{suggestedReply}</p>
           </div>
         </div>
       </div>

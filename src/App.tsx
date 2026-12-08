@@ -88,8 +88,14 @@ function applyFreshAsk(edited: CareLabel, originals: StitchedOriginals): CareLab
     edited.move.trim() !== originals.move.trim() ||
     edited.jio.trim() !== originals.jio.trim() ||
     edited.dont.trim() !== originals.dont.trim();
-  const baseAsk = (originals.ask ?? edited.ask ?? '').trim();
-  const nextAsk = fieldsEdited || !baseAsk ? deriveAsk(edited) : baseAsk;
+  const origAsk = (originals.ask ?? '').trim();
+  const editedAsk = (edited.ask ?? '').trim();
+  const askEdited = editedAsk !== '' && editedAsk !== origAsk;
+  const nextAsk = askEdited
+    ? editedAsk
+    : editedAsk === '' || fieldsEdited || !origAsk
+      ? deriveAsk(edited)
+      : origAsk;
 
   return {
     ...edited,
