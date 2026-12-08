@@ -37,3 +37,4 @@
 - 23:37 · R6 S2 merged (Stage headline sequence, safety gate "Kai · rough day" + "The draft stays private. Help comes first.", 300 ms handoff pulse, 60px safe area). Build, shots 15/15, scan clean. S1 + R7 P running.
 - 23:37 · R7 Q launched (src/stage/*: safety gate types ramble ~1.5 s, Scripted/Live toggle, final exchange "Can, thanks. See you at lunch.", final-hold balance). S1 + R7 P running.
 - 23:38 · heartbeat · 3 delegates running (R6 S1, R7 P, R7 Q) · live health OK (live:true) · no new round.
+- 23:41 · R6 S1 merged (inline checking, 2.8 s continuous sew, phrase→row threads) + R7 P merged (name on tag, content-hash saves, deriveAsk, paper loop-in, scrubNames). shots.mjs IDs updated. Build, safety 71/71, shots 15/15, scan clean. R7 Q running.
