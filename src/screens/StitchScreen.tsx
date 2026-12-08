@@ -22,6 +22,7 @@ interface StitchScreenProps {
   onChange: (next: CareLabel) => void;
   onApprove: (label: CareLabel) => void;
   onBack: () => void;
+  onEditDone?: (label: CareLabel) => void;
   ramble?: string;
 }
 
@@ -33,6 +34,7 @@ export function StitchScreen({
   onChange,
   onApprove,
   onBack,
+  onEditDone,
   ramble,
 }: StitchScreenProps) {
   const alreadyCompleted = !gating && lastCompletedStitchRunId === stitchRunId;
@@ -565,7 +567,10 @@ export function StitchScreen({
             <button
               type="button"
               className="btn btn-primary btn-full"
-              onClick={() => setEditing(false)}
+              onClick={() => {
+                setEditing(false);
+                onEditDone?.(label);
+              }}
               data-testid="edit-done"
             >
               Done

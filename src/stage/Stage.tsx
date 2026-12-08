@@ -1,5 +1,4 @@
 import {
-  type CSSProperties,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -38,11 +37,17 @@ const NARROW_GUTTER = 16;
 const NARROW_CONTROLS_H = 44;
 // Payoff cross-fade final caption text.
 const PAYOFF_REPLY_TEXT = 'See you at lunch.';
-// Headline cross-fade & callout fade-out timings (ms).
-const HEADLINE_CROSSFADE_MS = 200;
-const SAFETY_HEADLINE_FADE_MS = 140;
+// Headline sequential fade & callout fade-out timings (ms).
+const HEADLINE_FADE_OUT_MS = 100;
+const HEADLINE_FADE_IN_MS = 120;
 const CALLOUT_FADEOUT_MS = 200;
 const SAFETY_POST_CUT_MS = 120;
+
+const HEADLINE_IDLE = 'A few words on a calm day.';
+const HEADLINE_STITCH = 'Peggy stitches them into a tag.';
+const HEADLINE_SWAP = 'Kai checks what Jie Wen will see.';
+const HEADLINE_HANDOFF = 'A friend reads it next lunch.';
+const HEADLINE_SAFETY = 'The draft stays private. Help comes first.';
 // Visible typing durations & automation polling cadence/timeouts.
 const SAFETY_TYPE_DURATION_MS = 1500;
 const AUTOPLAY_TYPE_DURATION_MS = 1200;
@@ -66,11 +71,7 @@ type RunKind = 'autoplay' | 'safety';
 type PayoffStage = 'none' | 'ask' | 'reply';
 type IframeSlotRole = 'active' | 'staging';
 
-interface HeadlineTransition {
-  exitingText: string;
-  key: number;
-  durationMs: number;
-}
+type HeadlinePhase = 'idle' | 'exiting' | 'entering';
 
 interface IframeSlot {
   id: number;
@@ -349,7 +350,9 @@ export function Stage() {
   const [stitchCallout, setStitchCallout] = useState<StitchCallout | null>(null);
   const [calloutResultRevealed, setCalloutResultRevealed] = useState(false);
   const [calloutExiting, setCalloutExiting] = useState(false);
-  const [headlineTransition, setHeadlineTransition] = useState<HeadlineTransition | null>(null);
+  const [displayedHeadline, setDisplayedHeadline] = useState<string>(HEADLINE_IDLE);
+  const [headlinePhase, setHeadlinePhase] = useState<HeadlinePhase>('idle');
+  const [headlineAnimKey, setHeadlineAnimKey] = useState<number>(0);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const iframeIdSeqRef = useRef<number>(1);
@@ -368,9 +371,16 @@ export function Stage() {
   const safetySwitchTimerRef = useRef<number | null>(null);
   const calloutExitTimerRef = useRef<number | null>(null);
   const headlineTimerRef = useRef<number | null>(null);
-  const headlineSeqRef = useRef<number>(0);
-  const safetySwitchRef = useRef<boolean>(safetySwitch);
-  safetySwitchRef.current = safetySwitch;
+  const targetHeadlineRef = useRef<string>(HEADLINE_IDLE);
+  const headlinePhaseRef = useRef<HeadlinePhase>('idle');
+  headlinePhaseRef.current = headlinePhase;
+
+  const clearHeadlineTimer = useCallback(() => {
+    if (headlineTimerRef.current !== null) {
+      window.clearTimeout(headlineTimerRef.current);
+      headlineTimerRef.current = null;
+    }
+  }, []);
 
   const clearCalloutExitTimer = useCallback(() => {
     if (calloutExitTimerRef.current !== null) {
@@ -382,12 +392,9 @@ export function Stage() {
   useEffect(() => {
     return () => {
       clearCalloutExitTimer();
-      if (headlineTimerRef.current !== null) {
-        window.clearTimeout(headlineTimerRef.current);
-        headlineTimerRef.current = null;
-      }
+      clearHeadlineTimer();
     };
-  }, [clearCalloutExitTimer]);
+  }, [clearCalloutExitTimer, clearHeadlineTimer]);
 
   const clearTimers = useCallback(() => {
     for (const id of timersRef.current) {
@@ -1150,6 +1157,11 @@ export function Stage() {
     setIframeSlots([{ id: nextId, src: nextSrc, role: 'active' }]);
     setSafetyDemo(armRunKind === 'safety');
     setSafetySwitch(false);
+    clearHeadlineTimer();
+    const resetHeadline = armRunKind === 'safety' ? HEADLINE_SAFETY : HEADLINE_IDLE;
+    targetHeadlineRef.current = resetHeadline;
+    setDisplayedHeadline(resetHeadline);
+    setHeadlinePhase('idle');
     clearCalloutExitTimer();
     setStitchCallout(null);
     setCalloutResultRevealed(false);
@@ -1286,7 +1298,7 @@ export function Stage() {
       activeSlotIdRef.current = stagingId;
       setActiveIframeId(stagingId);
 
-      // Clean cut: replace iframe, captions, phones, payoff, and right chat in the same frame (no iframe cross-dissolve).
+      // Clean cut: replace iframe, captions, headline, phones, payoff, and right chat in the same frame.
       setIframeSlots([{ id: stagingId, src: stagingSrc, role: 'active' }]);
       if (reduced) {
         setSafetySwitch(false);
@@ -1295,7 +1307,7 @@ export function Stage() {
         safetySwitchTimerRef.current = window.setTimeout(() => {
           safetySwitchTimerRef.current = null;
           setSafetySwitch(false);
-        }, SAFETY_HEADLINE_FADE_MS + 40);
+        }, SAFETY_POST_CUT_MS);
       }
 
       clearCalloutExitTimer();
@@ -1355,41 +1367,52 @@ export function Stage() {
   const leftCaption = isSafety ? 'Kai · rough day' : 'Kai · calm day';
 
   const storyHeadline = isSafety
-    ? 'The draft stays private. Help comes first.'
+    ? HEADLINE_SAFETY
     : focusState === 'handoff'
-      ? 'A friend reads it next lunch.'
+      ? HEADLINE_HANDOFF
       : ownerScreen === 'swap'
-        ? 'Kai checks what Jie Wen will see.'
+        ? HEADLINE_SWAP
         : focusState === 'stitch'
-          ? 'Peggy stitches them into a tag.'
-          : 'A few words on a calm day.';
-
-  const prevHeadlineRef = useRef<string>(storyHeadline);
+          ? HEADLINE_STITCH
+          : HEADLINE_IDLE;
 
   useLayoutEffect(() => {
-    const prev = prevHeadlineRef.current;
-    if (prev === storyHeadline) return;
-    prevHeadlineRef.current = storyHeadline;
+    const prevTarget = targetHeadlineRef.current;
+    const changed = prevTarget !== storyHeadline;
+    targetHeadlineRef.current = storyHeadline;
 
-    if (headlineTimerRef.current !== null) {
-      window.clearTimeout(headlineTimerRef.current);
-      headlineTimerRef.current = null;
-    }
-
-    if (prefersReducedMotion()) {
-      setHeadlineTransition(null);
+    // Instant swap on Safety gate cut, safety mode, or reduced motion (same frame as phones change).
+    if (safetySwitch || isSafety || prefersReducedMotion()) {
+      clearHeadlineTimer();
+      setDisplayedHeadline(storyHeadline);
+      setHeadlinePhase('idle');
       return;
     }
 
-    const durationMs = safetySwitchRef.current ? SAFETY_HEADLINE_FADE_MS : HEADLINE_CROSSFADE_MS;
-    const nextKey = ++headlineSeqRef.current;
-    setHeadlineTransition({ exitingText: prev, key: nextKey, durationMs });
+    if (!changed) return;
+
+    // If a fade-out is already underway, let it finish and swap into the latest target headline.
+    if (headlinePhaseRef.current === 'exiting' && headlineTimerRef.current !== null) {
+      return;
+    }
+
+    // Sequential fade: fade out outgoing headline (100ms), then swap text and fade in incoming (120ms).
+    clearHeadlineTimer();
+    setHeadlinePhase('exiting');
+    setHeadlineAnimKey((k) => k + 1);
 
     headlineTimerRef.current = window.setTimeout(() => {
-      headlineTimerRef.current = null;
-      setHeadlineTransition(null);
-    }, durationMs + 30);
-  }, [storyHeadline]);
+      const nextText = targetHeadlineRef.current;
+      setDisplayedHeadline(nextText);
+      setHeadlinePhase('entering');
+      setHeadlineAnimKey((k) => k + 1);
+
+      headlineTimerRef.current = window.setTimeout(() => {
+        headlineTimerRef.current = null;
+        setHeadlinePhase('idle');
+      }, HEADLINE_FADE_IN_MS);
+    }, HEADLINE_FADE_OUT_MS);
+  }, [storyHeadline, safetySwitch, isSafety, clearHeadlineTimer]);
 
   useLayoutEffect(() => {
     if (ownerScreen === 'swap' && !isSafety && !handoff) {
@@ -1596,35 +1619,26 @@ export function Stage() {
   };
 
   const headlineStack = (
-    <div
-      className="stage-headline-stack"
-      style={
-        headlineTransition
-          ? ({ '--headline-fade-ms': `${headlineTransition.durationMs}ms` } as CSSProperties)
-          : undefined
-      }
-    >
-      {headlineTransition && (
-        <span
-          key={`out-${headlineTransition.key}`}
-          className="stage-headline-text stage-headline-text--exiting"
-          aria-hidden="true"
-        >
-          {renderHeadlineText(headlineTransition.exitingText)}
-        </span>
-      )}
+    <div className="stage-headline-stack">
       <h1
-        key={storyHeadline}
+        key={headlineAnimKey}
         className={
-          headlineTransition
-            ? 'stage-headline-text stage-headline-text--entering'
-            : 'stage-headline-text'
+          headlinePhase === 'exiting'
+            ? 'stage-headline-text stage-headline-text--exiting'
+            : headlinePhase === 'entering'
+              ? 'stage-headline-text stage-headline-text--entering'
+              : 'stage-headline-text'
         }
       >
-        {renderHeadlineText(storyHeadline)}
+        {renderHeadlineText(displayedHeadline)}
       </h1>
     </div>
   );
+
+  const isStitchHeadlineAnchor =
+    displayedHeadline === HEADLINE_STITCH ||
+    displayedHeadline === HEADLINE_SWAP ||
+    (!isSafety && !handoff && focusState === 'stitch' && Boolean(stitchCallout));
 
   return (
     <div
@@ -1890,7 +1904,7 @@ export function Stage() {
       {!isNarrow && (
         <div
           className={
-            focusState === 'stitch' ? 'stage-headline stage-headline--stitch' : 'stage-headline'
+            isStitchHeadlineAnchor ? 'stage-headline stage-headline--stitch' : 'stage-headline'
           }
           style={headlineStyle}
           data-testid="stage-headline"

@@ -167,6 +167,10 @@ textarea:focus-visible {
   animation: screenIn 180ms ease-out;
 }
 
+.screen-stage:has(> .screen-stitch) {
+  animation: none;
+}
+
 @keyframes screenIn {
   from {
     opacity: 0;

@@ -67,16 +67,11 @@
 }
 
 .stage-headline-text--entering {
-  animation: stageHeadlineFadeIn var(--headline-fade-ms, 200ms) ease both;
+  animation: stageHeadlineFadeIn 120ms ease both;
 }
 
 .stage-headline-text--exiting {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-  animation: stageHeadlineFadeOut var(--headline-fade-ms, 200ms) ease both;
+  animation: stageHeadlineFadeOut 100ms ease both;
 }
 
 /* Large back-row phrase→row transformation callout under the headline during stitch */
@@ -218,7 +213,7 @@
   opacity: 1;
 }
 
-/* Clean cut when switching to the Safety gate rough-day take (no iframe or layout cross-dissolve; headline text cross-fades <= 150ms) */
+/* Clean cut when switching to the Safety gate rough-day take (phones, captions, and headline swap on the same frame) */
 .stage-root[data-safety-switch='true'] .stage-col,
 .stage-root[data-safety-switch='true'] .stage-caption,
 .stage-root[data-safety-switch='true'] .stage-phone-scaler,
@@ -416,11 +411,6 @@
   font-size: 24px;
   line-height: 1.18;
   text-align: center;
-}
-
-.stage-root--narrow .stage-headline--narrow .stage-headline-text--exiting {
-  top: 50%;
-  transform: translateY(-50%);
 }
 
 .stage-root--narrow .stage-callout {
@@ -1006,7 +996,6 @@
     animation: none !important;
   }
 
-  .stage-headline-text--exiting,
   .stage-callout--exiting {
     display: none !important;
   }

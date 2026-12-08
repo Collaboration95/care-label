@@ -594,6 +594,10 @@ export default function App() {
             onChange={setLabel}
             onApprove={handleApproveDraft}
             onBack={() => setScreen('basket')}
+            onEditDone={(edited) => {
+              const r = screenLabel(edited);
+              if (r.level === 'clear' || r.level === 'ambiguous') setStillMode('risk');
+            }}
             ramble={gating || label?.source === 'ramble' ? basketRamble : undefined}
           />
         )}
