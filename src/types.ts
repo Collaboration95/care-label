@@ -21,6 +21,8 @@ export interface CareLabel {
   jio: string; // keep jio-ing me line, e.g. "If I'm quiet 3 days, still invite. No need to reply."
   dont: string; // please don't line, e.g. "Don't wring me for details."
   loopIn: LoopIn; // starts { kind: 'none' }; never pre-filled
+  shareLoopIn?: boolean; // owner opted in to show loopIn on the shared tag (default false)
+  ask?: string; // friend-voiced offer, e.g. "Want me to save you a seat again?"
   source: 'ramble' | 'vibes';
 }
 
