@@ -71,3 +71,4 @@
 - 00:59 · R10 eval recorded: panel 8.80 (+0.21), PS 9.3, Sol 9.2, Astra 9.2. Fixed inline: clothesline recency, ask prompt "Want me to" (verified live). Local audit server restarted (bv765v39l) to load prompt. R11 A running.
 - 01:05 · R11 A merged (single headline element, sequential fades, Stitch no entrance fade) + Edit sheet screened on Done (verified "want to die" → still). Safety 71/71, shots 15/15, scan clean. DEPLOY main@6282d00.
 - 01:05 · R11 eval launched (panel). Media prep started early (build is "ready to record" per Sol/Astra): Neon shot plan draft running; capture will re-run on the final 06:30 build.
+- 01:10 · media/SHOTLIST.md locked (from Neon plan; Stage in-app focus kept, no edit zoom). Opus Media A (demo pipeline: Stage capture, cards, ElevenLabs music) + Media B (walkthrough pipeline) launched in shared checkout; scripts re-run on the 06:30 build. R11 panel running.
