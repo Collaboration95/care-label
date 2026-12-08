@@ -767,11 +767,44 @@ textarea:focus-visible {
   color: var(--olive);
 }
 
-/* Gate: Checking beat */
-.screen-checking {
-  justify-content: center;
+/* Gate: Inline checking beat on Stitch screen */
+.stitch-checking-label {
+  margin: 0;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.stitch-checking-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  flex: 0 0 auto;
+  animation: checkingPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes checkingPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stitch-checking-dot {
+    animation: none;
+    opacity: 0.85;
+  }
 }
 
 /* Screen 2: Stitch */

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Peggy } from '../art/Peggy';
 import { WashIcon } from '../art/WashIcon';
-import { CareTag, type CareTagProps } from '../components/CareTag';
+import { CareTag } from '../components/CareTag';
 import { ModalPortal, useModalDialog } from '../components/ModalContext';
 import { toShareableLabel } from '../share';
 import type { CareLabel, CareSymbol, LoopIn } from '../types';
@@ -9,15 +9,13 @@ import { SYMBOL_NAMES } from '../types';
 
 const ALL_SYMBOLS: CareSymbol[] = ['listen', 'sort', 'distract'];
 
-// Track the last completed stitchRunId so coming back from preview doesn't replay the 4s stitch.
+// Track the last completed stitchRunId so coming back from preview doesn't replay the stitch.
 let lastCompletedStitchRunId: number | null = null;
-
-// Tag slice is adding an optional `quick` prop to CareTag for Just vibes.
-const CareTagCompat = CareTag as ComponentType<CareTagProps & { quick?: boolean }>;
 
 interface StitchScreenProps {
   label: CareLabel;
   stitchRunId: number;
+  gating?: boolean;
   checking: boolean;
   onChange: (next: CareLabel) => void;
   onApprove: (label: CareLabel) => void;
@@ -28,14 +26,15 @@ interface StitchScreenProps {
 export function StitchScreen({
   label,
   stitchRunId,
+  gating = false,
   checking,
   onChange,
   onApprove,
   onBack,
   ramble,
 }: StitchScreenProps) {
-  const alreadyCompleted = lastCompletedStitchRunId === stitchRunId;
-  const [stitching, setStitching] = useState(!alreadyCompleted);
+  const alreadyCompleted = !gating && lastCompletedStitchRunId === stitchRunId;
+  const [stitching, setStitching] = useState(!gating && !alreadyCompleted);
   const [stitched, setStitched] = useState(alreadyCompleted);
   const [editing, setEditing] = useState(false);
   const [loopSkipped, setLoopSkipped] = useState(false);
@@ -96,6 +95,16 @@ export function StitchScreen({
     setLoopSkipped(false);
     setAdultName(label.loopIn.kind === 'adult' ? label.loopIn.name : '');
 
+    if (gating) {
+      if (fallbackTimerRef.current !== null) {
+        window.clearTimeout(fallbackTimerRef.current);
+        fallbackTimerRef.current = null;
+      }
+      setStitching(false);
+      setStitched(false);
+      return;
+    }
+
     if (lastCompletedStitchRunId === stitchRunId) {
       setStitching(false);
       setStitched(true);
@@ -115,7 +124,7 @@ export function StitchScreen({
       () => {
         handleStitched();
       },
-      reduced ? 40 : 5200,
+      reduced ? 40 : 3800,
     );
 
     return () => {
@@ -125,7 +134,7 @@ export function StitchScreen({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stitchRunId, handleStitched]);
+  }, [stitchRunId, gating, handleStitched]);
 
   function toggleSymbol(sym: CareSymbol) {
     const has = label.mine.includes(sym);
@@ -178,6 +187,7 @@ export function StitchScreen({
         <button
           type="button"
           className="back-btn"
+          disabled={gating}
           onClick={onBack}
           data-testid="back-btn"
         >
@@ -185,17 +195,30 @@ export function StitchScreen({
         </button>
         <div className="screen-head-inline stitch-head-inline">
           <Peggy pose="stitch" size={38} />
-          <h1 className="screen-headline">{headline}</h1>
+          {gating ? (
+            <span
+              className="stitch-checking-label"
+              role="status"
+              aria-live="polite"
+              data-testid="stitch-checking"
+            >
+              <span className="stitch-checking-dot" aria-hidden="true" />
+              Checking…
+            </span>
+          ) : (
+            <h1 className="screen-headline">{headline}</h1>
+          )}
         </div>
       </div>
 
       <div className="care-tag-slot" data-stitched={stitched ? 'true' : 'false'}>
-        <CareTagCompat
+        <CareTag
           label={previewLabel}
           size="full"
-          stitching={stitching}
-          quick={isVibes}
-          ramble={isVibes ? undefined : ramble}
+          pending={gating}
+          stitching={!gating && stitching}
+          quick={!gating && isVibes}
+          ramble={gating ? ramble : isVibes ? undefined : ramble}
           onStitched={handleStitched}
         />
       </div>

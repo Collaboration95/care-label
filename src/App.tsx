@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Peggy } from './art/Peggy';
 import { SafetySheet } from './components/SafetySheet';
 import { SharedTagView } from './components/SharedTagView';
 import { Shell } from './components/Shell';
@@ -484,8 +483,13 @@ export default function App() {
 
   const showDemoBadge = scripted && !cleanParam;
   const isStillActive = stillMode !== null || safetyOpen;
-  const progressScreen: Screen =
-    screen === 'friend-chat' ? 'swap' : screen === 'shared' ? 'basket' : screen;
+  const progressScreen: Screen = gating
+    ? 'stitch'
+    : screen === 'friend-chat'
+      ? 'swap'
+      : screen === 'shared'
+        ? 'basket'
+        : screen;
 
   return (
     <Shell
@@ -496,7 +500,6 @@ export default function App() {
       hidePager={
         screen === 'shared' ||
         (screen === 'move' && moveBack === 'shared') ||
-        gating ||
         isStillActive
       }
     >
@@ -509,86 +512,80 @@ export default function App() {
         {stitchAnnouncement}
       </div>
 
-      {gating ? (
-        <section className="screen screen-checking" aria-live="polite" data-testid="screen-checking">
-          <Peggy pose="idle" size={108} />
-          <p className="voice">Checking…</p>
-        </section>
-      ) : (
-        <div key={screen} ref={stageRef} className="screen-stage">
-          {screen === 'shared' && sharedLabel && (
-            <SharedTagView
-              label={sharedLabel}
-              onAsk={handleAskSharedTag}
-              onSave={handleSaveSharedTag}
-              onDismiss={handleDismissSharedTag}
-            />
-          )}
-          {screen === 'basket' && (
-            <BasketScreen
-              scripted={scripted}
-              initialRamble={basketRamble}
-              initialHint={basketHint}
-              onStitch={handleStitch}
-              onJustVibes={handleJustVibes}
-              onOpenClothesline={() => {
-                setClotheslineBack('basket');
-                setScreen('clothesline');
-              }}
-            />
-          )}
-          {screen === 'stitch' && (
-            <StitchScreen
-              label={label}
-              stitchRunId={stitchRunId}
-              checking={draftChecking}
-              onChange={setLabel}
-              onApprove={handleApproveDraft}
-              onBack={() => setScreen('basket')}
-              ramble={label?.source === 'ramble' ? basketRamble : undefined}
-            />
-          )}
-          {screen === 'swap' && (
-            <SwapScreen
-              label={label}
-              scripted={scripted}
-              embed={embedParam}
-              onBack={() => setScreen('stitch')}
-              onViewAsFriend={() => setScreen('friend-chat')}
-              onSeeClothesline={() => {
-                setClotheslineBack('swap');
-                setScreen('clothesline');
-              }}
-            />
-          )}
-          {screen === 'friend-chat' && (
-            <FriendChatScreen
-              label={label}
-              onBack={() => setScreen('swap')}
-              onReply={handleReplyFromChat}
-              onSaveTag={(tag) => handleSaveToClothesline(tag, 'friend-chat')}
-            />
-          )}
-          {screen === 'clothesline' && (
-            <ClotheslineScreen
-              friends={friends}
-              scripted={scripted}
-              justSavedId={justSavedId}
-              onSelectFriend={handleSelectFriend}
-              onBack={() => setScreen(clotheslineBack)}
-            />
-          )}
-          {screen === 'move' && activeFriend && (
-            <MoveScreen
-              friend={activeFriend}
-              canRemove={moveBack !== 'shared'}
-              onRemoveFriend={handleRemoveFriend}
-              onOpenSafety={() => openSafety('heavy')}
-              onBack={() => setScreen(moveBack)}
-            />
-          )}
-        </div>
-      )}
+      <div key={gating ? 'stitch' : screen} ref={stageRef} className="screen-stage">
+        {!gating && screen === 'shared' && sharedLabel && (
+          <SharedTagView
+            label={sharedLabel}
+            onAsk={handleAskSharedTag}
+            onSave={handleSaveSharedTag}
+            onDismiss={handleDismissSharedTag}
+          />
+        )}
+        {!gating && screen === 'basket' && (
+          <BasketScreen
+            scripted={scripted}
+            initialRamble={basketRamble}
+            initialHint={basketHint}
+            onStitch={handleStitch}
+            onJustVibes={handleJustVibes}
+            onOpenClothesline={() => {
+              setClotheslineBack('basket');
+              setScreen('clothesline');
+            }}
+          />
+        )}
+        {(gating || screen === 'stitch') && (
+          <StitchScreen
+            label={label}
+            stitchRunId={stitchRunId}
+            gating={gating}
+            checking={draftChecking}
+            onChange={setLabel}
+            onApprove={handleApproveDraft}
+            onBack={() => setScreen('basket')}
+            ramble={gating || label?.source === 'ramble' ? basketRamble : undefined}
+          />
+        )}
+        {!gating && screen === 'swap' && (
+          <SwapScreen
+            label={label}
+            scripted={scripted}
+            embed={embedParam}
+            onBack={() => setScreen('stitch')}
+            onViewAsFriend={() => setScreen('friend-chat')}
+            onSeeClothesline={() => {
+              setClotheslineBack('swap');
+              setScreen('clothesline');
+            }}
+          />
+        )}
+        {!gating && screen === 'friend-chat' && (
+          <FriendChatScreen
+            label={label}
+            onBack={() => setScreen('swap')}
+            onReply={handleReplyFromChat}
+            onSaveTag={(tag) => handleSaveToClothesline(tag, 'friend-chat')}
+          />
+        )}
+        {!gating && screen === 'clothesline' && (
+          <ClotheslineScreen
+            friends={friends}
+            scripted={scripted}
+            justSavedId={justSavedId}
+            onSelectFriend={handleSelectFriend}
+            onBack={() => setScreen(clotheslineBack)}
+          />
+        )}
+        {!gating && screen === 'move' && activeFriend && (
+          <MoveScreen
+            friend={activeFriend}
+            canRemove={moveBack !== 'shared'}
+            onRemoveFriend={handleRemoveFriend}
+            onOpenSafety={() => openSafety('heavy')}
+            onBack={() => setScreen(moveBack)}
+          />
+        )}
+      </div>
 
       <StillScreen
         open={stillMode !== null}

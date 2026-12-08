@@ -1,4 +1,12 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { WashIcon } from '../art/WashIcon';
 import type { CareLabel, CareSymbol, LoopIn } from '../types';
 import { CHECK_IN, FINE_PRINT, FOOTER, LOYALTY, SYMBOL_NAMES } from '../types';
@@ -6,6 +14,7 @@ import './CareTag.css';
 
 export interface CareTagProps {
   label: CareLabel;
+  pending?: boolean; // inline checking beat: show ramble note + empty cotton tag (no rows revealed)
   stitching?: boolean; // play the stitch-in animation once
   onStitched?: () => void; // fires when the animation ends (immediately if reduced motion)
   size?: 'full' | 'chat' | 'mini'; // full = Stitch screen, chat = sticker in a chat bubble, mini = clothesline
@@ -13,8 +22,310 @@ export interface CareTagProps {
   quick?: boolean; // clip-on animation under 400ms (drop + settle), used for ready-made Just vibes tag
 }
 
-const STITCH_DURATION_MS = 4000;
+type RowId = 'move' | 'jio' | 'dont';
+
+// Sewing timeline after check resolves (total 2.80s <= 3.2s):
+//   0.00–0.50s: perimeter stitch + silver needle
+//   0.30–0.62s: header wipe + symbol chip stamp
+//   0.40 / 0.44 / 0.76s: move phrase highlight -> thread draws -> move row reveals
+//   0.85 / 0.89 / 1.21s: jio phrase highlight -> thread draws -> jio row reveals (+450ms)
+//   1.30 / 1.34 / 1.66s: dont phrase highlight -> thread draws -> dont row reveals (+450ms)
+//   2.08–2.44s: footer fades in; 2.46–2.76s: gentle settle; 2.80s: onStitched()
+const STITCH_DURATION_MS = 2800;
 const QUICK_DURATION_MS = 360;
+
+const ROW_TIMING: Record<
+  RowId,
+  { phraseDelay: number; threadDelay: number; rowDelay: number; fadeDelay: number }
+> = {
+  move: { phraseDelay: 0.4, threadDelay: 0.44, rowDelay: 0.76, fadeDelay: 1.16 },
+  jio: { phraseDelay: 0.85, threadDelay: 0.89, rowDelay: 1.21, fadeDelay: 1.61 },
+  dont: { phraseDelay: 1.3, threadDelay: 1.34, rowDelay: 1.66, fadeDelay: 2.06 },
+};
+
+const THREAD_DRAW_SEC = 0.32;
+const THREAD_DASH_ON = 6.5;
+const THREAD_DASH_OFF = 6;
+const THREAD_DASH_PERIOD = THREAD_DASH_ON + THREAD_DASH_OFF;
+
+const STOPWORDS = new Set([
+  'a',
+  'an',
+  'the',
+  'is',
+  'are',
+  'was',
+  'were',
+  'be',
+  'been',
+  'being',
+  'am',
+  'im',
+  'to',
+  'of',
+  'in',
+  'on',
+  'at',
+  'for',
+  'by',
+  'with',
+  'from',
+  'as',
+  'it',
+  'its',
+  'that',
+  'this',
+  'these',
+  'those',
+  'or',
+  'but',
+  'and',
+  'so',
+  'if',
+  'when',
+  'then',
+  'than',
+  'while',
+  'just',
+  'very',
+  'really',
+  'like',
+  'still',
+  'also',
+  'too',
+  'up',
+  'out',
+  'about',
+  'into',
+  'over',
+  'after',
+  'all',
+  'some',
+  'any',
+  'i',
+  'me',
+  'my',
+  'mine',
+  'you',
+  'your',
+  'we',
+  'us',
+  'our',
+  'they',
+  'them',
+  'go',
+  'get',
+  'got',
+  'make',
+  'do',
+  'does',
+  'did',
+  'lah',
+  'leh',
+  'lor',
+  'meh',
+  'sia',
+  'ah',
+  'idk',
+  'uh',
+  'um',
+  'please',
+]);
+
+interface WordToken {
+  raw: string;
+  norm: string;
+  start: number;
+  end: number;
+}
+
+interface PhraseMatch {
+  id: RowId;
+  start: number;
+  end: number;
+  text: string;
+  overlap: number;
+}
+
+type NoteSegment =
+  | { kind: 'text'; text: string }
+  | { kind: 'phrase'; id: RowId; text: string };
+
+interface BoxRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface ThreadGeom {
+  id: RowId;
+  d: string;
+  sx: number;
+  sy: number;
+  ex: number;
+  ey: number;
+  delaySec: number;
+  fadeDelaySec: number;
+  dashOffset: number;
+}
+
+function normalizeWord(raw: string): string {
+  const clean = raw.toLowerCase().replace(/'/g, '');
+  if (clean.length >= 5 && clean.endsWith('s') && !clean.endsWith('ss')) {
+    return clean.slice(0, -1);
+  }
+  return clean;
+}
+
+function tokenizeWords(text: string): WordToken[] {
+  const tokens: WordToken[] = [];
+  const re = /[A-Za-z0-9]+(?:'[A-Za-z0-9]+)*/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(text)) !== null) {
+    tokens.push({
+      raw: match[0],
+      norm: normalizeWord(match[0]),
+      start: match.index,
+      end: match.index + match[0].length,
+    });
+  }
+  return tokens;
+}
+
+export function findRamblePhrases(
+  ramble: string,
+  rows: { id: RowId; text: string }[],
+): Map<RowId, PhraseMatch> {
+  const result = new Map<RowId, PhraseMatch>();
+  const tokens = tokenizeWords(ramble);
+  if (tokens.length === 0) return result;
+
+  const hasBoundaryAfter: boolean[] = tokens.map((tok, idx) => {
+    if (idx === tokens.length - 1) return true;
+    const between = ramble.slice(tok.end, tokens[idx + 1].start);
+    return /[,.;:!?\n—–]/.test(between);
+  });
+
+  const startsClean = (i: number) => i === 0 || hasBoundaryAfter[i - 1];
+  const endsClean = (j: number) => j === tokens.length - 1 || hasBoundaryAfter[j];
+
+  const claimed: Array<{ start: number; end: number }> = [];
+  const overlapsClaimed = (start: number, end: number) =>
+    claimed.some((c) => start < c.end && end > c.start);
+
+  for (const row of rows) {
+    const trimmed = row.text.trim();
+    if (!trimmed) continue;
+
+    // For "Please don't" rows whose body omits "don't" (e.g. "Lecture me."), include "don't"
+    // so phrases like "don't lecture me" match their full semantic meaning.
+    const query =
+      row.id === 'dont' && !/\b(don'?t|do not|never|no)\b/i.test(trimmed)
+        ? `don't ${trimmed}`
+        : trimmed;
+
+    const queryTokens = tokenizeWords(query);
+    const rowAll = new Set(queryTokens.map((t) => t.norm));
+    const rowContent = new Set(
+      queryTokens.map((t) => t.norm).filter((w) => !STOPWORDS.has(w)),
+    );
+    if (rowContent.size < 2) continue;
+
+    let best: { i: number; j: number; overlap: number; score: number } | null = null;
+
+    for (let i = 0; i < tokens.length; i++) {
+      for (let len = 3; len <= 8 && i + len <= tokens.length; len++) {
+        const j = i + len - 1;
+        const spanStart = tokens[i].start;
+        const spanEnd = tokens[j].end;
+        if (overlapsClaimed(spanStart, spanEnd)) continue;
+
+        let punctCrossings = 0;
+        for (let k = i; k < j; k++) {
+          if (hasBoundaryAfter[k]) punctCrossings++;
+        }
+
+        const cleanStart = startsClean(i);
+        const cleanEnd = endsClean(j);
+        // Prefer 4-8 words; allow a 3-word window only when it is a clean clause (no internal punctuation)
+        if (len === 3 && (punctCrossings > 0 || (!cleanStart && !cleanEnd))) continue;
+
+        const matchedContent = new Set<string>();
+        const matchedAll = new Set<string>();
+        let firstM = -1;
+        let lastM = -1;
+
+        for (let k = i; k <= j; k++) {
+          const w = tokens[k].norm;
+          if (rowContent.has(w)) matchedContent.add(w);
+          if (rowAll.has(w)) {
+            matchedAll.add(w);
+            if (firstM === -1) firstM = k;
+            lastM = k;
+          }
+        }
+
+        if (matchedContent.size < 2 || firstM === -1) continue;
+
+        const leadExtra = firstM - i;
+        const trailExtra = j - lastM;
+        const fullClause = cleanStart && cleanEnd && punctCrossings === 0 ? 1 : 0;
+        const inPreferredLen = len >= 4 && len <= 8 ? 1 : 0;
+
+        const score =
+          matchedContent.size * 1000 -
+          punctCrossings * 320 +
+          matchedAll.size * 45 +
+          fullClause * 40 +
+          (cleanStart ? 18 : 0) +
+          (cleanEnd ? 12 : 0) +
+          inPreferredLen * 10 -
+          trailExtra * 35 -
+          leadExtra * 14 -
+          (len > 6 ? (len - 6) * 2 : 0);
+
+        if (!best || score > best.score) {
+          best = { i, j, overlap: matchedContent.size, score };
+        }
+      }
+    }
+
+    if (best) {
+      const start = tokens[best.i].start;
+      const end = tokens[best.j].end;
+      claimed.push({ start, end });
+      result.set(row.id, {
+        id: row.id,
+        start,
+        end,
+        text: ramble.slice(start, end),
+        overlap: best.overlap,
+      });
+    }
+  }
+
+  return result;
+}
+
+function buildNoteSegments(ramble: string, phrases: Map<RowId, PhraseMatch>): NoteSegment[] {
+  const sorted = Array.from(phrases.values()).sort((a, b) => a.start - b.start);
+  if (sorted.length === 0) return [{ kind: 'text', text: ramble }];
+
+  const segments: NoteSegment[] = [];
+  let cursor = 0;
+  for (const p of sorted) {
+    if (p.start > cursor) {
+      segments.push({ kind: 'text', text: ramble.slice(cursor, p.start) });
+    }
+    segments.push({ kind: 'phrase', id: p.id, text: ramble.slice(p.start, p.end) });
+    cursor = p.end;
+  }
+  if (cursor < ramble.length) {
+    segments.push({ kind: 'text', text: ramble.slice(cursor) });
+  }
+  return segments;
+}
 
 export function formatLoopIn(loopIn: LoopIn): string | null {
   switch (loopIn.kind) {
@@ -41,28 +352,6 @@ export function splitFooter(footer: string): [string, string] {
   return [footer.slice(0, idx).trim(), footer.slice(idx).trim()];
 }
 
-interface BoxRect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-interface ThreadGeom {
-  id: 'move' | 'jio' | 'dont';
-  d: string;
-  sx: number;
-  sy: number;
-  ex: number;
-  ey: number;
-  delaySec: number;
-  dashOffset: number;
-}
-
-const THREAD_DASH_ON = 5.5;
-const THREAD_DASH_OFF = 6.5;
-const THREAD_DASH_PERIOD = THREAD_DASH_ON + THREAD_DASH_OFF;
-
 function measureSvgPathLength(d: string): number {
   if (typeof document === 'undefined') return 0;
   const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -85,6 +374,33 @@ function getOffsetRelativeTo(el: HTMLElement, ancestor: HTMLElement): BoxRect {
     cur = parent;
   }
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+
+function measurePhraseAnchor(
+  spanEl: HTMLElement,
+  stageEl: HTMLElement,
+): { sx: number; sy: number } | null {
+  const stageRect = stageEl.getBoundingClientRect();
+  if (stageRect.width <= 0 || stageRect.height <= 0) return null;
+  const scaleX = stageEl.offsetWidth > 0 ? stageRect.width / stageEl.offsetWidth : 1;
+  const scaleY = stageEl.offsetHeight > 0 ? stageRect.height / stageEl.offsetHeight : 1;
+
+  const rects = Array.from(spanEl.getClientRects()).filter((r) => r.width > 1 && r.height > 1);
+  if (rects.length === 0) return null;
+
+  // Pick the bottom-most visual line fragment of the phrase (or widest if on the same line)
+  let anchor = rects[0];
+  for (let i = 1; i < rects.length; i++) {
+    const r = rects[i];
+    if (r.bottom > anchor.bottom + 2 || (Math.abs(r.bottom - anchor.bottom) <= 2 && r.width > anchor.width)) {
+      anchor = r;
+    }
+  }
+
+  return {
+    sx: (anchor.left + anchor.width / 2 - stageRect.left) / scaleX,
+    sy: (anchor.bottom - stageRect.top) / scaleY + 1,
+  };
 }
 
 /**
@@ -171,6 +487,7 @@ function SilverNeedle() {
 
 export function CareTag({
   label,
+  pending = false,
   stitching = false,
   onStitched,
   size = 'full',
@@ -184,25 +501,50 @@ export function CareTag({
   const moveRowRef = useRef<HTMLDivElement | null>(null);
   const jioRowRef = useRef<HTMLDivElement | null>(null);
   const dontRowRef = useRef<HTMLDivElement | null>(null);
+  const phraseRefs = useRef<Record<RowId, HTMLSpanElement | null>>({
+    move: null,
+    jio: null,
+    dont: null,
+  });
 
   const onStitchedRef = useRef(onStitched);
   onStitchedRef.current = onStitched;
 
   const [reduced, setReduced] = useState<boolean>(() => prefersReducedMotion());
-  const [done, setDone] = useState<boolean>(() => !stitching || size !== 'full' || prefersReducedMotion());
+  const [done, setDone] = useState<boolean>(
+    () => !pending && (!stitching || size !== 'full' || prefersReducedMotion()),
+  );
   const hasFiredRef = useRef(false);
 
   const defaultDims =
-    size === 'mini' ? { w: 162, h: 150 } : size === 'chat' ? { w: 320, h: 380 } : { w: 342, h: 460 };
+    size === 'mini' ? { w: 162, h: 150 } : size === 'chat' ? { w: 320, h: 380 } : { w: 342, h: 400 };
   const [dims, setDims] = useState(defaultDims);
-  const [stageDims, setStageDims] = useState({ w: 342, h: 560 });
+  const [stageDims, setStageDims] = useState({ w: 342, h: 520 });
   const [threads, setThreads] = useState<ThreadGeom[]>([]);
 
-  const isQuickMode = Boolean(quick);
+  const isQuickMode = Boolean(quick) && !pending;
   const rambleTrimmed = ramble?.trim() || '';
   const showRambleNote = size === 'full' && !isQuickMode && rambleTrimmed.length > 0;
 
-  // Measure card perimeter & ramble-to-row thread anchor points using layout offsets (immune to CSS transforms)
+  const jioText = label.jio.trim();
+  const dontText = label.dont.trim();
+  const hasJio = jioText.length > 0;
+  const hasDont = dontText.length > 0;
+
+  const matchedPhrases = useMemo(() => {
+    if (!showRambleNote || pending) return new Map<RowId, PhraseMatch>();
+    const rows: { id: RowId; text: string }[] = [{ id: 'move', text: label.move }];
+    if (hasJio) rows.push({ id: 'jio', text: jioText });
+    if (hasDont) rows.push({ id: 'dont', text: dontText });
+    return findRamblePhrases(rambleTrimmed, rows);
+  }, [showRambleNote, pending, rambleTrimmed, label.move, hasJio, jioText, hasDont, dontText]);
+
+  const noteSegments = useMemo(
+    () => buildNoteSegments(rambleTrimmed, matchedPhrases),
+    [rambleTrimmed, matchedPhrases],
+  );
+
+  // Measure card perimeter & phrase-to-row thread paths (via left gutter, never through text)
   useLayoutEffect(() => {
     const cardEl = cardRef.current;
     if (!cardEl) return;
@@ -220,50 +562,85 @@ export function CareTag({
       const jioEl = jioRowRef.current;
       const dontEl = dontRowRef.current;
 
-      if (showRambleNote && stageEl && noteEl && moveEl) {
+      if (showRambleNote && !pending && stageEl && noteEl && moveEl) {
         const sw = stageEl.offsetWidth;
         const sh = stageEl.offsetHeight;
         if (sw > 0 && sh > 0) {
           setStageDims((prev) => (prev.w === sw && prev.h === sh ? prev : { w: sw, h: sh }));
-          const note = getOffsetRelativeTo(noteEl, stageEl);
+
+          const stageRect = stageEl.getBoundingClientRect();
+          const scaleY = sh > 0 && stageRect.height > 0 ? stageRect.height / sh : 1;
+          const noteRect = noteEl.getBoundingClientRect();
+          const noteBottom = (noteRect.bottom - stageRect.top) / scaleY;
+
           const card = getOffsetRelativeTo(cardEl, stageEl);
           const move = getOffsetRelativeTo(moveEl, stageEl);
 
-          // Route all threads down the tag's left gutter (outside the text column and clear of the inner stitch border),
-          // then turn with a short horizontal hook into the start of each row so no thread crosses chips or text.
+          // Left gutter sits cleanly OUTSIDE the left edge of both the ramble note and the cotton tag,
+          // so threads never cross text or tangle with the inner red running-stitch perimeter border.
           const textLeft = move.x;
-          const gutterX = Math.max(card.x + 11.5, textLeft - 7);
-          const hookEndX = Math.max(gutterX + 4.5, textLeft - 2);
-          const hookRadius = Math.max(3, Math.min(4.5, hookEndX - gutterX - 1));
-          const entryEndY = Math.max(note.y + note.h + 8, card.y - 2);
+          const gutterX = Math.max(2.5, card.x - 7);
+          const hookEndX = Math.max(card.x + 8, textLeft - 5);
+          const hookRadius = Math.max(4, Math.min(7, hookEndX - gutterX - 2));
+          const gapY = noteBottom + Math.max(6, Math.min(11, (card.y - noteBottom) * 0.48));
+          const cardEntryY = card.y + 8;
+          const noteTiltSlope = Math.tan(Math.PI / 180);
 
-          // Account for the ramble note's -1deg tilt so start dots sit cleanly on its bottom dashed edge
-          const noteCenterX = note.x + note.w / 2;
-          const tiltSlope = Math.tan(Math.PI / 180);
-          const noteBottomY = (sx: number) => note.y + note.h - 1.5 + (noteCenterX - sx) * tiltSlope;
+          const buildPhraseThread = (id: RowId, rowEl: HTMLElement): ThreadGeom | null => {
+            const spanEl = phraseRefs.current[id];
+            if (!spanEl) return null;
+            const anchor = measurePhraseAnchor(spanEl, stageEl);
+            if (!anchor) return null;
 
-          // Keep all 3 note-edge anchor points left of the top hanger loop
-          const maxStartX = Math.max(note.x + 48, sw / 2 - 48);
-          const sx1 = Math.min(note.x + 24, maxStartX - 56);
-          const sx2 = Math.min(note.x + 54, maxStartX - 28);
-          const sx3 = Math.min(note.x + 84, maxStartX);
+            const row = getOffsetRelativeTo(rowEl, stageEl);
+            const ey = row.y + 7 + Math.min(20, (row.h - 7) / 2);
+            const { sx, sy } = anchor;
 
-          const buildGutterThread = (
-            id: ThreadGeom['id'],
-            sx: number,
-            ey: number,
-            delaySec: number,
-          ): ThreadGeom => {
-            const sy = noteBottomY(sx);
-            const dy = Math.max(8, entryEndY - sy);
-            const cp1y = sy + dy * 0.56;
-            const cp2y = sy + dy * 0.34;
-            const entryD = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${cp1y.toFixed(1)}, ${gutterX.toFixed(1)} ${cp2y.toFixed(1)}, ${gutterX.toFixed(1)} ${entryEndY.toFixed(1)}`;
-            const entryLen = measureSvgPathLength(entryD);
-            const dashOffset = (THREAD_DASH_PERIOD - (entryLen % THREAD_DASH_PERIOD)) % THREAD_DASH_PERIOD;
-
-            const cornerY = Math.max(entryEndY + 2, ey - hookRadius);
+            const isBottomLine = sy >= noteBottom - 18;
+            const cornerY = Math.max(cardEntryY + 4, ey - hookRadius);
             const hookStartX = Math.min(hookEndX, gutterX + hookRadius);
+
+            let entryD: string;
+            const dx = sx - gutterX;
+
+            if (dx <= 16) {
+              // Phrase already near the left gutter: smooth S-curve down into gutterX
+              const targetY = isBottomLine ? cardEntryY : Math.min(cardEntryY, sy + 18);
+              const midY = sy + (targetY - sy) * 0.5;
+              entryD = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${midY.toFixed(1)}, ${gutterX.toFixed(1)} ${midY.toFixed(1)}, ${gutterX.toFixed(1)} ${targetY.toFixed(1)}`;
+            } else if (isBottomLine) {
+              // Bottom line of note: drop into the open gap below note, glide left, curve down left gutter
+              const dropY = Math.max(sy + 4.5, gapY);
+              const r1 = Math.min(10, Math.max(4, dropY - sy), dx * 0.35);
+              const r2 = Math.min(10, Math.max(5, cardEntryY - dropY + 4), dx * 0.35);
+              const turnDownY = Math.min(cornerY - 4, dropY + r2);
+              entryD = [
+                `M ${sx.toFixed(1)} ${sy.toFixed(1)}`,
+                `Q ${sx.toFixed(1)} ${dropY.toFixed(1)} ${(sx - r1).toFixed(1)} ${dropY.toFixed(1)}`,
+                `H ${(gutterX + r2).toFixed(1)}`,
+                `Q ${gutterX.toFixed(1)} ${dropY.toFixed(1)} ${gutterX.toFixed(1)} ${turnDownY.toFixed(1)}`,
+              ].join(' ');
+            } else {
+              // Upper line of note: glide parallel to the -1deg tilted inter-line lane out to the left gutter,
+              // then curve cleanly down outside the note & card into the target row
+              const startTrackY = sy + 2.8;
+              const r1 = Math.min(7, dx * 0.2);
+              const r2 = Math.min(9, dx * 0.25);
+              const laneEndX = gutterX + r2;
+              const laneEndY = startTrackY + Math.max(0, sx - r1 - laneEndX) * noteTiltSlope;
+              const turnDownY = Math.min(cornerY - 4, laneEndY + r2);
+              entryD = [
+                `M ${sx.toFixed(1)} ${sy.toFixed(1)}`,
+                `Q ${sx.toFixed(1)} ${startTrackY.toFixed(1)} ${(sx - r1).toFixed(1)} ${startTrackY.toFixed(1)}`,
+                `L ${laneEndX.toFixed(1)} ${laneEndY.toFixed(1)}`,
+                `Q ${gutterX.toFixed(1)} ${laneEndY.toFixed(1)} ${gutterX.toFixed(1)} ${turnDownY.toFixed(1)}`,
+              ].join(' ');
+            }
+
+            const entryLen = measureSvgPathLength(entryD);
+            const dashOffset =
+              (THREAD_DASH_PERIOD - (entryLen % THREAD_DASH_PERIOD)) % THREAD_DASH_PERIOD;
+
             const d = [
               entryD,
               `V ${cornerY.toFixed(1)}`,
@@ -271,19 +648,30 @@ export function CareTag({
               `H ${hookEndX.toFixed(1)}`,
             ].join(' ');
 
-            return { id, d, sx, sy, ex: hookEndX, ey, delaySec, dashOffset };
+            const timing = ROW_TIMING[id];
+            return {
+              id,
+              d,
+              sx,
+              sy,
+              ex: hookEndX,
+              ey,
+              delaySec: timing.threadDelay,
+              fadeDelaySec: timing.fadeDelay,
+              dashOffset,
+            };
           };
 
-          const nextThreads: ThreadGeom[] = [
-            buildGutterThread('move', sx1, move.y + 23, 1.45),
-          ];
+          const nextThreads: ThreadGeom[] = [];
+          const moveThread = buildPhraseThread('move', moveEl);
+          if (moveThread) nextThreads.push(moveThread);
           if (jioEl) {
-            const jio = getOffsetRelativeTo(jioEl, stageEl);
-            nextThreads.push(buildGutterThread('jio', sx2, jio.y + 22, 2.05));
+            const jioThread = buildPhraseThread('jio', jioEl);
+            if (jioThread) nextThreads.push(jioThread);
           }
           if (dontEl) {
-            const dont = getOffsetRelativeTo(dontEl, stageEl);
-            nextThreads.push(buildGutterThread('dont', sx3, dont.y + 22, 2.65));
+            const dontThread = buildPhraseThread('dont', dontEl);
+            if (dontThread) nextThreads.push(dontThread);
           }
           setThreads(nextThreads);
         }
@@ -293,13 +681,25 @@ export function CareTag({
     };
 
     measure();
-    if (typeof ResizeObserver === 'undefined') return;
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) measure();
+    });
+
+    if (typeof ResizeObserver === 'undefined') {
+      return () => {
+        cancelled = true;
+      };
+    }
     const ro = new ResizeObserver(measure);
     ro.observe(cardEl);
     if (stageRef.current) ro.observe(stageRef.current);
     if (rambleRef.current) ro.observe(rambleRef.current);
-    return () => ro.disconnect();
-  }, [size, label, showRambleNote, rambleTrimmed]);
+    return () => {
+      cancelled = true;
+      ro.disconnect();
+    };
+  }, [size, label, pending, stitching, showRambleNote, rambleTrimmed, matchedPhrases]);
 
   // Listen for live reduced-motion changes
   useEffect(() => {
@@ -310,8 +710,14 @@ export function CareTag({
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
-  // Orchestrate the 4s stitch timeline (or <400ms quick clip-on) and fire onStitched once
+  // Orchestrate the <=3.2s stitch timeline (or <400ms quick clip-on) and fire onStitched once
   useEffect(() => {
+    if (pending) {
+      hasFiredRef.current = false;
+      setDone(false);
+      return;
+    }
+
     if (!stitching) {
       hasFiredRef.current = false;
       setDone(true);
@@ -335,10 +741,11 @@ export function CareTag({
     const duration = quick ? QUICK_DURATION_MS : STITCH_DURATION_MS;
     const timer = window.setTimeout(fireOnce, duration);
     return () => window.clearTimeout(timer);
-  }, [stitching, reduced, size, quick]);
+  }, [pending, stitching, reduced, size, quick]);
 
-  const isFullStitch = stitching && size === 'full' && !isQuickMode && !reduced && !done;
-  const isQuickAnim = stitching && size === 'full' && isQuickMode && !reduced && !done;
+  const isFullStitch = !pending && stitching && size === 'full' && !isQuickMode && !reduced && !done;
+  const isQuickAnim = !pending && stitching && size === 'full' && isQuickMode && !reduced && !done;
+  const showStaticHighlights = !pending && !isFullStitch;
 
   const inset = size === 'mini' ? 5 : 6;
   const innerRadius = size === 'mini' ? 8 : size === 'chat' ? 10 : 12;
@@ -348,10 +755,6 @@ export function CareTag({
 
   const showLoopIn = label.loopIn.kind !== 'none' && label.shareLoopIn === true;
   const loopInText = showLoopIn ? formatLoopIn(label.loopIn) : null;
-  const jioText = label.jio.trim();
-  const dontText = label.dont.trim();
-  const hasJio = jioText.length > 0;
-  const hasDont = dontText.length > 0;
   const chosenSymbols: CareSymbol[] = label.mine.length > 0 ? label.mine : ['listen'];
   const ownerDisplay = label.owner.trim() || 'Me';
   const headerTitle = formatHeaderTitle(ownerDisplay);
@@ -363,6 +766,7 @@ export function CareTag({
 
   const stageClass = [
     'care-tag-stage',
+    pending ? 'is-pending' : '',
     isFullStitch ? 'is-stitching' : '',
     isQuickAnim ? 'is-quick' : '',
     showRambleNote ? 'has-ramble' : '',
@@ -375,25 +779,52 @@ export function CareTag({
       ref={stageRef}
       className={stageClass}
       data-size={size}
+      data-pending={pending ? 'true' : 'false'}
       data-stitching={isFullStitch || isQuickAnim ? 'true' : 'false'}
     >
-      {/* Handwritten-feeling ramble note card above the tag during/after transformation */}
+      {/* Handwritten-feeling ramble note card above the tag during checking, stitching, and settled */}
       {showRambleNote && (
         <div
           ref={rambleRef}
-          className={`care-tag__ramble${isFullStitch ? '' : ' is-settled'}`}
+          className={`care-tag__ramble${showStaticHighlights ? ' is-settled' : ''}`}
           aria-label="Your original note"
           data-testid="care-tag-ramble"
         >
-          <p className="care-tag__ramble-text">&ldquo;{rambleTrimmed}&rdquo;</p>
+          <p className="care-tag__ramble-text">
+            &ldquo;
+            {pending
+              ? rambleTrimmed
+              : noteSegments.map((seg, idx) =>
+                  seg.kind === 'text' ? (
+                    <span key={`t-${idx}`}>{seg.text}</span>
+                  ) : (
+                    <span
+                      key={seg.id}
+                      ref={(el) => {
+                        phraseRefs.current[seg.id] = el;
+                      }}
+                      className={`care-tag__phrase${showStaticHighlights ? ' is-highlighted' : ''}`}
+                      data-phrase-row={seg.id}
+                      style={
+                        {
+                          '--phrase-delay': `${ROW_TIMING[seg.id].phraseDelay}s`,
+                        } as CSSProperties
+                      }
+                    >
+                      {seg.text}
+                    </span>
+                  ),
+                )}
+            &rdquo;
+          </p>
         </div>
       )}
 
       <div className="care-tag__card-wrap">
         <article
           ref={cardRef}
-          className="care-tag"
-          aria-label={`Care label for ${ownerDisplay}`}
+          className={`care-tag${pending ? ' is-pending' : ''}`}
+          aria-label={pending ? 'Blank care label ready to stitch' : `Care label for ${ownerDisplay}`}
         >
           {/* Sewn top hanger loop / tab */}
           <div className="care-tag__loop" aria-hidden="true">
@@ -411,133 +842,152 @@ export function CareTag({
             </svg>
           </div>
 
-          {/* Inner red running stitch SVG border */}
-          <svg
-            className="care-tag__border-svg"
-            viewBox={`0 0 ${dims.w} ${dims.h}`}
-            aria-hidden="true"
-          >
-            {isFullStitch && (
-              <defs>
-                <mask id={maskId}>
-                  <path
-                    className="care-tag__mask-path"
-                    d={perimeterPath}
-                    pathLength={1000}
-                    fill="none"
-                    stroke="#FFFFFF"
-                    strokeWidth={10}
-                    strokeLinecap="butt"
-                  />
-                </mask>
-              </defs>
-            )}
-            <path
-              d={perimeterPath}
-              fill="none"
-              stroke="#B33024"
-              strokeWidth={stitchStroke}
-              strokeDasharray={dashArray}
-              strokeLinecap="round"
-              opacity={0.85}
-              mask={isFullStitch ? `url(#${maskId})` : undefined}
-            />
-          </svg>
-
-          {/* Silver needle traveling around the inner stitch perimeter */}
-          {isFullStitch && (
-            <span
-              className="care-tag__needle"
-              style={{ offsetPath: `path('${perimeterPath}')` }}
-              aria-hidden="true"
-            >
-              <SilverNeedle />
-            </span>
-          )}
-
-          {/* Header: "{OWNER}'S CARE LABEL" (or "MY CARE LABEL"); plain name at mini size */}
-          <header className="care-tag__head">
-            <div className="care-tag__head-content">
-              <span className="care-tag__owner">
-                {size === 'mini' ? ownerDisplay : headerTitle}
-              </span>
-            </div>
-            {isFullStitch && <SewUnderline />}
-          </header>
-
-          {/* Chosen wash symbol(s): ONE compact row of ONLY the chosen symbols */}
-          <div
-            className="care-tag__syms"
-            role="group"
-            aria-label="Preferred care symbols"
-          >
-            {chosenSymbols.map((sym) => (
-              <span key={sym} className="care-tag__sym-chip">
-                <WashIcon symbol={sym} size={iconSize} />
-                <span className="care-tag__sym-name">{SYMBOL_NAMES[sym]}</span>
-              </span>
-            ))}
-          </div>
-
-          {/* The Move (big & scannable) */}
-          <div ref={moveRowRef} className="care-tag__row care-tag__row--move" style={rowStyle(1.62)}>
-            <div className="care-tag__row-inner">
-              <p className="care-tag__move">&ldquo;{label.move}&rdquo;</p>
-            </div>
-            {isFullStitch && <SewUnderline />}
-          </div>
-
-          {/* Full & Chat rows: KEEP JIO-ING ME, PLEASE DON'T, optional WHO I'D WANT LOOPED IN */}
-          {size !== 'mini' && (
+          {!pending && (
             <>
-              {hasJio && (
-                <div ref={jioRowRef} className="care-tag__row care-tag__row--jio" style={rowStyle(2.22)}>
-                  <div className="care-tag__row-inner">
-                    <span className="care-tag__k">Keep jio-ing me</span>
-                    <p className="care-tag__v">{jioText}</p>
-                  </div>
-                  {isFullStitch && <SewUnderline />}
-                </div>
+              {/* Inner red running stitch SVG border */}
+              <svg
+                className="care-tag__border-svg"
+                viewBox={`0 0 ${dims.w} ${dims.h}`}
+                aria-hidden="true"
+              >
+                {isFullStitch && (
+                  <defs>
+                    <mask id={maskId}>
+                      <path
+                        className="care-tag__mask-path"
+                        d={perimeterPath}
+                        pathLength={1000}
+                        fill="none"
+                        stroke="#FFFFFF"
+                        strokeWidth={10}
+                        strokeLinecap="butt"
+                      />
+                    </mask>
+                  </defs>
+                )}
+                <path
+                  d={perimeterPath}
+                  fill="none"
+                  stroke="#B33024"
+                  strokeWidth={stitchStroke}
+                  strokeDasharray={dashArray}
+                  strokeLinecap="round"
+                  opacity={0.85}
+                  mask={isFullStitch ? `url(#${maskId})` : undefined}
+                />
+              </svg>
+
+              {/* Silver needle traveling around the inner stitch perimeter */}
+              {isFullStitch && (
+                <span
+                  className="care-tag__needle"
+                  style={{ offsetPath: `path('${perimeterPath}')` }}
+                  aria-hidden="true"
+                >
+                  <SilverNeedle />
+                </span>
               )}
 
-              {hasDont && (
-                <div ref={dontRowRef} className="care-tag__row care-tag__row--dont" style={rowStyle(2.82)}>
-                  <div className="care-tag__row-inner">
-                    <span className="care-tag__k">Please don&apos;t</span>
-                    <p className="care-tag__v">{dontText}</p>
-                  </div>
-                  {isFullStitch && <SewUnderline />}
+              {/* Header: "{OWNER}'S CARE LABEL" (or "MY CARE LABEL"); plain name at mini size */}
+              <header className="care-tag__head">
+                <div className="care-tag__head-content">
+                  <span className="care-tag__owner">
+                    {size === 'mini' ? ownerDisplay : headerTitle}
+                  </span>
                 </div>
-              )}
+                {isFullStitch && <SewUnderline />}
+              </header>
 
-              {loopInText && (
-                <div className="care-tag__row care-tag__row--loopin" style={rowStyle(3.15)}>
-                  <div className="care-tag__row-inner">
-                    <span className="care-tag__k">Who I&apos;d want looped in</span>
-                    <span className="care-tag__loopin-val">{loopInText}</span>
-                    {size === 'full' && <span className="care-tag__k-note">{LOYALTY}</span>}
-                  </div>
-                  {isFullStitch && <SewUnderline />}
+              {/* Chosen wash symbol(s): ONE compact row of ONLY the chosen symbols */}
+              <div
+                className="care-tag__syms"
+                role="group"
+                aria-label="Preferred care symbols"
+              >
+                {chosenSymbols.map((sym) => (
+                  <span key={sym} className="care-tag__sym-chip">
+                    <WashIcon symbol={sym} size={iconSize} />
+                    <span className="care-tag__sym-name">{SYMBOL_NAMES[sym]}</span>
+                  </span>
+                ))}
+              </div>
+
+              {/* The Move (big & scannable) */}
+              <div
+                ref={moveRowRef}
+                className="care-tag__row care-tag__row--move"
+                style={rowStyle(ROW_TIMING.move.rowDelay)}
+              >
+                <div className="care-tag__row-inner">
+                  <p className="care-tag__move">&ldquo;{label.move}&rdquo;</p>
                 </div>
-              )}
+                {isFullStitch && <SewUnderline />}
+              </div>
 
-              {/* Footer: CHECK_IN + FINE_PRINT + 2-line FOOTER (always readable at chat & full sizes) */}
-              <footer className="care-tag__foot">
-                <p className="care-tag__checkin">{CHECK_IN}</p>
-                <p className="care-tag__fine">{FINE_PRINT}</p>
-                <p className="care-tag__safety">
-                  <span className="care-tag__safety-lead">{footerLead}</span>
-                  {footerUrgent && (
-                    <strong className="care-tag__safety-urgent">{footerUrgent}</strong>
+              {/* Full & Chat rows: KEEP JIO-ING ME, PLEASE DON'T, optional WHO I'D WANT LOOPED IN */}
+              {size !== 'mini' && (
+                <>
+                  {hasJio && (
+                    <div
+                      ref={jioRowRef}
+                      className="care-tag__row care-tag__row--jio"
+                      style={rowStyle(ROW_TIMING.jio.rowDelay)}
+                    >
+                      <div className="care-tag__row-inner">
+                        <span className="care-tag__k">Keep jio-ing me</span>
+                        <p className="care-tag__v">{jioText}</p>
+                      </div>
+                      {isFullStitch && <SewUnderline />}
+                    </div>
                   )}
-                </p>
-              </footer>
+
+                  {hasDont && (
+                    <div
+                      ref={dontRowRef}
+                      className="care-tag__row care-tag__row--dont"
+                      style={rowStyle(ROW_TIMING.dont.rowDelay)}
+                    >
+                      <div className="care-tag__row-inner">
+                        <span className="care-tag__k">Please don&apos;t</span>
+                        <p className="care-tag__v">{dontText}</p>
+                      </div>
+                      {isFullStitch && <SewUnderline />}
+                    </div>
+                  )}
+
+                  {loopInText && (
+                    <div
+                      className="care-tag__row care-tag__row--loopin"
+                      style={rowStyle(2.02)}
+                    >
+                      <div className="care-tag__row-inner">
+                        <span className="care-tag__k">Who I&apos;d want looped in</span>
+                        <span className="care-tag__loopin-val">{loopInText}</span>
+                        {size === 'full' && <span className="care-tag__k-note">{LOYALTY}</span>}
+                      </div>
+                      {isFullStitch && <SewUnderline />}
+                    </div>
+                  )}
+
+                  {/* Footer: CHECK_IN + FINE_PRINT + 2-line FOOTER (always readable at chat & full sizes) */}
+                  <footer className="care-tag__foot">
+                    <p className="care-tag__checkin">{CHECK_IN}</p>
+                    <p className="care-tag__fine">{FINE_PRINT}</p>
+                    <p className="care-tag__safety">
+                      <span className="care-tag__safety-lead">{footerLead}</span>
+                      {footerUrgent && (
+                        <strong className="care-tag__safety-urgent">{footerUrgent}</strong>
+                      )}
+                    </p>
+                  </footer>
+                </>
+              )}
             </>
           )}
         </article>
       </div>
 
-      {/* Red running-stitch threads drawn from ramble note into move / jio / dont rows */}
+      {/* 3.5px red running-stitch threads drawn from highlighted phrase -> row left edge */}
       {showRambleNote && isFullStitch && threads.length > 0 && (
         <svg
           className="care-tag__threads-svg"
@@ -554,7 +1004,7 @@ export function CareTag({
                   pathLength={1000}
                   fill="none"
                   stroke="#FFFFFF"
-                  strokeWidth={12}
+                  strokeWidth={14}
                   strokeLinecap="butt"
                 />
               </mask>
@@ -564,21 +1014,27 @@ export function CareTag({
             <g
               key={t.id}
               className="care-tag__thread-group"
-              style={{ '--thread-delay': `${t.delaySec}s` } as CSSProperties}
+              data-thread-row={t.id}
+              style={
+                {
+                  '--thread-delay': `${t.delaySec}s`,
+                  '--thread-fade-delay': `${t.fadeDelaySec}s`,
+                } as CSSProperties
+              }
             >
               <circle
                 className="care-tag__thread-dot"
                 style={{ '--dot-delay': `${t.delaySec}s` } as CSSProperties}
                 cx={t.sx}
                 cy={t.sy}
-                r={2.8}
+                r={3.4}
                 fill="#B33024"
               />
               <path
                 d={t.d}
                 fill="none"
                 stroke="#B33024"
-                strokeWidth={3}
+                strokeWidth={3.5}
                 strokeDasharray={`${THREAD_DASH_ON} ${THREAD_DASH_OFF}`}
                 strokeDashoffset={t.dashOffset}
                 strokeLinecap="round"
@@ -586,10 +1042,14 @@ export function CareTag({
               />
               <circle
                 className="care-tag__thread-dot"
-                style={{ '--dot-delay': `${(t.delaySec + 0.44).toFixed(2)}s` } as CSSProperties}
+                style={
+                  {
+                    '--dot-delay': `${(t.delaySec + THREAD_DRAW_SEC - 0.02).toFixed(2)}s`,
+                  } as CSSProperties
+                }
                 cx={t.ex}
                 cy={t.ey}
-                r={2.4}
+                r={3}
                 fill="#B33024"
               />
             </g>
