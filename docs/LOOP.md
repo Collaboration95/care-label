@@ -44,3 +44,4 @@
 - 23:48 · DEPLOY main@a7d4298 (R6 S1/S2/S3 + R7 P/Q live) via deploy/deploy.sh main · health live:true · pinged slides thread.
 - 23:51 · R7 R merged (owner-voice loop-in row, loyalty line off tag + PNG, "Choosing someone here won't contact them.", "Names stay on your phone.", soft-fail focus → tag heading). Build, safety 71/71, shots 15/15, scan clean. R8 A, R8 C, panel running.
 - 23:52 · R8 B launched (one thread per beat, "Checking safety…" in tag + live region, soft-fail recovery layout). R8 A, R8 C, panel running.
+- 23:52 · R7 eval recorded: panel 7.98 (+0.41), PS 8.9, Sol 7.8, Astra 8.1. R8 C steered: deterministic risk skips Stitch.

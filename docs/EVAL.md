@@ -60,3 +60,16 @@ Landed (R4+R5): stitch polish, Stage live mode + payoff caption + focus zoom + s
 **Next plan (R6 in flight + R7)**
 - R6 S1 continuous stitch + phrase→row threads; S2 Stage headline, safety framing ("Kai · rough day"), handoff pulse; S3 private .ics, QR sheet, stacked-sheet inert, chat dedupe.
 - R7: Safety gate types the heavy ramble visibly (~1.5 s) before submitting; Scripted/Live toggle on Stage; Stage last exchange shows Kai's request then Jie Wen's offer; "Name on tag" prompt on preview when unnamed + unique ids for anonymous saves; scripted ask via deriveAsk; loop-in line on the blank paper tag; loop-in on the tag in the owner's voice (drop loyalty line); client-side name scrub (@handles, capitalised mid-sentence names) with a "names removed" note before /api/stitch.
+
+## Round 7 (00:05 Wed) · panel 7.98 / 10 (+0.41) · PS 8.9 · Sol 7.8 · Astra 8.1
+Judges: NYC 8.08 · counsellor 7.80 · AI founder 7.90 · funder 7.58 · poly student 8.53. Evaluated main@8069c73 (R6 S1/S2/S3 + R7 P) on localhost:8787 plus one live stitch (5.8 s, Singlish kept). R7 Q and R7 R merged during the eval (loyalty line off the tag, Stage close "See you at lunch."). Deployed main@a7d4298.
+
+**Top 3 weaknesses**
+1. Deterministic crisis text flashes the Stitch screen (~0.7 s) before the still screen; Stage Replay only resets (no full take).
+2. Stitch threads overlap in the gutter and blend into the dashed border; on the projector the transformation is unreadable (Sol). Soft-fail looks like a safety stop (Sol, Astra).
+3. Name typed on the preview is lost in the friend view/Clothesline (Astra); "Share label" and "Save image" do the same thing; no AI disclosure on Basket in live mode. Repeat-use loop is still only an .ics (funder).
+
+**Next plan (R8 in flight)**
+- R8 A Stage auto-play ~20 s take + large phrase→row callout. R8 B one thread per beat, "Checking safety…" in the tag, soft-fail recovery layout. R8 C name carry-through, "Share image"/"Download tag" + "More ways to share", Basket AI line, deterministic risk skips Stitch.
+- Kept "Want me to save you a seat again?" as the demo ask (pitch script and deck use it; it answers the jio line).
+- Later if time: "I checked in" stamp + "Make your own tag" on the Move card.
