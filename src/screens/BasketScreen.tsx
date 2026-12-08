@@ -279,7 +279,7 @@ export function BasketScreen({
             <p className="basket-stitch-note">You&apos;ll see your tag before anyone does.</p>
           ) : (
             <p className="basket-stitch-note" data-testid="basket-ai-note">
-              AI turns your words into a tag. You choose what to share.
+              AI turns your words into a tag. You choose what to share. Recordings go to OpenAI to transcribe.
             </p>
           )}
         </form>

@@ -1,4 +1,5 @@
 import { CareTag } from '../components/CareTag';
+import { DEMO_LABEL } from '../demo';
 import { deriveAsk, friendRef, friendSaveTagText, isAnon } from '../names';
 import { toShareableLabel } from '../share';
 import type { CareLabel } from '../types';
@@ -50,10 +51,12 @@ export function FriendChatScreen({
 
       <div className="chat-frame" data-testid="friend-chat-frame">
         <div className="chat-body friend-chat-body">
-          <div className="chat-msg-in" data-testid="friend-chat-older-msg">
-            <span className="chat-sender">{ownerSender}</span>
-            <p className="chat-text">skip lunch today ya</p>
-          </div>
+          {shareableLabel.move === DEMO_LABEL.move && (
+            <div className="chat-msg-in" data-testid="friend-chat-older-msg">
+              <span className="chat-sender">{ownerSender}</span>
+              <p className="chat-text">skip lunch today ya</p>
+            </div>
+          )}
 
           <div className="chat-tag-in">
             <div className="chat-tag-bubble">

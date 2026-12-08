@@ -257,7 +257,7 @@ export function MoveScreen({
             onClick={handleCheckIn}
             data-testid="checkin-btn"
           >
-            {checkedInAt !== undefined ? 'Checked in again' : 'I checked in'}
+            {checkedInAt !== undefined ? 'Log another check-in' : 'I checked in'}
           </button>
           <button
             type="button"
