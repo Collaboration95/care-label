@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Screen } from '../types';
 import { ModalContext } from './ModalContext';
 
@@ -21,10 +21,38 @@ export function Shell({
   hidePager = false,
   children,
 }: ShellProps) {
+  const phoneRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const footerRef = useRef<HTMLElement | null>(null);
   const [overlayRoot, setOverlayRoot] = useState<HTMLDivElement | null>(null);
   const modalStackRef = useRef<string[]>([]);
   const [modalCount, setModalCount] = useState(0);
+
+  useLayoutEffect(() => {
+    const phoneEl = phoneRef.current;
+    if (!phoneEl) return;
+
+    if (isStill) {
+      phoneEl.style.setProperty('--shell-footer-h', '0px');
+      return;
+    }
+
+    const footerEl = footerRef.current;
+    if (!footerEl) return;
+
+    const updateHeight = () => {
+      const h = Math.ceil(footerEl.getBoundingClientRect().height);
+      if (h > 0) {
+        phoneEl.style.setProperty('--shell-footer-h', `${h}px`);
+      }
+    };
+
+    updateHeight();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(footerEl);
+    return () => ro.disconnect();
+  }, [isStill, hidePager]);
 
   const registerModal = useCallback((id: string) => {
     if (!modalStackRef.current.includes(id)) {
@@ -79,7 +107,7 @@ export function Shell({
   return (
     <ModalContext.Provider value={modalCtx}>
       <div className={`page-stage${isEmbed ? ' is-embed' : ''}`}>
-        <main className={`phone${isStill ? ' is-still' : ''}`} data-testid="phone-shell">
+        <main ref={phoneRef} className={`phone${isStill ? ' is-still' : ''}`} data-testid="phone-shell">
           <div
             ref={contentRef}
             className="phone-content"
@@ -97,7 +125,7 @@ export function Shell({
             <div className="phone-viewport">{children}</div>
 
             {!isStill && (
-              <footer className="shell-footer">
+              <footer ref={footerRef} className="shell-footer">
                 {!hidePager && (
                   <div className="progress-dots" aria-hidden="true">
                     {STEPS.map((step) => (

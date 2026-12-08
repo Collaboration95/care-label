@@ -120,8 +120,10 @@ export function tagSvgString(label: CareLabel): string {
 
   const bodyFontSize = 42;
   const bodyLineH = 54;
-  const jioLines = wrapText(label.jio.trim(), contentW, bodyFontSize);
-  const dontLines = wrapText(label.dont.trim(), contentW, bodyFontSize);
+  const jioText = label.jio.trim();
+  const dontText = label.dont.trim();
+  const jioLines = jioText ? wrapText(jioText, contentW, bodyFontSize) : [];
+  const dontLines = dontText ? wrapText(dontText, contentW, bodyFontSize) : [];
 
   const checkInFontSize = 34;
   const checkInLineH = 44;
@@ -211,41 +213,45 @@ export function tagSvgString(label: CareLabel): string {
   );
   y += (moveLines.length - 1) * moveLineH + 52;
 
-  // 4. KEEP JIO-ING ME
-  pushDivider(y);
-  y += 50;
-  sections.push(
-    `<text x="${contentX}" y="${y}" font-family="${FONT_STACK}" font-size="30" font-weight="700" letter-spacing="2.5" fill="#5D554B">KEEP JIO-ING ME</text>`,
-  );
-  y += 52;
-  sections.push(
-    renderTextLines(
-      jioLines,
-      contentX,
-      y,
-      bodyLineH,
-      `font-family="${FONT_STACK}" font-size="${bodyFontSize}" font-weight="600" fill="#2B2620"`,
-    ),
-  );
-  y += (jioLines.length - 1) * bodyLineH + 44;
+  // 4. KEEP JIO-ING ME (hidden when empty)
+  if (jioText) {
+    pushDivider(y);
+    y += 50;
+    sections.push(
+      `<text x="${contentX}" y="${y}" font-family="${FONT_STACK}" font-size="30" font-weight="700" letter-spacing="2.5" fill="#5D554B">KEEP JIO-ING ME</text>`,
+    );
+    y += 52;
+    sections.push(
+      renderTextLines(
+        jioLines,
+        contentX,
+        y,
+        bodyLineH,
+        `font-family="${FONT_STACK}" font-size="${bodyFontSize}" font-weight="600" fill="#2B2620"`,
+      ),
+    );
+    y += (jioLines.length - 1) * bodyLineH + 44;
+  }
 
-  // 5. PLEASE DON'T
-  pushDivider(y);
-  y += 50;
-  sections.push(
-    `<text x="${contentX}" y="${y}" font-family="${FONT_STACK}" font-size="30" font-weight="700" letter-spacing="2.5" fill="#5D554B">PLEASE DON&apos;T</text>`,
-  );
-  y += 52;
-  sections.push(
-    renderTextLines(
-      dontLines,
-      contentX,
-      y,
-      bodyLineH,
-      `font-family="${FONT_STACK}" font-size="${bodyFontSize}" font-weight="600" fill="#2B2620"`,
-    ),
-  );
-  y += (dontLines.length - 1) * bodyLineH + 44;
+  // 5. PLEASE DON'T (hidden when empty)
+  if (dontText) {
+    pushDivider(y);
+    y += 50;
+    sections.push(
+      `<text x="${contentX}" y="${y}" font-family="${FONT_STACK}" font-size="30" font-weight="700" letter-spacing="2.5" fill="#5D554B">PLEASE DON&apos;T</text>`,
+    );
+    y += 52;
+    sections.push(
+      renderTextLines(
+        dontLines,
+        contentX,
+        y,
+        bodyLineH,
+        `font-family="${FONT_STACK}" font-size="${bodyFontSize}" font-weight="600" fill="#2B2620"`,
+      ),
+    );
+    y += (dontLines.length - 1) * bodyLineH + 44;
+  }
 
   // 6. Optional WHO I'D WANT LOOPED IN (only when loopIn.kind !== 'none' && shareLoopIn === true)
   if (loopInText) {

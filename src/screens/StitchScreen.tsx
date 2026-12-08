@@ -9,6 +9,9 @@ import { SYMBOL_NAMES } from '../types';
 
 const ALL_SYMBOLS: CareSymbol[] = ['listen', 'sort', 'distract'];
 
+// Track the last completed stitchRunId so coming back from preview doesn't replay the 4s stitch.
+let lastCompletedStitchRunId: number | null = null;
+
 // Tag slice is adding an optional `quick` prop to CareTag for Just vibes.
 const CareTagCompat = CareTag as ComponentType<CareTagProps & { quick?: boolean }>;
 
@@ -31,13 +34,16 @@ export function StitchScreen({
   onBack,
   ramble,
 }: StitchScreenProps) {
-  const [stitching, setStitching] = useState(true);
-  const [stitched, setStitched] = useState(false);
+  const alreadyCompleted = lastCompletedStitchRunId === stitchRunId;
+  const [stitching, setStitching] = useState(!alreadyCompleted);
+  const [stitched, setStitched] = useState(alreadyCompleted);
   const [editing, setEditing] = useState(false);
   const [loopSkipped, setLoopSkipped] = useState(false);
   const [adultName, setAdultName] = useState(
     label.loopIn.kind === 'adult' ? label.loopIn.name : '',
   );
+  const stitchRunIdRef = useRef(stitchRunId);
+  stitchRunIdRef.current = stitchRunId;
   const fallbackTimerRef = useRef<number | null>(null);
   const editSheetRef = useRef<HTMLElement>(null);
   const editHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -80,16 +86,29 @@ export function StitchScreen({
       window.clearTimeout(fallbackTimerRef.current);
       fallbackTimerRef.current = null;
     }
+    lastCompletedStitchRunId = stitchRunIdRef.current;
     setStitching(false);
     setStitched(true);
   }, []);
 
   useEffect(() => {
-    setStitching(true);
-    setStitched(false);
     setEditing(false);
     setLoopSkipped(false);
     setAdultName(label.loopIn.kind === 'adult' ? label.loopIn.name : '');
+
+    if (lastCompletedStitchRunId === stitchRunId) {
+      setStitching(false);
+      setStitched(true);
+      const focusTimer = window.setTimeout(() => {
+        editBtnRef.current?.focus();
+      }, 0);
+      return () => {
+        window.clearTimeout(focusTimer);
+      };
+    }
+
+    setStitching(true);
+    setStitched(false);
 
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     fallbackTimerRef.current = window.setTimeout(
@@ -165,7 +184,7 @@ export function StitchScreen({
           ← Back
         </button>
         <div className="screen-head-inline stitch-head-inline">
-          <Peggy pose="stitch" size={44} />
+          <Peggy pose="stitch" size={38} />
           <h1 className="screen-headline">{headline}</h1>
         </div>
       </div>
@@ -279,7 +298,7 @@ export function StitchScreen({
           onClick={() => onApprove(label)}
           data-testid="looks-right-btn"
         >
-          {checking ? 'Checking…' : 'Looks right →'}
+          {checking ? 'Checking…' : 'Preview my tag →'}
         </button>
       </div>
 

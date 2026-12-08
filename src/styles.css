@@ -94,6 +94,7 @@ textarea:focus-visible {
   height: 100%;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 .phone-overlays {
@@ -126,8 +127,8 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 18px 4px;
-  min-height: 36px;
+  padding: 10px 18px 4px;
+  min-height: 34px;
 }
 
 .wordmark {
@@ -187,13 +188,21 @@ textarea:focus-visible {
   overflow-y: auto;
 }
 
+.phone-viewport .screen {
+  padding-bottom: calc(var(--shell-footer-h, 66px) + 12px);
+}
+
 .shell-footer {
-  flex: 0 0 auto;
-  padding: 6px 18px 10px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding: 5px 18px 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   background: var(--screen);
   border-top: 1px solid var(--line);
 }
@@ -207,7 +216,7 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 14px;
+  height: 10px;
 }
 
 .dot {
@@ -521,30 +530,42 @@ textarea:focus-visible {
 
 /* Screen 1: Basket */
 .screen-basket {
-  justify-content: center;
-  gap: 12px;
-  padding-top: 8px;
+  justify-content: safe center;
+  gap: 10px;
+  padding-top: 4px;
 }
 
 .basket-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+}
+
+.basket-peggy {
+  margin: -10px 0 -8px;
+}
+
+.basket-headline {
+  font-size: 26px;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .basket-stack {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .ramble-card {
-  padding: 14px;
+  padding: 13px 14px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  box-shadow: 0 4px 0 var(--ink);
 }
 
 .ramble-head {
@@ -587,16 +608,33 @@ textarea:focus-visible {
 
 .ramble-input {
   width: 100%;
-  min-height: 84px;
+  min-height: 76px;
   resize: none;
-  padding: 10px 12px;
+  padding: 9px 12px;
   border: 2px solid var(--line);
   border-radius: 14px;
   background: var(--screen);
   color: var(--ink);
   font-size: 15px;
   font-weight: 500;
-  line-height: 1.38;
+  line-height: 1.36;
+}
+
+.basket-field-note {
+  margin: -3px 2px 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.basket-stitch-note {
+  margin: -2px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.25;
 }
 
 .ramble-input::placeholder {
@@ -662,15 +700,17 @@ textarea:focus-visible {
 }
 
 .vibes-card {
-  min-height: 86px;
-  padding: 18px 18px;
+  min-height: 54px;
+  max-height: 64px;
+  padding: 10px 16px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 2px 0 var(--line);
   transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
 }
 
@@ -681,12 +721,12 @@ textarea:focus-visible {
 }
 
 .vibes-card:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--ink);
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--line);
 }
 
 .vibes-title {
-  font-size: 16.5px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.2;
@@ -738,7 +778,6 @@ textarea:focus-visible {
 .screen-stitch {
   gap: 6px;
   padding-top: 2px;
-  padding-bottom: 8px;
 }
 
 .stitch-top-row {
@@ -1099,25 +1138,21 @@ textarea:focus-visible {
 .swap-preview-wrap {
   width: 100%;
   background: var(--chat-bg);
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--wa-border);
   border-radius: 18px;
-  padding: 7px;
-}
-
-.swap-preview-bubble {
-  width: 100%;
-  background: var(--wa-out);
-  border: 2px solid var(--wa-border);
-  border-radius: 14px;
-  padding: 6px;
+  padding: 10px 10px 12px;
   display: flex;
   justify-content: center;
 }
 
-.swap-preview-bubble .care-tag-stage[data-size='chat'],
+.swap-preview-wrap .care-tag-stage[data-size='chat'],
 .chat-tag-bubble .care-tag-stage[data-size='chat'] {
   max-width: 100%;
   width: 100%;
+}
+
+.swap-preview-wrap .care-tag {
+  box-shadow: 0 4px 0 var(--ink);
 }
 
 .swap-actions {
@@ -1244,7 +1279,37 @@ textarea:focus-visible {
 
 /* Friend Chat screen (scripted demo transition) */
 .screen-friend-chat {
-  gap: 10px;
+  gap: 5px;
+}
+
+.phone-viewport .screen-friend-chat {
+  gap: 5px;
+  padding-top: 0;
+}
+
+.phone-viewport .screen-friend-chat .screen-top-bar {
+  margin-bottom: -10px;
+}
+
+.phone-viewport .screen-friend-chat .back-btn {
+  min-height: 34px;
+}
+
+.phone-viewport .screen-friend-chat .screen-headline {
+  font-size: 18px;
+}
+
+.phone-viewport .screen-friend-chat .chat-body {
+  padding: 6px 8px;
+  gap: 5px;
+}
+
+.phone-viewport .screen-friend-chat .chat-tag-bubble {
+  padding: 4px;
+}
+
+.phone-viewport .screen-friend-chat .friend-chat-actions {
+  gap: 5px;
 }
 
 .chat-frame {
@@ -1800,7 +1865,7 @@ textarea:focus-visible {
 .help-row {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   min-height: 54px;
   padding: 12px 16px;
   background: #FFFFFF;
@@ -1808,6 +1873,7 @@ textarea:focus-visible {
   border-radius: 14px;
   color: var(--ink);
   text-decoration: none;
+  text-align: center;
 }
 
 .help-row-urgent {
@@ -1836,21 +1902,32 @@ textarea:focus-visible {
   line-height: 1.25;
 }
 
-.help-row-split {
+.help-group {
   display: flex;
-  align-items: stretch;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.help-group-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-left: 2px;
+  line-height: 1.2;
+}
+
+.help-btn-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
-.help-row-grow {
-  flex: 1 1 auto;
-}
-
-.help-wa-btn {
-  flex: 0 0 auto;
-  min-height: 54px;
-  min-width: 96px;
-  padding: 0 14px;
+.help-btn {
+  height: 48px;
+  min-height: 48px;
+  padding: 0 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1858,13 +1935,16 @@ textarea:focus-visible {
   border: 2px solid var(--ink);
   border-radius: 14px;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
+  line-height: 1.15;
   text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
 }
 
 @media (hover: hover) {
-  .help-wa-btn:hover {
+  .help-btn:hover {
     background: var(--surface);
   }
 }

@@ -42,8 +42,8 @@
 .care-tag__ramble {
   position: relative;
   z-index: 2;
-  margin: 2px 4px 16px;
-  padding: 10px 14px;
+  margin: 0 4px 10px;
+  padding: 7px 12px;
   background: var(--ct-note);
   border: 1.5px dashed var(--ct-note-border);
   border-radius: 13px;
@@ -60,9 +60,9 @@
 .care-tag__ramble-text {
   margin: 0;
   font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 500;
-  line-height: 1.36;
+  line-height: 1.3;
   color: var(--ct-muted);
 }
 
@@ -70,12 +70,12 @@
 .care-tag__card-wrap {
   position: relative;
   width: 100%;
-  padding-top: 13px;
+  padding-top: 12px;
   box-sizing: border-box;
 }
 
 .care-tag-stage[data-size='chat'] .care-tag__card-wrap {
-  padding-top: 11px;
+  padding-top: 10px;
 }
 
 .care-tag-stage[data-size='mini'] .care-tag__card-wrap {
@@ -90,18 +90,18 @@
   border: 2px solid var(--ct-ink);
   border-radius: var(--ct-radius);
   box-shadow: 0 3px 0 var(--ct-ink);
-  padding: 18px 18px 16px;
+  padding: 13px 16px 12px;
   box-sizing: border-box;
   transform-origin: 50% -11px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 8px;
 }
 
 .care-tag-stage[data-size='chat'] .care-tag {
-  padding: 15px 15px 14px;
-  gap: 9px;
-  box-shadow: 0 2px 0 var(--ct-ink);
+  padding: 12px 14px 11px;
+  gap: 7px;
+  box-shadow: 0 3px 0 var(--ct-ink);
 }
 
 .care-tag-stage[data-size='mini'] .care-tag {
@@ -311,14 +311,14 @@
 .care-tag__row {
   position: relative;
   border-top: 1.5px dashed var(--ct-rule);
-  padding-top: 10px;
+  padding-top: 7px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .care-tag-stage[data-size='chat'] .care-tag__row {
-  padding-top: 8px;
+  padding-top: 6px;
   gap: 2px;
 }
 
@@ -331,23 +331,23 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 /* The Move: big, scannable in 5 seconds */
 .care-tag__move {
   margin: 0;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 1.24;
+  line-height: 1.2;
   letter-spacing: -0.015em;
   color: var(--ct-ink);
 }
 
 .care-tag-stage[data-size='chat'] .care-tag__move {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 1.24;
+  line-height: 1.22;
 }
 
 .care-tag-stage[data-size='mini'] .care-tag__move {
@@ -433,36 +433,36 @@
 /* Footer block: CHECK_IN + FINE_PRINT + 2-line FOOTER (always >=14px/18px at chat & full) */
 .care-tag__foot {
   border-top: 1.5px dashed var(--ct-rule);
-  padding-top: 10px;
+  padding-top: 7px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
   text-align: center;
 }
 
 .care-tag__checkin {
   margin: 0;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
-  line-height: 1.32;
+  line-height: 1.28;
   color: var(--ct-muted);
 }
 
 .care-tag__fine {
   margin: 0;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--ct-muted);
-  line-height: 1.28;
+  line-height: 1.24;
 }
 
 .care-tag__safety {
-  margin: 2px 0 0;
+  margin: 1px 0 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   color: var(--ct-ink);
 }
 
@@ -483,8 +483,8 @@
 }
 
 .care-tag-stage[data-size='chat'] .care-tag__foot {
-  padding-top: 9px;
-  gap: 4px;
+  padding-top: 6px;
+  gap: 3px;
 }
 
 .care-tag-stage[data-size='chat'] .care-tag__checkin {

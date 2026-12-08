@@ -181,9 +181,7 @@ export function SwapScreen({
       </div>
 
       <div className="swap-preview-wrap" data-testid="swap-preview">
-        <div className="swap-preview-bubble">
-          <CareTag label={shareableLabel} size="chat" />
-        </div>
+        <CareTag label={shareableLabel} size="chat" />
       </div>
 
       <div className="swap-actions">

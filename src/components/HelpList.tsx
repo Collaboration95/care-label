@@ -7,34 +7,52 @@ export function HelpList() {
         <span className="help-row-main">Call 995 · Immediate danger</span>
       </a>
 
-      <a className="help-row" href="tel:1767" data-testid="help-sos">
-        <span className="help-row-main">Call SOS 1767</span>
-      </a>
+      <div className="help-group" data-testid="help-sos-row">
+        <span className="help-group-label">SOS · CareText</span>
+        <div className="help-btn-pair">
+          <a
+            className="help-btn"
+            href="tel:1767"
+            aria-label="Call SOS 1767"
+            data-testid="help-sos"
+          >
+            Call 1767
+          </a>
+          <a
+            className="help-btn"
+            href="https://wa.me/6591511767"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="WhatsApp SOS CareText 9151 1767"
+            data-testid="help-caretext"
+          >
+            WhatsApp 9151 1767
+          </a>
+        </div>
+      </div>
 
-      <a
-        className="help-row"
-        href="https://wa.me/6591511767"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-testid="help-caretext"
-      >
-        <span className="help-row-main">WhatsApp SOS CareText · 9151 1767</span>
-      </a>
-
-      <div className="help-row-split" data-testid="help-mindline-row">
-        <a className="help-row help-row-grow" href="tel:1771" data-testid="help-mindline">
-          <span className="help-row-main">Call mindline 1771</span>
-        </a>
-        <a
-          className="help-wa-btn"
-          href="https://wa.me/6566691771"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="WhatsApp mindline 6669 1771"
-          data-testid="help-mindline-wa"
-        >
-          WhatsApp mindline
-        </a>
+      <div className="help-group" data-testid="help-mindline-row">
+        <span className="help-group-label">mindline</span>
+        <div className="help-btn-pair">
+          <a
+            className="help-btn"
+            href="tel:1771"
+            aria-label="Call mindline 1771"
+            data-testid="help-mindline"
+          >
+            Call 1771
+          </a>
+          <a
+            className="help-btn"
+            href="https://wa.me/6566691771"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="WhatsApp mindline 6669 1771"
+            data-testid="help-mindline-wa"
+          >
+            WhatsApp 6669 1771
+          </a>
+        </div>
       </div>
     </div>
   );

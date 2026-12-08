@@ -141,7 +141,7 @@ export function BasketScreen({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (typing) stopScriptedTyping();
+    if (typing) return;
     const cleaned = ramble.trim();
     if (!cleaned) {
       setHint(scripted ? 'Type a line or tap Play example.' : 'Type a line or tap Record.');
@@ -189,14 +189,16 @@ export function BasketScreen({
   return (
     <section className="screen screen-basket" aria-label="Basket" data-testid="screen-basket">
       <div className="basket-hero">
-        <Peggy pose="idle" size={92} />
-        <h1 className="screen-headline">Make a care tag for rough days</h1>
+        <Peggy pose="idle" size={120} className="basket-peggy" />
+        <h1 className="screen-headline basket-headline">Make a care tag for rough days</h1>
       </div>
 
       <div className="basket-stack">
         <form className="card ramble-card" onSubmit={handleSubmit}>
           <div className="ramble-head">
-            <span className="card-title">A few words is enough</span>
+            <label htmlFor="ramble-input" className="card-title">
+              A few words will do
+            </label>
             <button
               type="button"
               className={`pill-btn voice-pill${recording ? ' is-rec' : ''}`}
@@ -224,6 +226,7 @@ export function BasketScreen({
           </div>
 
           <textarea
+            id="ramble-input"
             ref={textareaRef}
             className="ramble-input"
             value={ramble}
@@ -239,6 +242,8 @@ export function BasketScreen({
             aria-label="When I'm having a rough day, it helps when…"
             data-testid="ramble-input"
           />
+
+          <p className="basket-field-note">Leave other people&apos;s names out.</p>
 
           {draftRestored && (
             <p className="draft-restored-note" role="status" data-testid="draft-restored-note">
@@ -261,9 +266,16 @@ export function BasketScreen({
             </p>
           )}
 
-          <button type="submit" className="btn btn-primary btn-full" data-testid="stitch-btn">
+          <button
+            type="submit"
+            className="btn btn-primary btn-full"
+            disabled={typing}
+            data-testid="stitch-btn"
+          >
             Stitch
           </button>
+
+          <p className="basket-stitch-note">You&apos;ll see your tag before anyone does.</p>
         </form>
 
         <div className="or-rule" aria-hidden="true">
@@ -281,9 +293,9 @@ export function BasketScreen({
         >
           <span className="vibes-title">Use a ready-made tag</span>
           <span className="vibes-icons" aria-hidden="true">
-            <WashIcon symbol="listen" size={28} />
-            <WashIcon symbol="sort" size={28} />
-            <WashIcon symbol="distract" size={28} />
+            <WashIcon symbol="listen" size={22} />
+            <WashIcon symbol="sort" size={22} />
+            <WashIcon symbol="distract" size={22} />
           </span>
         </button>
 

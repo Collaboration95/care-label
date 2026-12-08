@@ -220,7 +220,7 @@ export function CareTag({
       const jioEl = jioRowRef.current;
       const dontEl = dontRowRef.current;
 
-      if (showRambleNote && stageEl && noteEl && moveEl && jioEl && dontEl) {
+      if (showRambleNote && stageEl && noteEl && moveEl) {
         const sw = stageEl.offsetWidth;
         const sh = stageEl.offsetHeight;
         if (sw > 0 && sh > 0) {
@@ -228,8 +228,6 @@ export function CareTag({
           const note = getOffsetRelativeTo(noteEl, stageEl);
           const card = getOffsetRelativeTo(cardEl, stageEl);
           const move = getOffsetRelativeTo(moveEl, stageEl);
-          const jio = getOffsetRelativeTo(jioEl, stageEl);
-          const dont = getOffsetRelativeTo(dontEl, stageEl);
 
           // Route all threads down the tag's left gutter (outside the text column and clear of the inner stitch border),
           // then turn with a short horizontal hook into the start of each row so no thread crosses chips or text.
@@ -276,11 +274,18 @@ export function CareTag({
             return { id, d, sx, sy, ex: hookEndX, ey, delaySec, dashOffset };
           };
 
-          setThreads([
+          const nextThreads: ThreadGeom[] = [
             buildGutterThread('move', sx1, move.y + 23, 1.45),
-            buildGutterThread('jio', sx2, jio.y + 22, 2.05),
-            buildGutterThread('dont', sx3, dont.y + 22, 2.65),
-          ]);
+          ];
+          if (jioEl) {
+            const jio = getOffsetRelativeTo(jioEl, stageEl);
+            nextThreads.push(buildGutterThread('jio', sx2, jio.y + 22, 2.05));
+          }
+          if (dontEl) {
+            const dont = getOffsetRelativeTo(dontEl, stageEl);
+            nextThreads.push(buildGutterThread('dont', sx3, dont.y + 22, 2.65));
+          }
+          setThreads(nextThreads);
         }
       } else {
         setThreads([]);
@@ -343,6 +348,10 @@ export function CareTag({
 
   const showLoopIn = label.loopIn.kind !== 'none' && label.shareLoopIn === true;
   const loopInText = showLoopIn ? formatLoopIn(label.loopIn) : null;
+  const jioText = label.jio.trim();
+  const dontText = label.dont.trim();
+  const hasJio = jioText.length > 0;
+  const hasDont = dontText.length > 0;
   const chosenSymbols: CareSymbol[] = label.mine.length > 0 ? label.mine : ['listen'];
   const ownerDisplay = label.owner.trim() || 'Me';
   const headerTitle = formatHeaderTitle(ownerDisplay);
@@ -481,21 +490,25 @@ export function CareTag({
           {/* Full & Chat rows: KEEP JIO-ING ME, PLEASE DON'T, optional WHO I'D WANT LOOPED IN */}
           {size !== 'mini' && (
             <>
-              <div ref={jioRowRef} className="care-tag__row care-tag__row--jio" style={rowStyle(2.22)}>
-                <div className="care-tag__row-inner">
-                  <span className="care-tag__k">Keep jio-ing me</span>
-                  <p className="care-tag__v">{label.jio}</p>
+              {hasJio && (
+                <div ref={jioRowRef} className="care-tag__row care-tag__row--jio" style={rowStyle(2.22)}>
+                  <div className="care-tag__row-inner">
+                    <span className="care-tag__k">Keep jio-ing me</span>
+                    <p className="care-tag__v">{jioText}</p>
+                  </div>
+                  {isFullStitch && <SewUnderline />}
                 </div>
-                {isFullStitch && <SewUnderline />}
-              </div>
+              )}
 
-              <div ref={dontRowRef} className="care-tag__row care-tag__row--dont" style={rowStyle(2.82)}>
-                <div className="care-tag__row-inner">
-                  <span className="care-tag__k">Please don&apos;t</span>
-                  <p className="care-tag__v">{label.dont}</p>
+              {hasDont && (
+                <div ref={dontRowRef} className="care-tag__row care-tag__row--dont" style={rowStyle(2.82)}>
+                  <div className="care-tag__row-inner">
+                    <span className="care-tag__k">Please don&apos;t</span>
+                    <p className="care-tag__v">{dontText}</p>
+                  </div>
+                  {isFullStitch && <SewUnderline />}
                 </div>
-                {isFullStitch && <SewUnderline />}
-              </div>
+              )}
 
               {loopInText && (
                 <div className="care-tag__row care-tag__row--loopin" style={rowStyle(3.15)}>
