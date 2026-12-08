@@ -32,6 +32,7 @@ export function SwapScreen({ label, scripted, onSaveToClothesline }: SwapScreenP
   const [pickedId, setPickedId] = useState<string | null>(scripted ? RECIPIENTS[0].id : null);
   const [status, setStatus] = useState('Owner-only · link stays in #fragment');
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
 
   const picked = RECIPIENTS.find((r) => r.id === pickedId) ?? null;
   const slug = label.owner.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'me';
@@ -51,6 +52,16 @@ export function SwapScreen({ label, scripted, onSaveToClothesline }: SwapScreenP
   }
 
   async function handleSendSticker() {
+    const isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'care-label:sent', label }, window.location.origin);
+    }
+    if (isEmbed) {
+      setSent(true);
+      setStatus(picked ? `Sent to ${picked.name}.` : 'Sent.');
+      return;
+    }
+
     setBusy(true);
     try {
       const blob = await labelToPng(label);
@@ -181,7 +192,7 @@ export function SwapScreen({ label, scripted, onSaveToClothesline }: SwapScreenP
             onClick={handleSendSticker}
             data-testid="send-sticker-btn"
           >
-            Send sticker →
+            {sent ? 'Sent ✓' : 'Send sticker →'}
           </button>
         </div>
 

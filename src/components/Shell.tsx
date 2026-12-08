@@ -28,8 +28,12 @@ export function Shell({
   hidePager = false,
   children,
 }: ShellProps) {
+  const isEmbed =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('embed') === '1';
+
   return (
-    <div className="page-stage">
+    <div className={`page-stage${isEmbed ? ' is-embed' : ''}`}>
       <main className={`phone${isStill ? ' is-still' : ''}`} data-testid="phone-shell">
         <header className="shell-header">
           <span className="wordmark">Care Label</span>

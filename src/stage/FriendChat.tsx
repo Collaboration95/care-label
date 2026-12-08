@@ -1,0 +1,167 @@
+import { useEffect, useRef, useState } from 'react';
+import { Peggy } from '../art/Peggy';
+import { CareTag } from '../components/CareTag';
+import type { CareLabel } from '../types';
+
+export interface FriendChatProps {
+  receivedLabel: CareLabel | null;
+  sendCount: number;
+}
+
+// 0: history only
+// 1: sticker dropped in
+// 2: "Next day · 12:05" divider + Jie Wen typing dots
+// 3: Jie Wen sends "Want me to save you a seat again?"
+// 4: Kai replies "Yes please. I'll bring the tea."
+// 5: Peggy (nod, 72px) pops in under the chat with "Seat saved."
+type ChatPhase = 0 | 1 | 2 | 3 | 4 | 5;
+
+export function FriendChat({ receivedLabel, sendCount }: FriendChatProps) {
+  const [phase, setPhase] = useState<ChatPhase>(0);
+  const messagesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!receivedLabel || sendCount === 0) {
+      setPhase(0);
+      if (messagesRef.current) {
+        messagesRef.current.scrollTop = 0;
+      }
+      return;
+    }
+
+    setPhase(1);
+    const timers: number[] = [];
+    timers.push(window.setTimeout(() => setPhase(2), 1500));
+    timers.push(window.setTimeout(() => setPhase(3), 2300));
+    timers.push(window.setTimeout(() => setPhase(4), 3500));
+    timers.push(window.setTimeout(() => setPhase(5), 4050));
+
+    return () => {
+      for (const id of timers) {
+        window.clearTimeout(id);
+      }
+    };
+  }, [receivedLabel, sendCount]);
+
+  useEffect(() => {
+    const el = messagesRef.current;
+    if (!el || phase === 0) return;
+
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const raf = window.requestAnimationFrame(() => {
+      el.scrollTo({
+        top: el.scrollHeight,
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    });
+
+    return () => window.cancelAnimationFrame(raf);
+  }, [phase, sendCount]);
+
+  return (
+    <div className="fc-shell" data-testid="friend-chat" data-phase={phase}>
+      <header className="fc-header">
+        <span className="fc-back" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path
+              d="M11.5 3.5L6 9L11.5 14.5"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+        <span className="fc-avatar" aria-hidden="true">
+          K
+        </span>
+        <div className="fc-peer">
+          <span className="fc-name">Kai</span>
+        </div>
+      </header>
+
+      <div ref={messagesRef} className="fc-messages" aria-live="polite">
+        <div className="fc-date-pill">
+          <span>Last week</span>
+        </div>
+
+        <div className="fc-bubble fc-in">
+          <p className="fc-text">skip lunch today ya</p>
+          <span className="fc-meta">12:14</span>
+        </div>
+
+        <div className="fc-bubble fc-out">
+          <p className="fc-text">ok! next time</p>
+          <span className="fc-meta">12:16 ✓✓</span>
+        </div>
+
+        {phase >= 1 && receivedLabel && (
+          <div
+            key={`sticker-${sendCount}`}
+            className="fc-bubble fc-in fc-sticker-bubble"
+            data-testid="chat-sticker"
+          >
+            <div className="fc-sticker-wrap">
+              <CareTag label={receivedLabel} size="chat" />
+            </div>
+            <span className="fc-meta">9:14 pm</span>
+          </div>
+        )}
+
+        {phase >= 2 && (
+          <div className="fc-divider" data-testid="chat-next-day">
+            <span>Next day · 12:05</span>
+          </div>
+        )}
+
+        {phase === 2 && (
+          <div
+            className="fc-bubble fc-out fc-typing"
+            aria-label="Jie Wen is typing"
+            data-testid="chat-typing"
+          >
+            <span className="fc-typing-dot" />
+            <span className="fc-typing-dot" />
+            <span className="fc-typing-dot" />
+          </div>
+        )}
+
+        {phase >= 3 && (
+          <div className="fc-bubble fc-out fc-msg-in" data-testid="chat-jiewen-invite">
+            <p className="fc-text">Want me to save you a seat again?</p>
+            <span className="fc-meta">12:05 ✓✓</span>
+          </div>
+        )}
+
+        {phase >= 4 && (
+          <div className="fc-bubble fc-in fc-msg-in" data-testid="chat-kai-reply">
+            <p className="fc-text">Yes please. I&apos;ll bring the tea.</p>
+            <span className="fc-meta">12:06</span>
+          </div>
+        )}
+      </div>
+
+      {phase >= 5 ? (
+        <footer className="fc-payoff" data-testid="chat-peggy-payoff">
+          <Peggy pose="nod" size={72} />
+          <p className="fc-payoff-text">Seat saved.</p>
+        </footer>
+      ) : (
+        <div className="fc-composer" aria-hidden="true">
+          <div className="fc-composer-input">Message…</div>
+          <div className="fc-composer-send">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M3 8H13M13 8L9 4M13 8L9 12"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

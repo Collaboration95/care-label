@@ -9,3 +9,4 @@ shots/
 *.tsbuildinfo
 deploy/.ssh/
 media/raw/
+stage-shots/
