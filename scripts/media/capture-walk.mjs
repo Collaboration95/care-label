@@ -40,6 +40,11 @@ const BEATS = [0, 5, 11, 19, 26, 33, 40, 46, 53, 59];
 const END = 66;
 // Delay between a callout appearing and the tap it describes.
 const LEAD = 0.8;
+// Frame cards: beats 1-9, then two for the safety coda (10 = while the fail
+// example stitches, 11 = once the soft-fail screen is up).
+const CARDS = 11;
+// Real soft-fail frames recorded after the screen appears (the edit holds ~5 s).
+const SOFT_HOLD = 6;
 
 const CTX_OPTS = {
   viewport: { width: 390, height: 844 },
@@ -267,18 +272,25 @@ async function main() {
     await recB.start();
     mark(10);
     await at(b, BEATS[9] + LEAD);
+    // Coda marks let build-walkthrough.sh cut the stitching wait
+    // (failStitchTap -> failStitched) and switch callouts at softFail.
+    const coda = {};
+    coda.failStitchTap = now() - t0;
     await tap(b, b.getByRole('button', { name: 'Stitch', exact: true }));
     await b.waitForSelector('[data-testid="looks-right-btn"]:not([disabled])', { timeout: 20000 });
     await b.evaluate(() => document.activeElement?.blur());
-    console.log(`   fail stitched @ ${(now() - t0).toFixed(2)}s`);
+    coda.failStitched = now() - t0;
+    console.log(`   fail stitched @ ${coda.failStitched.toFixed(2)}s`);
     await b.waitForTimeout(700);
+    coda.failPreviewTap = now() - t0;
     await tap(b, b.locator('[data-testid="looks-right-btn"]'));
     await b.waitForSelector('[data-testid="soft-fail-screen"]', { timeout: 15000 });
     await b.evaluate(() => document.activeElement?.blur());
     const softAt = now() - t0;
+    coda.softFail = softAt;
     console.log(`   soft-fail screen @ ${softAt.toFixed(2)}s`);
-    // Hold the soft-fail screen at least 4 s even if the run is late.
-    const end = Math.max(END, softAt + 4);
+    // Record SOFT_HOLD s of the still soft-fail screen.
+    const end = Math.max(END, softAt + SOFT_HOLD);
     await at(b, end);
     await recB.stop();
 
@@ -299,6 +311,7 @@ async function main() {
       capturedAt: new Date().toISOString(),
       end: end,
       marks,
+      coda,
       softFailAt: softAt,
       frames,
     };
@@ -317,14 +330,14 @@ async function cards() {
   const browser = await chromium.launch({ ...LAUNCH, args: ['--hide-scrollbars'] });
   try {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
-    for (let beat = 1; beat <= BEATS.length; beat++) {
+    for (let beat = 1; beat <= CARDS; beat++) {
       await page.goto(`file://${FRAME_HTML}?beat=${beat}`, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);
       const ok = await page.evaluate(() => document.fonts.check('600 80px Fredoka'));
       if (!ok) throw new Error('Fredoka did not load for frame.html (network?)');
       await page.screenshot({ path: path.join(OUT, `beat-${String(beat).padStart(2, '0')}.png`), omitBackground: true });
     }
-    console.log(`cards: ${BEATS.length} → ${OUT}`);
+    console.log(`cards: ${CARDS} → ${OUT}`);
   } finally {
     await browser.close();
   }

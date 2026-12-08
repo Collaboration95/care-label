@@ -3,8 +3,10 @@
 //   media/raw/stage-story.mp4 + stage-safety.mp4 (build-demo.sh), media/raw/music.mp3 (optional bed).
 // Usage: node scripts/media/compose-presentation.mjs [--no-music]
 // Timing: page N holds for its voiceover + PAD (page 1 adds LEAD before the greeting, the last page adds TAIL).
-// Clips replace the slide for part of a page; each is anchored to a phrase in that page's narration using
-// ElevenLabs' character alignment, and never starts before MIN_HOLD so the slide is seen first.
+// Clips replace the slide for part of a page. `first: true` clips open the page (clip at the page's start, under
+// its narration, then the slide for the rest) so the slide's finished tag/reply doesn't spoil the reveal. Other
+// clips are anchored to a phrase in that page's narration using ElevenLabs' character alignment, and never start
+// before MIN_HOLD so the slide is seen first.
 // Edit rules: static slides, hard cuts, clips at native 1920x1080 and native speed, clip audio dropped.
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -26,13 +28,15 @@ const MIN_RETURN = 1.0; // shorter slide returns than this are absorbed by holdi
 const VO_LUFS = -16;
 const MUSIC_LUFS = -36; // very quiet bed, first and last page only
 
-// Clip placement. `at` = clip time (s) that should coincide with the start of `anchor` in the page narration.
+// Clip placement. `first` = clip opens the page. Otherwise `at` = clip time (s) that should coincide with the start
+// of `anchor` in the page narration.
 // Story beats (stage-story.mp4): stitch screen 3.73, "Kai checks" 9.23, "A friend reads" 11.4,
 // "Want me to save you a seat again?" 13.2, "See you at lunch." 15.2. Safety: help screen 1.73.
 const STITCH_CLIP_T = 3.733;
+// Page 6 starts 0.3 s after the Kai/chat handoff (9.233) so it doesn't open mid-fade.
 const CLIPS = [
-  { page: 5, file: 'media/raw/stage-story.mp4', from: 0, to: 9.233, anchor: 'Peggy', at: STITCH_CLIP_T, stitch: true },
-  { page: 6, file: 'media/raw/stage-story.mp4', from: 9.233, to: null, anchor: 'Want me to save', at: 13.2 },
+  { page: 5, file: 'media/raw/stage-story.mp4', from: 0, to: 9.233, first: true, stitch: true },
+  { page: 6, file: 'media/raw/stage-story.mp4', from: 9.533, to: null, first: true },
   { page: 7, file: 'media/raw/stage-safety.mp4', from: 0, to: null, anchor: 'If a ramble', at: 0.5 },
 ];
 
@@ -93,10 +97,16 @@ for (const pg of pages) {
     const clipFrames = f(probeDur(file));
     const fromF = f(c.from);
     const toF = c.to == null ? clipFrames : Math.min(f(c.to), clipFrames);
-    const a = anchorTime(blocks[pg.page - 1], c.anchor);
-    if (a == null) warnings.push(`page ${pg.page}: anchor "${c.anchor}" not in narration; clip starts after ${MIN_HOLD}s`);
-    let startF = a == null ? f(MIN_HOLD) : f(pg.voStart + a - (c.at - c.from));
-    startF = Math.max(startF, f(MIN_HOLD), pos);
+    let a = null;
+    let startF;
+    if (c.first) {
+      startF = pos;
+    } else {
+      a = anchorTime(blocks[pg.page - 1], c.anchor);
+      if (a == null) warnings.push(`page ${pg.page}: anchor "${c.anchor}" not in narration; clip starts after ${MIN_HOLD}s`);
+      startF = a == null ? f(MIN_HOLD) : f(pg.voStart + a - (c.at - c.from));
+      startF = Math.max(startF, f(MIN_HOLD), pos);
+    }
     let lenF = toF - fromF;
     if (startF + lenF > pg.frames) {
       warnings.push(`page ${pg.page}: clip ${path.basename(c.file)} truncated by ${t(startF + lenF - pg.frames).toFixed(2)}s`);
@@ -113,7 +123,7 @@ for (const pg of pages) {
       clipRange: [c.from, t(fromF + lenF)],
       onPage: [t(startF), t(startF + lenF + holdF)],
       global: [t(pg.start + startF), t(pg.start + startF + lenF + holdF)],
-      anchor: c.anchor,
+      anchor: c.first ? '(page start)' : c.anchor,
       anchorAt: a == null ? null : +(pg.voStart + a).toFixed(2),
       stitchGlobal: c.stitch ? t(pg.start + startF + f(STITCH_CLIP_T - c.from)) : undefined,
     });

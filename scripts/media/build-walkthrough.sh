@@ -15,6 +15,11 @@
 # phrase, so source 31–33 s crossfades into source 4–6 s (over a bar-end dip).
 # Frames: any single near-blank phone frame between two non-blank ones is
 # dropped (safety net for screen-change flashes).
+# Safety coda (beat 10, silent): card 10 ("Safety check" / "A separate
+# example.") while the fail example stitches; the stitching wait is cut
+# (hard cut from CODA_KEEP s after the Stitch tap to the moment the draft is
+# ready, just before Preview is tapped); card 11 ("If a check fails, nothing
+# is shared.") from the soft-fail screen, held CODA_HOLD s.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -34,6 +39,8 @@ LOOP_IN="${LOOP_IN:-4}"
 LOOP_XF="${LOOP_XF:-2}"
 OUTFILE="media/care-label-walkthrough.mp4"
 MUSIC_GAIN="${MUSIC_GAIN:-0.22}"
+CODA_KEEP="${CODA_KEEP:-1.2}"
+CODA_HOLD="${CODA_HOLD:-5.0}"
 
 # Must match .hole in scripts/media/frame.html.
 PHONE_X=333
@@ -58,10 +65,11 @@ node scripts/media/capture-walk.mjs cards --out "$CARDS"
 
 echo "▸ resample to 30 fps CFR"
 # Writes $SEQ/%06d.png (hard links to the captured frame on screen at k/30 s)
-# and prints shell vars: END, M1..M10.
-eval "$(python3 - "$RAW" "$SEQ" <<'PY'
+# and prints shell vars: END, M1..M11 (M11 = soft-fail screen, output time).
+eval "$(python3 - "$RAW" "$SEQ" "$CODA_KEEP" "$CODA_HOLD" <<'PY'
 import json, os, re, shutil, subprocess, sys, bisect
 raw, seq = sys.argv[1], sys.argv[2]
+coda_keep, coda_hold = float(sys.argv[3]), float(sys.argv[4])
 meta = json.load(open(os.path.join(raw, 'walk.json')))
 frames = meta['frames']
 
@@ -96,39 +104,55 @@ if len(stats) == len(frames):
 else:
     print(f'# blank check skipped ({len(stats)} stats for {len(frames)} frames)', file=sys.stderr)
 ts = [f['t'] for f in frames]
-end = meta['end']
+marks = {str(b): t for b, t in meta['marks'].items()}
+coda = meta.get('coda')
+if coda:
+    # Output time t < cut shows source t; from cut on, source t + skip (the
+    # stitching wait is dropped). Snap both to whole frames.
+    cut = round((coda['failStitchTap'] + coda_keep) * 30) / 30
+    skip = max(0.0, round((coda['failStitched'] - cut) * 30) / 30)
+    marks['11'] = coda['softFail'] - skip
+    end = marks['11'] + coda_hold
+    print(f'# coda: cut at {cut:.3f}s, skipped {skip:.3f}s of stitching; soft-fail at {marks["11"]:.3f}s, held {coda_hold}s', file=sys.stderr)
+else:
+    cut, skip = float('inf'), 0.0
+    end = meta['end']
+    marks['11'] = meta.get('softFailAt', end)
+    print('# coda: no coda marks in capture, no cut', file=sys.stderr)
 n = int(round(end * 30))
 shutil.rmtree(seq, ignore_errors=True)
 os.makedirs(seq)
 for k in range(n):
-    i = max(0, bisect.bisect_right(ts, k / 30 + 1e-6) - 1)
+    t = k / 30
+    src_t = t if t < cut - 1e-6 else t + skip
+    i = max(0, bisect.bisect_right(ts, src_t + 1e-6) - 1)
     src = os.path.join(raw, 'frames', frames[i]['file'])
     os.link(src, os.path.join(seq, f'{k:06d}.png'))
 print(f'END={n / 30:.4f}')
 print(f'NFRAMES={n}')
-for b, t in meta['marks'].items():
+for b, t in marks.items():
     print(f'M{b}={t:.4f}')
 PY
 )"
-echo "  ${NFRAMES} frames, ${END}s; beat 10 at ${M10}s"
+echo "  ${NFRAMES} frames, ${END}s; beat 10 at ${M10}s, soft-fail at ${M11}s"
 
 echo "▸ compose → $OUTFILE"
 FILTER="[0:v]scale=${PHONE_W}:${PHONE_H}:flags=lanczos,setsar=1,format=rgb24[ph];"
 FILTER+="color=c=0xFBF6EC:s=1920x1080:r=30:d=${END}[bg];"
 FILTER+="[bg][ph]overlay=${PHONE_X}:${PHONE_Y}:eof_action=repeat[v0];"
 prev="v0"
-for b in 1 2 3 4 5 6 7 8 9 10; do
+for b in 1 2 3 4 5 6 7 8 9 10 11; do
   start_var="M$b"; start="${!start_var}"
-  if [[ $b -lt 10 ]]; then next_var="M$((b + 1))"; stop="${!next_var}"; else stop="$END"; fi
+  if [[ $b -lt 11 ]]; then next_var="M$((b + 1))"; stop="${!next_var}"; else stop="$END"; fi
   [[ $b -eq 1 ]] && start=0
-  [[ $b -eq 10 ]] && stop=99999
+  [[ $b -eq 11 ]] && stop=99999
   FILTER+="[${prev}][$b:v]overlay=0:0:enable='gte(t,${start})*lt(t,${stop})'[v$b];"
   prev="v$b"
 done
 FILTER+="[${prev}]trim=duration=${END},format=yuv420p[vout]"
 
 INPUTS=(-framerate 30 -i "$SEQ/%06d.png")
-for b in 01 02 03 04 05 06 07 08 09 10; do
+for b in 01 02 03 04 05 06 07 08 09 10 11; do
   INPUTS+=(-loop 1 -framerate 30 -i "$CARDS/beat-$b.png")
 done
 
@@ -142,7 +166,7 @@ if [[ -f "$MUSIC" ]]; then
   FADE_ST=$(python3 -c "print(max(0, ${MSTOP} - 2.5))")
   echo "  music: $MUSIC (${MDUR}s looped to ${LDUR}s, gain $MUSIC_GAIN, faded out by ${MSTOP}s; beat 10 at ${M10}s)"
   INPUTS+=(-i "$MUSIC")
-  FILTER+=";[11:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[ma][mb]"
+  FILTER+=";[12:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[ma][mb]"
   FILTER+=";[ma]atrim=0:${LOOP_OUT},asetpts=PTS-STARTPTS[m1]"
   FILTER+=";[mb]atrim=start=${LOOP_IN},asetpts=PTS-STARTPTS[m2]"
   FILTER+=";[m1][m2]acrossfade=d=${LOOP_XF}:c1=qsin:c2=qsin[mloop]"
@@ -171,3 +195,8 @@ if (( SIZE > 50 * 1048576 )); then
   echo "✗ over 50 MB" >&2
   exit 1
 fi
+# Beat 10 (safety coda) must be silent.
+CODA_MAX=$(ffmpeg -hide_banner -nostats -ss "$(python3 -c "print(${M10} + 0.1)")" -i "$OUTFILE" \
+  -vn -af volumedetect -f null - 2>&1 | sed -n 's/.*max_volume: \(.*\) dB/\1/p')
+echo "  beat 10 max volume ${CODA_MAX} dB"
+python3 -c "import sys; sys.exit(0 if float('$CODA_MAX') <= -60 else 1)" || { echo "✗ beat 10 not silent" >&2; exit 1; }

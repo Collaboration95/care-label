@@ -15,6 +15,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const CREAM = '#FBF6EC';
 const INK = '#2B2620';
 const RED = '#B33024';
+const MUTED = '#6B6258'; // muted ink for the "Dramatised demo" line
 export const MUSIC_CREDIT = 'Music: generated with ElevenLabs Music';
 
 const peggy = (pose, size) =>
@@ -42,6 +43,7 @@ const page = (body) => `<!doctype html>
   body { font-family: 'Fredoka', sans-serif; color: ${INK}; display: flex; flex-direction: column;
          align-items: center; justify-content: center; text-align: center; }
   h1 { margin: 0; font-weight: 600; letter-spacing: -0.01em; line-height: 1.05; }
+  .sub { margin-top: 14px; font-size: 28px; font-weight: 500; color: ${MUTED}; letter-spacing: 0.02em; }
   .credit { position: absolute; bottom: 56px; left: 0; right: 0; font-size: 28px; font-weight: 500; color: ${INK}; opacity: .72; }
 </style></head><body>${body}</body></html>`;
 
@@ -52,6 +54,7 @@ const CARDS = [
     html: page(`
       ${peggy('idle', 380)}
       <h1 style="font-size:150px;margin-top:4px;font-weight:700">Care Label</h1>
+      <div class="sub">Dramatised demo</div>
       <div style="margin-top:34px">${stitch(560)}</div>`),
   },
   {

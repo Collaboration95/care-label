@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Static 1920x1080 walkthrough frame, one render per beat (?beat=1..10).
+  Static 1920x1080 walkthrough frame, one render per card (?beat=1..11; 10-11 = safety coda).
   Everything is opaque except the phone screen hole at a fixed rect
   (x 333, y 60, 444x960, radius 40), where build-walkthrough.sh places the
   phone capture underneath. The hole never moves or changes size.
@@ -74,7 +74,6 @@
     box-shadow: 4px 4px 0 var(--ink);
     font-variant-numeric: tabular-nums;
   }
-  .pill[hidden] { display: none; }
   .callout {
     margin: 0;
     font-weight: 600;
@@ -108,10 +107,12 @@
   </div>
   <div class="tag">Dramatised demo</div>
 <script>
-  // Callouts exactly as media/SHOTLIST.md (b). Beat 10 is the safety coda:
-  // it carries no step number.
+  // Callouts as media/SHOTLIST.md (b), one card per ?beat=. Cards 10 and 11
+  // are the safety coda (beat 10): 10 runs while the separate fail example
+  // stitches, 11 from the moment the soft-fail screen appears. The coda's
+  // pill reads "Safety check" instead of a step number.
   const CALLOUTS = [
-    'Start on a calm day.',
+    'Tell friends what helps, on a calm day.',
     'Ramble in your own words.',
     'Peggy stitches it into a tag.',
     'Change any line first.',
@@ -120,17 +121,14 @@
     'Saved on the Clothesline.',
     'One line she can send.',
     'Check-ins stay on the phone.',
+    'A separate example.',
     'If a check fails, nothing is shared.',
   ];
   const STEPS = 9;
   const beat = Math.min(Math.max(Number(new URLSearchParams(location.search).get('beat')) || 1, 1), CALLOUTS.length);
   document.getElementById('callout').textContent = CALLOUTS[beat - 1];
-  const pill = document.getElementById('pill');
-  if (beat <= STEPS) {
-    pill.textContent = `${String(beat).padStart(2, '0')}/${String(STEPS).padStart(2, '0')}`;
-  } else {
-    pill.hidden = true;
-  }
+  document.getElementById('pill').textContent =
+    beat <= STEPS ? `${String(beat).padStart(2, '0')}/${String(STEPS).padStart(2, '0')}` : 'Safety check';
 </script>
 </body>
 </html>
