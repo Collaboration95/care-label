@@ -64,3 +64,4 @@
 - 00:37 · R9 eval recorded: panel 8.59 (+0.24), PS 9.2, Sol 9.0, Astra 9.0. R10 B launched (editable ask, friend-view ask row, share hang). Koufu etc. allowlisted inline. R10 A running.
 - 00:47 · R10 B merged + App applyFreshAsk fix (edited ask kept; risky ask → still screen; verified both). Share timeout 8 s, desktop "Download tag". Build, safety 71/71, shots 15/15, scan clean. R10 A running.
 - 00:50 · R10 A merged (preview headline "Kai checks what Jie Wen will see.", pressed share 250 ms, single-frame safety cut). Re-verified autoplay + safety on merged build, 0 errors. Shots 15/15, scan clean. DEPLOY main@a800af3. R10 eval next.
+- 00:50 · R10 eval launched on localhost:8787 @a800af3 (Neon panel, Sol, Astra).
