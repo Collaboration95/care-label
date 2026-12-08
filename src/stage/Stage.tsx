@@ -3,18 +3,26 @@ import type { CareLabel } from '../types';
 import { FriendChat } from './FriendChat';
 import './Stage.css';
 
-// Unscaled stage composition dimensions (px):
-// Two phones (395×805 incl. 2.5px border) + 200px centre thread bridge + 44px captions + 8px solid shadow.
-const STAGE_W = 990;
-const STAGE_H = 857;
-const MARGIN_X = 88;
-const MARGIN_Y = 96;
+// Unscaled phone frame dimensions (px):
+// 390×800 internal layout + 2.5px border on each side, plus 8px solid offset shadow.
+const PHONE_W = 395;
+const PHONE_H = 805;
+const PHONE_SHADOW = 8;
+const THREAD_GAP = 140;
+// 28px Fredoka caption (~32px line height) + 12px gap above each phone.
+const CAPTION_BLOCK_H = 44;
 
 function computeScale(): number {
   if (typeof window === 'undefined') return 1;
-  const availW = Math.max(320, window.innerWidth - MARGIN_X);
-  const availH = Math.max(320, window.innerHeight - MARGIN_Y);
-  return Math.min(1, availW / STAGE_W, availH / STAGE_H);
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const padY = Math.max(24, Math.min(40, Math.round(vh * 0.0315)));
+  const padX = Math.max(32, Math.round(vw * 0.03));
+  const availPhoneH = Math.max(320, vh - padY * 2 - CAPTION_BLOCK_H);
+  const availPhonesW = Math.max(320, vw - padX * 2 - THREAD_GAP);
+  const scaleH = availPhoneH / (PHONE_H + PHONE_SHADOW);
+  const scaleW = availPhonesW / (PHONE_W * 2);
+  return Math.max(0.35, Math.min(scaleH, scaleW));
 }
 
 function isCareLabel(value: unknown): value is CareLabel {
@@ -61,51 +69,72 @@ export function Stage() {
     setIframeKey((k) => k + 1);
   }
 
-  const deckStyle = scale >= 0.999 ? undefined : { transform: `scale(${scale.toFixed(4)})` };
+  const scaledPhoneW = PHONE_W * scale;
+  const scaledPhoneH = PHONE_H * scale;
+  const scaledShadow = Math.round(PHONE_SHADOW * scale);
+  const phoneSlotStyle = {
+    width: `${scaledPhoneW.toFixed(2)}px`,
+    height: `${scaledPhoneH.toFixed(2)}px`,
+  };
+  const phoneScalerStyle = {
+    transform: `scale(${scale.toFixed(5)})`,
+  };
 
   return (
     <div className="stage-root" data-testid="stage-root">
-      <div className="stage-deck" style={deckStyle}>
+      <div className="stage-deck" style={{ paddingBottom: `${scaledShadow}px` }}>
         <section className="stage-col" aria-label="Kai · calm day">
           <h2 className="stage-caption">Kai · calm day</h2>
-          <div className="stage-phone stage-phone--left" data-testid="stage-left-phone">
-            <iframe
-              key={iframeKey}
-              src="/?demo=1&clean=1&embed=1"
-              title="Kai's phone — Care Label"
-              className="stage-iframe"
-              data-testid="stage-left-iframe"
-            />
+          <div className="stage-phone-slot" style={phoneSlotStyle}>
+            <div className="stage-phone-scaler" style={phoneScalerStyle}>
+              <div className="stage-phone stage-phone--left" data-testid="stage-left-phone">
+                <iframe
+                  key={iframeKey}
+                  src="/?demo=1&clean=1&embed=1"
+                  title="Kai's phone — Care Label"
+                  className="stage-iframe"
+                  data-testid="stage-left-iframe"
+                />
+              </div>
+            </div>
           </div>
         </section>
 
-        <div className="stage-thread" aria-hidden="true">
+        <div
+          className="stage-thread"
+          style={{ height: `${scaledPhoneH.toFixed(2)}px` }}
+          aria-hidden="true"
+        >
           <svg
             className="stage-thread-svg"
-            width="200"
+            width="140"
             height="28"
-            viewBox="0 0 200 28"
+            viewBox="0 0 140 28"
             fill="none"
           >
             <line
-              x1="6"
+              x1="10"
               y1="14"
-              x2="194"
+              x2="130"
               y2="14"
               stroke="#B33024"
               strokeWidth="2.5"
               strokeDasharray="8 6"
               strokeLinecap="round"
             />
-            <circle cx="5" cy="14" r="3.5" fill="#B33024" />
-            <circle cx="195" cy="14" r="3.5" fill="#B33024" />
+            <circle cx="9" cy="14" r="3.5" fill="#B33024" />
+            <circle cx="131" cy="14" r="3.5" fill="#B33024" />
           </svg>
         </div>
 
         <section className="stage-col" aria-label="Jie Wen · next lunch">
           <h2 className="stage-caption">Jie Wen · next lunch</h2>
-          <div className="stage-phone stage-phone--right" data-testid="stage-right-phone">
-            <FriendChat receivedLabel={receivedLabel} sendCount={sendCount} />
+          <div className="stage-phone-slot" style={phoneSlotStyle}>
+            <div className="stage-phone-scaler" style={phoneScalerStyle}>
+              <div className="stage-phone stage-phone--right" data-testid="stage-right-phone">
+                <FriendChat receivedLabel={receivedLabel} sendCount={sendCount} />
+              </div>
+            </div>
           </div>
         </section>
       </div>

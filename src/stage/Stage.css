@@ -16,25 +16,38 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transform-origin: center center;
 }
 
 .stage-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .stage-caption {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.15;
   letter-spacing: -0.01em;
   color: var(--ink);
   text-align: center;
+}
+
+.stage-phone-slot {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.stage-phone-scaler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 395px;
+  height: 805px;
+  transform-origin: top left;
 }
 
 .stage-phone {
@@ -59,9 +72,8 @@
 
 /* Centred thin red thread connecting the two phones' midpoints */
 .stage-thread {
-  width: 200px;
-  height: 805px;
-  flex: 0 0 200px;
+  width: 140px;
+  flex: 0 0 140px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -70,7 +82,7 @@
 
 .stage-thread-svg {
   display: block;
-  width: 200px;
+  width: 140px;
   height: 28px;
   overflow: visible;
 }
@@ -79,9 +91,10 @@
 .stage-demo-label {
   position: fixed;
   left: 24px;
-  bottom: 18px;
+  bottom: 24px;
+  padding: 6px 0;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--muted);
@@ -91,13 +104,13 @@
 .stage-replay-btn {
   position: fixed;
   right: 24px;
-  bottom: 14px;
+  bottom: 24px;
   border: 0;
   background: transparent;
   padding: 6px 10px;
   border-radius: 8px;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--muted);
@@ -172,6 +185,7 @@
 }
 
 .fc-messages {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -253,9 +267,9 @@
 
 .fc-text {
   margin: 0;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 500;
-  line-height: 1.32;
+  line-height: 1.3;
   color: var(--ink);
 }
 

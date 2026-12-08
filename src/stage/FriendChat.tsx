@@ -19,6 +19,7 @@ type ChatPhase = 0 | 1 | 2 | 3 | 4 | 5;
 export function FriendChat({ receivedLabel, sendCount }: FriendChatProps) {
   const [phase, setPhase] = useState<ChatPhase>(0);
   const messagesRef = useRef<HTMLDivElement>(null);
+  const stickerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!receivedLabel || sendCount === 0) {
@@ -48,14 +49,40 @@ export function FriendChat({ receivedLabel, sendCount }: FriendChatProps) {
     if (!el || phase === 0) return;
 
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const raf = window.requestAnimationFrame(() => {
-      el.scrollTo({
-        top: el.scrollHeight,
-        behavior: reduced ? 'auto' : 'smooth',
-      });
-    });
+    const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth';
 
-    return () => window.cancelAnimationFrame(raf);
+    const alignScroll = () => {
+      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+      let target = maxScroll;
+
+      if (phase === 1 && stickerRef.current) {
+        const pad = 12;
+        const bubbleTop = stickerRef.current.offsetTop;
+        const bubbleBottom = bubbleTop + stickerRef.current.offsetHeight;
+        const minForBottom = Math.max(0, bubbleBottom + pad - el.clientHeight);
+        const maxForTop = Math.max(0, bubbleTop - pad);
+        target = Math.min(maxScroll, minForBottom <= maxForTop ? minForBottom : maxForTop);
+      }
+
+      if (Math.abs(el.scrollTop - target) >= 2) {
+        el.scrollTo({ top: target, behavior });
+      }
+    };
+
+    const raf = window.requestAnimationFrame(alignScroll);
+    let ro: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => alignScroll());
+      ro.observe(el);
+      if (stickerRef.current) {
+        ro.observe(stickerRef.current);
+      }
+    }
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      ro?.disconnect();
+    };
   }, [phase, sendCount]);
 
   return (
@@ -97,6 +124,7 @@ export function FriendChat({ receivedLabel, sendCount }: FriendChatProps) {
 
         {phase >= 1 && receivedLabel && (
           <div
+            ref={stickerRef}
             key={`sticker-${sendCount}`}
             className="fc-bubble fc-in fc-sticker-bubble"
             data-testid="chat-sticker"
