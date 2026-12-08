@@ -40,6 +40,12 @@
   opacity: 1;
 }
 
+/* Anchor slightly higher during stitch so the phrase→row callout fades in beneath without shifting the headline */
+.stage-headline--stitch {
+  top: clamp(140px, 26%, 300px);
+  transform: none;
+}
+
 .stage-headline-text {
   margin: 0;
   font-family: var(--font-ui);
@@ -51,6 +57,45 @@
   text-align: left;
   text-wrap: balance;
   animation: stageHeadlineIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Large back-row phrase→row transformation callout under the headline during stitch & preview */
+.stage-callout {
+  margin-top: 24px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--font-ui);
+  font-size: 30px;
+  line-height: 1.2;
+  color: var(--ink);
+  text-align: left;
+  animation: stageCalloutIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stage-callout-source {
+  margin: 0;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.stage-callout-stitch {
+  display: block;
+  flex: 0 0 auto;
+  margin-left: 4px;
+}
+
+.stage-callout-result {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
 }
 
 .stage-deck {
@@ -547,6 +592,17 @@
   }
 }
 
+@keyframes stageCalloutIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes stageThreadRun {
   from {
     stroke-dashoffset: 0;
@@ -651,11 +707,13 @@
   .stage-phone-scaler,
   .stage-thread,
   .stage-headline,
-  .stage-headline-text {
+  .stage-headline-text,
+  .stage-callout {
     transition: none !important;
   }
 
   .stage-headline-text,
+  .stage-callout,
   .stage-thread-line--running,
   .stage-thread-pulse,
   .stage-payoff,

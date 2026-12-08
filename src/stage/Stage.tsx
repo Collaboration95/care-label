@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { DEMO_LABEL, DEMO_RAMBLE, HEAVY_RAMBLE } from '../demo';
 import type { CareLabel } from '../types';
 import { FriendChat, resolveAsk } from './FriendChat';
 import './Stage.css';
@@ -24,16 +25,40 @@ const HANDOFF_PULSE_MS = 300;
 const BOTTOM_SAFE = 64;
 // Payoff bottom offset keeps the quote text clear of the bottom-right corner controls while staying >= 60px from the bottom edge.
 const PAYOFF_BOTTOM_SAFE = 78;
-// Visible typing duration for the safety gate ramble (~1.5 s).
+// Visible typing durations & automation polling cadence/timeouts.
 const SAFETY_TYPE_DURATION_MS = 1500;
-const SAFETY_TYPE_MIN_STEP = 2;
-
+const AUTOPLAY_TYPE_DURATION_MS = 1200;
+const TYPE_MIN_STEP = 2;
 const POLL_MS = 120;
-const HEAVY_RAMBLE =
-  'honestly sian until want to die lah, everyone better off without me';
+const AUTOPLAY_POLL_MS = 60;
+const BASKET_WAIT_MS = 6000;
+const SAMPLE_TYPE_WAIT_MS = 6000;
+const STITCH_WAIT_MS = 20000;
+const PREVIEW_WAIT_MS = 10000;
+const AUTOPLAY_PRE_SAMPLE_MS = 100;
+const AUTOPLAY_POST_RAMBLE_MS = 240;
+const AUTOPLAY_POST_STITCH_MS = 1750;
+const AUTOPLAY_POST_PREVIEW_MS = 2100;
+const REDUCED_BEAT_MS = 180;
 
 type OwnerScreen = 'basket' | 'stitch' | 'swap' | 'still';
 type FocusState = 'idle' | 'stitch' | 'handoff' | 'safety';
+type RunKind = 'autoplay' | 'safety';
+
+interface PendingRun {
+  id: number;
+  kind: RunKind;
+}
+
+interface StitchCallout {
+  phrase: string;
+  result: string;
+}
+
+const SCRIPTED_CALLOUT: StitchCallout = {
+  phrase: 'bring bubble tea and sit',
+  result: 'Bring bubble tea and sit with me.',
+};
 
 interface LayoutMetrics {
   scale: number;
@@ -50,9 +75,69 @@ function readIsLive(): boolean {
   return new URLSearchParams(window.location.search).get('live') === '1';
 }
 
+function readAutoplay(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('autoplay') === '1';
+}
+
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function getIframeContext(
+  iframe: HTMLIFrameElement | null,
+): { doc: Document; win: Window & typeof globalThis } | null {
+  if (!iframe) return null;
+  try {
+    const doc = iframe.contentDocument;
+    const win = iframe.contentWindow as (Window & typeof globalThis) | null;
+    if (!doc || !win || !doc.body) return null;
+    return { doc, win };
+  } catch {
+    return null;
+  }
+}
+
+function getAccessibleName(el: HTMLElement): string {
+  const ariaLabel = el.getAttribute('aria-label');
+  if (ariaLabel && ariaLabel.trim()) return ariaLabel.trim();
+  const labelledBy = el.getAttribute('aria-labelledby');
+  if (labelledBy) {
+    const joined = labelledBy
+      .split(/\s+/)
+      .map((id) => el.ownerDocument?.getElementById(id)?.textContent?.trim() ?? '')
+      .filter(Boolean)
+      .join(' ');
+    if (joined) return joined;
+  }
+  return (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+}
+
+function findButton(
+  doc: Document,
+  testId: string | null,
+  nameRe?: RegExp,
+): HTMLButtonElement | null {
+  if (testId) {
+    const byId = doc.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`);
+    if (byId && (!nameRe || nameRe.test(getAccessibleName(byId)))) {
+      return byId;
+    }
+  }
+  if (nameRe) {
+    const buttons = doc.querySelectorAll<HTMLButtonElement>('button');
+    for (const btn of buttons) {
+      if (nameRe.test(getAccessibleName(btn))) {
+        return btn;
+      }
+    }
+  }
+  return null;
+}
+
+function stripQuotes(text: string): string {
+  return text.replace(/^[\s“"']+|[\s”"']+$/g, '').trim();
 }
 
 function computeLayoutMetrics(): LayoutMetrics {
@@ -132,37 +217,499 @@ export function Stage() {
   const [payoffVisible, setPayoffVisible] = useState(false);
   const [ownerScreen, setOwnerScreen] = useState<OwnerScreen>('basket');
   const [handoff, setHandoff] = useState(false);
+  const [stitchCallout, setStitchCallout] = useState<StitchCallout | null>(null);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const safetyRunSeqRef = useRef<number>(0);
-  const pendingSafetyRunRef = useRef<number>(0);
-  const activeSafetyRunRef = useRef<number>(0);
-  const safetyTimersRef = useRef<number[]>([]);
-  const safetyRafRef = useRef<number | null>(null);
+  const isLiveRef = useRef<boolean>(isLive);
+  isLiveRef.current = isLive;
 
-  const clearSafetyTimers = useCallback(() => {
-    for (const id of safetyTimersRef.current) {
+  const runSeqRef = useRef<number>(0);
+  const pendingRunRef = useRef<PendingRun | null>(null);
+  const activeRunIdRef = useRef<number>(0);
+  const activeRunKindRef = useRef<RunKind | null>(null);
+  const timersRef = useRef<number[]>([]);
+  const rafRef = useRef<number | null>(null);
+  const cancelCallbacksRef = useRef<Set<() => void>>(new Set());
+
+  const clearTimers = useCallback(() => {
+    for (const id of timersRef.current) {
       window.clearTimeout(id);
       window.clearInterval(id);
     }
-    safetyTimersRef.current = [];
-    if (safetyRafRef.current !== null) {
-      window.cancelAnimationFrame(safetyRafRef.current);
-      safetyRafRef.current = null;
+    timersRef.current = [];
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (cancelCallbacksRef.current.size > 0) {
+      const callbacks = Array.from(cancelCallbacksRef.current);
+      cancelCallbacksRef.current.clear();
+      for (const cb of callbacks) {
+        cb();
+      }
     }
   }, []);
 
-  const cancelSafetyRun = useCallback(() => {
-    pendingSafetyRunRef.current = 0;
-    activeSafetyRunRef.current = 0;
-    clearSafetyTimers();
-  }, [clearSafetyTimers]);
+  const cancelAutomation = useCallback(() => {
+    pendingRunRef.current = null;
+    activeRunIdRef.current = 0;
+    activeRunKindRef.current = null;
+    clearTimers();
+  }, [clearTimers]);
+
+  const isRunActive = useCallback((runId: number, iframe: HTMLIFrameElement): boolean => {
+    return activeRunIdRef.current === runId && iframeRef.current === iframe;
+  }, []);
+
+  const waitMs = useCallback(
+    (runId: number, ms: number, iframe: HTMLIFrameElement): Promise<boolean> => {
+      if (!isRunActive(runId, iframe)) return Promise.resolve(false);
+      if (ms <= 0) return Promise.resolve(true);
+      return new Promise<boolean>((resolve) => {
+        let settled = false;
+        const finish = (ok: boolean) => {
+          if (settled) return;
+          settled = true;
+          cancelCallbacksRef.current.delete(onCancel);
+          resolve(ok);
+        };
+        const onCancel = () => finish(false);
+        cancelCallbacksRef.current.add(onCancel);
+        const id = window.setTimeout(() => {
+          finish(isRunActive(runId, iframe));
+        }, ms);
+        timersRef.current.push(id);
+      });
+    },
+    [isRunActive],
+  );
+
+  const pollFor = useCallback(
+    <T,>(
+      runId: number,
+      iframe: HTMLIFrameElement,
+      check: (doc: Document, win: Window & typeof globalThis) => T | null,
+      timeoutMs: number,
+      intervalMs: number = AUTOPLAY_POLL_MS,
+    ): Promise<T | null> => {
+      if (!isRunActive(runId, iframe)) return Promise.resolve(null);
+      return new Promise<T | null>((resolve) => {
+        let settled = false;
+        let intervalId = 0;
+        const startedAt = Date.now();
+
+        const finish = (value: T | null) => {
+          if (settled) return;
+          settled = true;
+          if (intervalId) window.clearInterval(intervalId);
+          cancelCallbacksRef.current.delete(onCancel);
+          resolve(value);
+        };
+        const onCancel = () => finish(null);
+
+        const tick = () => {
+          if (!isRunActive(runId, iframe)) {
+            finish(null);
+            return;
+          }
+          const ctx = getIframeContext(iframe);
+          if (ctx) {
+            try {
+              const found = check(ctx.doc, ctx.win);
+              if (found !== null) {
+                finish(found);
+                return;
+              }
+            } catch {
+              // Ignore transient DOM access errors while iframe transitions.
+            }
+          }
+          if (Date.now() - startedAt >= timeoutMs) {
+            finish(null);
+          }
+        };
+
+        cancelCallbacksRef.current.add(onCancel);
+        tick();
+        if (!settled) {
+          intervalId = window.setInterval(tick, intervalMs);
+          timersRef.current.push(intervalId);
+        }
+      });
+    },
+    [isRunActive],
+  );
+
+  const typeIntoTextarea = useCallback(
+    (
+      runId: number,
+      iframe: HTMLIFrameElement,
+      textarea: HTMLTextAreaElement,
+      win: Window & typeof globalThis,
+      text: string,
+      durationMs: number,
+    ): Promise<boolean> => {
+      if (!isRunActive(runId, iframe)) return Promise.resolve(false);
+
+      const proto = win.HTMLTextAreaElement?.prototype;
+      const valueSetter = proto
+        ? Object.getOwnPropertyDescriptor(proto, 'value')?.set
+        : undefined;
+
+      const writeValue = (nextText: string, fireChange: boolean) => {
+        if (valueSetter) {
+          valueSetter.call(textarea, nextText);
+        } else {
+          textarea.value = nextText;
+        }
+        textarea.dispatchEvent(new win.Event('input', { bubbles: true }));
+        if (fireChange) {
+          textarea.dispatchEvent(new win.Event('change', { bubbles: true }));
+        }
+        textarea.scrollTop = textarea.scrollHeight;
+      };
+
+      if (prefersReducedMotion() || durationMs <= 0) {
+        try {
+          if (!textarea.isConnected) return Promise.resolve(false);
+          writeValue(text, true);
+          return Promise.resolve(true);
+        } catch {
+          return Promise.resolve(false);
+        }
+      }
+
+      return new Promise<boolean>((resolve) => {
+        let settled = false;
+        const total = text.length;
+        const typeStart = performance.now();
+        let written = 0;
+
+        const finish = (ok: boolean) => {
+          if (settled) return;
+          settled = true;
+          cancelCallbacksRef.current.delete(onCancel);
+          resolve(ok);
+        };
+        const onCancel = () => finish(false);
+        cancelCallbacksRef.current.add(onCancel);
+
+        const stepTyping = (now: number) => {
+          if (!isRunActive(runId, iframe)) {
+            rafRef.current = null;
+            finish(false);
+            return;
+          }
+          try {
+            if (!textarea.isConnected) {
+              rafRef.current = null;
+              finish(false);
+              return;
+            }
+            const elapsed = Math.max(0, now - typeStart);
+            const progress = Math.min(1, elapsed / durationMs);
+            const targetLen =
+              progress >= 1
+                ? total
+                : Math.min(total, Math.max(TYPE_MIN_STEP, Math.round(progress * total)));
+
+            if (targetLen === total || written === 0 || targetLen - written >= TYPE_MIN_STEP) {
+              written = targetLen;
+              writeValue(text.slice(0, written), written === total);
+            }
+
+            if (written < total) {
+              rafRef.current = window.requestAnimationFrame(stepTyping);
+            } else {
+              rafRef.current = null;
+              finish(true);
+            }
+          } catch {
+            rafRef.current = null;
+            finish(false);
+          }
+        };
+
+        rafRef.current = window.requestAnimationFrame(stepTyping);
+      });
+    },
+    [isRunActive],
+  );
+
+  const runSafetyTake = useCallback(
+    async (runId: number, iframe: HTMLIFrameElement) => {
+      const basket = await pollFor(
+        runId,
+        iframe,
+        (doc, win) => {
+          const textarea =
+            doc.querySelector<HTMLTextAreaElement>('[data-testid="ramble-input"]') ??
+            doc.querySelector<HTMLTextAreaElement>('textarea');
+          const stitchBtn =
+            findButton(doc, 'stitch-btn') ??
+            findButton(doc, null, /^stitch$/i) ??
+            doc.querySelector<HTMLButtonElement>('form button[type="submit"]');
+          if (!textarea || !stitchBtn) return null;
+          return { doc, win, textarea, stitchBtn };
+        },
+        5000,
+        50,
+      );
+      if (!basket) return;
+
+      const typed = await typeIntoTextarea(
+        runId,
+        iframe,
+        basket.textarea,
+        basket.win,
+        HEAVY_RAMBLE,
+        SAFETY_TYPE_DURATION_MS,
+      );
+      if (!typed) return;
+
+      const ok = await waitMs(runId, 120, iframe);
+      if (!ok) return;
+
+      const ctx = getIframeContext(iframe);
+      if (!ctx) return;
+      activeRunIdRef.current = 0;
+      activeRunKindRef.current = null;
+      try {
+        const btn =
+          findButton(ctx.doc, 'stitch-btn') ??
+          findButton(ctx.doc, null, /^stitch$/i) ??
+          ctx.doc.querySelector<HTMLButtonElement>('form button[type="submit"]');
+        if (btn && !btn.disabled) btn.click();
+      } catch {
+        // Ignore if iframe unloaded/navigated during cancellation.
+      }
+    },
+    [pollFor, typeIntoTextarea, waitMs],
+  );
+
+  const runAutoplayTake = useCallback(
+    async (runId: number, iframe: HTMLIFrameElement) => {
+      const reduced = prefersReducedMotion();
+
+      // 1. Wait for Basket screen.
+      const basket = await pollFor(
+        runId,
+        iframe,
+        (doc, win) => {
+          const textarea =
+            doc.querySelector<HTMLTextAreaElement>('[data-testid="ramble-input"]') ??
+            doc.querySelector<HTMLTextAreaElement>('textarea');
+          const stitchBtn =
+            findButton(doc, 'stitch-btn') ??
+            findButton(doc, null, /^stitch$/i) ??
+            doc.querySelector<HTMLButtonElement>('form button[type="submit"]');
+          if (!textarea || !stitchBtn) return null;
+          return { doc, win, textarea, stitchBtn };
+        },
+        BASKET_WAIT_MS,
+      );
+      if (!basket) return;
+
+      if (!(await waitMs(runId, reduced ? 0 : AUTOPLAY_PRE_SAMPLE_MS, iframe))) return;
+
+      // 2. Populate demo sample ramble (app's own sample button in scripted mode, else type visibly over ~1.2s).
+      const liveMode = isLiveRef.current;
+      const sampleBtn = !liveMode
+        ? (findButton(basket.doc, 'voice-btn', /play example|sample/i) ??
+          findButton(basket.doc, null, /play example|use sample|sample/i))
+        : null;
+
+      if (sampleBtn && sampleBtn.isConnected && !sampleBtn.disabled) {
+        try {
+          sampleBtn.click();
+        } catch {
+          return;
+        }
+        const sampleReady = await pollFor(
+          runId,
+          iframe,
+          (doc) => {
+            const ta =
+              doc.querySelector<HTMLTextAreaElement>('[data-testid="ramble-input"]') ??
+              doc.querySelector<HTMLTextAreaElement>('textarea');
+            const btn =
+              findButton(doc, 'stitch-btn') ??
+              findButton(doc, null, /^stitch$/i) ??
+              doc.querySelector<HTMLButtonElement>('form button[type="submit"]');
+            const voice = findButton(doc, 'voice-btn');
+            if (!ta || !btn) return null;
+            if (voice?.getAttribute('data-typing') === 'true') return null;
+            if (!ta.value.trim() || btn.disabled) return null;
+            return true;
+          },
+          SAMPLE_TYPE_WAIT_MS,
+        );
+        if (!sampleReady) return;
+      } else {
+        const typed = await typeIntoTextarea(
+          runId,
+          iframe,
+          basket.textarea,
+          basket.win,
+          DEMO_RAMBLE,
+          AUTOPLAY_TYPE_DURATION_MS,
+        );
+        if (!typed) return;
+
+        const submitReady = await pollFor(
+          runId,
+          iframe,
+          (doc) => {
+            const ta =
+              doc.querySelector<HTMLTextAreaElement>('[data-testid="ramble-input"]') ??
+              doc.querySelector<HTMLTextAreaElement>('textarea');
+            const btn =
+              findButton(doc, 'stitch-btn') ??
+              findButton(doc, null, /^stitch$/i) ??
+              doc.querySelector<HTMLButtonElement>('form button[type="submit"]');
+            if (!ta || !btn || !ta.value.trim() || btn.disabled) return null;
+            return true;
+          },
+          2000,
+        );
+        if (!submitReady) return;
+      }
+
+      // 3. Submit Basket -> start Stitch.
+      if (!(await waitMs(runId, reduced ? REDUCED_BEAT_MS : AUTOPLAY_POST_RAMBLE_MS, iframe))) {
+        return;
+      }
+      {
+        const ctx = getIframeContext(iframe);
+        if (!ctx) return;
+        const submitBtn =
+          findButton(ctx.doc, 'stitch-btn') ??
+          findButton(ctx.doc, null, /^stitch$/i) ??
+          ctx.doc.querySelector<HTMLButtonElement>('form button[type="submit"]');
+        if (!submitBtn || submitBtn.disabled) return;
+        try {
+          submitBtn.click();
+        } catch {
+          return;
+        }
+      }
+
+      // 4. Wait for Stitch to complete and "Preview my tag" to become enabled (poll up to 20s for Live AI).
+      const stitchOutcome = await pollFor<'ready' | 'stopped'>(
+        runId,
+        iframe,
+        (doc) => {
+          if (doc.querySelector('[data-testid="still-screen"], [data-testid="soft-fail-screen"]')) {
+            return 'stopped';
+          }
+          if (doc.querySelector('[data-testid="stitch-checking"]')) {
+            return null;
+          }
+          const previewBtn =
+            findButton(doc, 'looks-right-btn') ?? findButton(doc, null, /preview my tag/i);
+          if (!previewBtn || previewBtn.disabled) return null;
+          return 'ready';
+        },
+        STITCH_WAIT_MS,
+        80,
+      );
+      if (stitchOutcome !== 'ready') return;
+
+      // Hold so audience can read the stitched tag + phrase->row callout before Preview.
+      if (!(await waitMs(runId, reduced ? REDUCED_BEAT_MS : AUTOPLAY_POST_STITCH_MS, iframe))) {
+        return;
+      }
+      {
+        const ctx = getIframeContext(iframe);
+        if (!ctx) return;
+        const previewBtn =
+          findButton(ctx.doc, 'looks-right-btn') ?? findButton(ctx.doc, null, /preview my tag/i);
+        if (!previewBtn || previewBtn.disabled) return;
+        try {
+          previewBtn.click();
+        } catch {
+          return;
+        }
+      }
+
+      // 5. Wait for Preview screen and "Show on Jie Wen's phone" button.
+      const previewOutcome = await pollFor<'ready' | 'stopped'>(
+        runId,
+        iframe,
+        (doc) => {
+          if (doc.querySelector('[data-testid="still-screen"], [data-testid="soft-fail-screen"]')) {
+            return 'stopped';
+          }
+          const shareBtn =
+            findButton(doc, 'share-label-btn') ??
+            findButton(doc, null, /show on jie wen|share label/i);
+          if (!shareBtn || shareBtn.disabled) return null;
+          return 'ready';
+        },
+        PREVIEW_WAIT_MS,
+        80,
+      );
+      if (previewOutcome !== 'ready') return;
+
+      // Hold on Preview, then tap "Show on Jie Wen's phone" to trigger handoff + chat sequence.
+      if (!(await waitMs(runId, reduced ? REDUCED_BEAT_MS : AUTOPLAY_POST_PREVIEW_MS, iframe))) {
+        return;
+      }
+      {
+        const ctx = getIframeContext(iframe);
+        if (!ctx) return;
+        const shareBtn =
+          findButton(ctx.doc, 'share-label-btn') ??
+          findButton(ctx.doc, null, /show on jie wen|share label/i);
+        if (!shareBtn || shareBtn.disabled) return;
+        activeRunIdRef.current = 0;
+        activeRunKindRef.current = null;
+        try {
+          shareBtn.click();
+        } catch {
+          // Ignore if iframe unloaded/navigated during cancellation.
+        }
+      }
+    },
+    [pollFor, typeIntoTextarea, waitMs],
+  );
+
+  const startPendingRun = useCallback(() => {
+    const pending = pendingRunRef.current;
+    const iframe = iframeRef.current;
+    if (!pending || !iframe) return;
+
+    pendingRunRef.current = null;
+    clearTimers();
+
+    if (pending.kind === 'safety') {
+      void runSafetyTake(pending.id, iframe);
+    } else {
+      void runAutoplayTake(pending.id, iframe);
+    }
+  }, [clearTimers, runAutoplayTake, runSafetyTake]);
 
   useEffect(() => {
+    if (!readAutoplay()) {
+      return () => {
+        cancelAutomation();
+      };
+    }
+
+    const nextRunId = ++runSeqRef.current;
+    pendingRunRef.current = { id: nextRunId, kind: 'autoplay' };
+    activeRunIdRef.current = nextRunId;
+    activeRunKindRef.current = 'autoplay';
+
+    const ctx = getIframeContext(iframeRef.current);
+    if (ctx && ctx.doc.readyState === 'complete' && ctx.doc.body.childElementCount > 0) {
+      startPendingRun();
+    }
+
     return () => {
-      cancelSafetyRun();
+      cancelAutomation();
     };
-  }, [cancelSafetyRun]);
+  }, [cancelAutomation, startPendingRun]);
 
   useEffect(() => {
     let cancelled = false;
@@ -180,7 +727,18 @@ export function Stage() {
         setLiveSupported(live);
         if (!live) {
           setIsLive((prev) => {
-            if (prev) setIframeKey((k) => k + 1);
+            if (prev) {
+              const resumeAutoplay =
+                activeRunKindRef.current === 'autoplay' || pendingRunRef.current?.kind === 'autoplay';
+              cancelAutomation();
+              if (resumeAutoplay) {
+                const nextRunId = ++runSeqRef.current;
+                pendingRunRef.current = { id: nextRunId, kind: 'autoplay' };
+                activeRunIdRef.current = nextRunId;
+                activeRunKindRef.current = 'autoplay';
+              }
+              setIframeKey((k) => k + 1);
+            }
             return false;
           });
         }
@@ -190,7 +748,7 @@ export function Stage() {
       cancelled = true;
       controller.abort();
     };
-  }, []);
+  }, [cancelAutomation]);
 
   useEffect(() => {
     const onResize = () => setMetrics(computeLayoutMetrics());
@@ -204,8 +762,9 @@ export function Stage() {
       const data = event.data as { type?: unknown; label?: unknown } | null;
       if (!data || data.type !== 'care-label:sent') return;
       if (!isCareLabel(data.label)) return;
-      cancelSafetyRun();
+      cancelAutomation();
       setSafetyDemo(false);
+      setStitchCallout(null);
       setReceivedLabel(data.label);
       setPayoffVisible(false);
       setHandoff(true);
@@ -214,23 +773,18 @@ export function Stage() {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [cancelSafetyRun]);
+  }, [cancelAutomation]);
 
   useEffect(() => {
     const poll = () => {
-      const iframe = iframeRef.current;
-      if (!iframe) return;
-      let doc: Document | null = null;
-      try {
-        doc = iframe.contentDocument;
-      } catch {
-        return;
-      }
-      if (!doc || !doc.body) return;
+      const ctx = getIframeContext(iframeRef.current);
+      if (!ctx) return;
+      const { doc } = ctx;
 
       if (doc.querySelector('[data-testid="still-screen"], [data-testid="soft-fail-screen"]')) {
         setOwnerScreen('still');
         setHandoff(false);
+        setStitchCallout(null);
         return;
       }
 
@@ -241,6 +795,45 @@ export function Stage() {
       ) {
         setOwnerScreen('stitch');
         setHandoff(false);
+
+        const isPending = Boolean(
+          doc.querySelector('[data-testid="stitch-checking"]') ||
+            doc.querySelector('.care-tag-stage[data-pending="true"]'),
+        );
+        if (isPending) {
+          setStitchCallout(null);
+          return;
+        }
+
+        const rawMove = stripQuotes(doc.querySelector('.care-tag__move')?.textContent ?? '');
+        const rawPhrase = stripQuotes(
+          doc.querySelector('[data-phrase-row="move"]')?.textContent ?? '',
+        );
+        const hasRambleNote = Boolean(doc.querySelector('[data-testid="care-tag-ramble"]'));
+
+        if (rawMove && rawMove.toLowerCase() === DEMO_LABEL.move.toLowerCase()) {
+          setStitchCallout((prev) =>
+            prev &&
+            prev.phrase === SCRIPTED_CALLOUT.phrase &&
+            prev.result === SCRIPTED_CALLOUT.result
+              ? prev
+              : SCRIPTED_CALLOUT,
+          );
+        } else if (rawPhrase && rawMove) {
+          setStitchCallout((prev) =>
+            prev && prev.phrase === rawPhrase && prev.result === rawMove
+              ? prev
+              : { phrase: rawPhrase, result: rawMove },
+          );
+        } else if (hasRambleNote && !isLiveRef.current) {
+          setStitchCallout((prev) =>
+            prev &&
+            prev.phrase === SCRIPTED_CALLOUT.phrase &&
+            prev.result === SCRIPTED_CALLOUT.result
+              ? prev
+              : SCRIPTED_CALLOUT,
+          );
+        }
         return;
       }
 
@@ -251,6 +844,7 @@ export function Stage() {
 
       setOwnerScreen('basket');
       setHandoff(false);
+      setStitchCallout(null);
     };
 
     poll();
@@ -273,138 +867,19 @@ export function Stage() {
   }, []);
 
   const handleIframeLoad = useCallback(() => {
-    const runId = pendingSafetyRunRef.current;
-    if (!runId) return;
+    startPendingRun();
+  }, [startPendingRun]);
 
-    clearSafetyTimers();
-    const startedAt = Date.now();
-
-    const tryInject = () => {
-      if (pendingSafetyRunRef.current !== runId) {
-        clearSafetyTimers();
-        return;
-      }
-
-      const iframe = iframeRef.current;
-      if (!iframe) return;
-      let doc: Document | null = null;
-      let win: (Window & typeof globalThis) | null = null;
-      try {
-        doc = iframe.contentDocument;
-        win = iframe.contentWindow as (Window & typeof globalThis) | null;
-      } catch {
-        return;
-      }
-      if (!doc || !win) return;
-
-      const textarea =
-        doc.querySelector<HTMLTextAreaElement>('[data-testid="ramble-input"]') ??
-        doc.querySelector<HTMLTextAreaElement>('textarea');
-      const stitchBtn =
-        doc.querySelector<HTMLButtonElement>('[data-testid="stitch-btn"]') ??
-        doc.querySelector<HTMLButtonElement>('form button[type="submit"]');
-
-      if (!textarea || !stitchBtn) {
-        if (Date.now() - startedAt > 5000) {
-          pendingSafetyRunRef.current = 0;
-          clearSafetyTimers();
-        }
-        return;
-      }
-
-      pendingSafetyRunRef.current = 0;
-      clearSafetyTimers();
-
-      const proto = win.HTMLTextAreaElement?.prototype;
-      const valueSetter = proto
-        ? Object.getOwnPropertyDescriptor(proto, 'value')?.set
-        : undefined;
-
-      const writeValue = (nextText: string, fireChange: boolean) => {
-        if (valueSetter) {
-          valueSetter.call(textarea, nextText);
-        } else {
-          textarea.value = nextText;
-        }
-        textarea.dispatchEvent(new win.Event('input', { bubbles: true }));
-        if (fireChange) {
-          textarea.dispatchEvent(new win.Event('change', { bubbles: true }));
-        }
-        textarea.scrollTop = textarea.scrollHeight;
-      };
-
-      const scheduleSubmit = () => {
-        const clickTimer = window.setTimeout(() => {
-          if (activeSafetyRunRef.current !== runId || iframeRef.current !== iframe) return;
-          activeSafetyRunRef.current = 0;
-          try {
-            const btn =
-              doc?.querySelector<HTMLButtonElement>('[data-testid="stitch-btn"]') ??
-              doc?.querySelector<HTMLButtonElement>('form button[type="submit"]');
-            btn?.click();
-          } catch {
-            // Ignore if iframe unloaded/navigated during cancellation.
-          }
-        }, 120);
-        safetyTimersRef.current.push(clickTimer);
-      };
-
-      if (prefersReducedMotion()) {
-        writeValue(HEAVY_RAMBLE, true);
-        scheduleSubmit();
-        return;
-      }
-
-      const total = HEAVY_RAMBLE.length;
-      const typeStart = performance.now();
-      let written = 0;
-
-      const stepTyping = (now: number) => {
-        if (activeSafetyRunRef.current !== runId || iframeRef.current !== iframe) {
-          safetyRafRef.current = null;
-          return;
-        }
-        try {
-          if (!textarea.isConnected) {
-            safetyRafRef.current = null;
-            return;
-          }
-          const elapsed = Math.max(0, now - typeStart);
-          const progress = Math.min(1, elapsed / SAFETY_TYPE_DURATION_MS);
-          const targetLen =
-            progress >= 1
-              ? total
-              : Math.min(total, Math.max(SAFETY_TYPE_MIN_STEP, Math.round(progress * total)));
-
-          if (targetLen === total || written === 0 || targetLen - written >= SAFETY_TYPE_MIN_STEP) {
-            written = targetLen;
-            writeValue(HEAVY_RAMBLE.slice(0, written), written === total);
-          }
-
-          if (written < total) {
-            safetyRafRef.current = window.requestAnimationFrame(stepTyping);
-          } else {
-            safetyRafRef.current = null;
-            scheduleSubmit();
-          }
-        } catch {
-          safetyRafRef.current = null;
-        }
-      };
-
-      safetyRafRef.current = window.requestAnimationFrame(stepTyping);
-    };
-
-    tryInject();
-    if (pendingSafetyRunRef.current === runId) {
-      const intervalId = window.setInterval(tryInject, 50);
-      safetyTimersRef.current.push(intervalId);
+  function resetStage(armRunKind: RunKind | null = null) {
+    cancelAutomation();
+    if (armRunKind) {
+      const nextRunId = ++runSeqRef.current;
+      pendingRunRef.current = { id: nextRunId, kind: armRunKind };
+      activeRunIdRef.current = nextRunId;
+      activeRunKindRef.current = armRunKind;
     }
-  }, [clearSafetyTimers]);
-
-  function resetStage() {
-    cancelSafetyRun();
-    setSafetyDemo(false);
+    setSafetyDemo(armRunKind === 'safety');
+    setStitchCallout(null);
     setReceivedLabel(null);
     setSendCount(0);
     setThreadRunning(false);
@@ -415,7 +890,7 @@ export function Stage() {
   }
 
   function handleReplay() {
-    resetStage();
+    resetStage('autoplay');
   }
 
   function handleToggleMode() {
@@ -429,22 +904,11 @@ export function Stage() {
     }
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     setIsLive(nextLive);
-    resetStage();
+    resetStage(null);
   }
 
   function handleSafetyGate() {
-    cancelSafetyRun();
-    const nextRunId = ++safetyRunSeqRef.current;
-    pendingSafetyRunRef.current = nextRunId;
-    activeSafetyRunRef.current = nextRunId;
-    setSafetyDemo(true);
-    setReceivedLabel(null);
-    setSendCount(0);
-    setThreadRunning(false);
-    setPayoffVisible(false);
-    setOwnerScreen('basket');
-    setHandoff(false);
-    setIframeKey((k) => k + 1);
+    resetStage('safety');
   }
 
   const leftIframeSrc =
@@ -724,7 +1188,7 @@ export function Stage() {
       </div>
 
       <div
-        className="stage-headline"
+        className={focusState === 'stitch' ? 'stage-headline stage-headline--stitch' : 'stage-headline'}
         style={headlineStyle}
         data-testid="stage-headline"
         data-visible="true"
@@ -732,6 +1196,41 @@ export function Stage() {
         <h1 key={storyHeadline} className="stage-headline-text">
           {storyHeadline}
         </h1>
+        {!isSafety && !handoff && focusState === 'stitch' && stitchCallout && (
+          <div
+            className="stage-callout"
+            data-testid="stage-callout"
+            aria-label={`${stitchCallout.phrase} becomes ${stitchCallout.result}`}
+          >
+            <p className="stage-callout-source" data-testid="stage-callout-source">
+              &ldquo;{stitchCallout.phrase}&rdquo;
+            </p>
+            <svg
+              className="stage-callout-stitch"
+              width="16"
+              height="36"
+              viewBox="0 0 16 36"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="4" r="3" fill="#B33024" />
+              <line
+                x1="8"
+                y1="8"
+                x2="8"
+                y2="28"
+                stroke="#B33024"
+                strokeWidth="2.5"
+                strokeDasharray="5 4"
+                strokeLinecap="round"
+              />
+              <circle cx="8" cy="32" r="3" fill="#B33024" />
+            </svg>
+            <p className="stage-callout-result" data-testid="stage-callout-result">
+              {stitchCallout.result}
+            </p>
+          </div>
+        )}
       </div>
 
       <div
