@@ -30,3 +30,4 @@
 - Deploy · 23:18 · milestone R4+R5 live: main@0c0d0bc (live stitch OK). R5 Z merged: privacy line, Preview my tag, no replay on back, empty rows hidden, footer clearance, even help rows.
 - R5 eval · 23:18 · slides thread pinged; R5 judges + Sol + Astra running on localhost:8787 (dist rebuilt from 0c0d0bc).
 - HB · 23:18 · R5 judges + Sol + Astra running; live healthy. No new round.
+- R6 · 23:22 · Sol R5 7.6. Launched R6 S1 (continuous stitch: inline checking, faster sew, phrase→row highlight threads) + S2 (Stage left-margin headline, safety-gate framing, handoff pulse, 60px safe area). Astra + judges pending → S3.
