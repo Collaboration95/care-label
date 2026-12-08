@@ -23,3 +23,9 @@
 - Palette from the audited wireframe: thread red `#B33024`, ink `#2B2620`, cotton `#FFFDF7`, olive sunbird greens, bamboo `#CBB585`.
 - No gradients, glass, emoji or filler copy. ≤6 words of UI copy per screen.
 - Peggy is lively on every screen except safety, where she is Still (grey, wings folded, no puns).
+
+## D4 · Local-first loop (user directive, Tue night)
+- Audits (Sol/Astra), Neon judges, screenshots and fixes run against the local dev/preview port (`npm run dev` on 5184 or `npm run build && npm start`), with local screenshots.
+- Deploy only at milestones: every 2–3 green rounds, plus once ~06:30 before media. Only via `deploy/deploy.sh` (shared host).
+- After the final build: one UAT pass on the live URL (full flow, safety sheet, live AI, phone + desktop), logged in docs/LOOP.md.
+- Media from local or live, whichever is crisper, matching the final build.

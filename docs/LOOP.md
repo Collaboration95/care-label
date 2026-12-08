@@ -11,3 +11,4 @@
 - Ops · 21:44 Tue · yih-care-label is now a SHARED host (care-label, plus-one, hi-lite) owned by the consolidation session. URL: https://care-label.54-251-104-130.sslip.io. Deploy ONLY with deploy/deploy.sh (never bootstrap/ship/set-key).
 - R2 · 21:48 Tue · AI slice merged: stitch keeps owner's words (no invented '3 days'), friend-voiced ask, live mode fails closed; tests 71/71 offline. Deployed main@32f4629 via deploy.sh.
 - R2 · 21:54 Tue · Flow fixes merged (help sheet focus trap, fail-closed screen, edit panel + loop-in consent, owner preview → Jie Wen chat, Ask Kai move card, A6 print, per-tag delete). shots 15/15, 0 errors. Deployed main@61d27db. Waiting on Tag-fix.
+- Process · 21:54 Tue · switched to local-first loop (D4): audits on localhost, deploy only at milestones + ~06:30, final live UAT.
