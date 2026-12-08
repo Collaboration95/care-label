@@ -49,6 +49,7 @@ const COMMON_CAP_WORDS = new Set([
   'lah', 'leh', 'lor', 'sia', 'sian', 'jio', 'makan', 'kopi', 'teh', 'bro', 'sis',
   // Food, drink, brands and places teens name (not people)
   'milo', 'koi', 'liho', 'chagee', 'gongcha', 'gong', 'cha', 'playmade', 'boba', 'matcha',
+  'koufu', 'foodfare', 'mixue', 'heytea', 'tealive', 'sharetea', 'fairprice', 'ntuc', 'cheers', '7-eleven',
   'yakun', 'toastbox', 'kopitiam', 'starbucks', 'mcdonalds', 'jollibee', 'popeyes', 'subway',
   'mala', 'prata', 'nasi', 'lemak', 'laksa', 'bandung', 'ribena', 'yakult', 'pokka', 'oreo',
   'roblox', 'valorant', 'minecraft', 'genshin', 'pokemon', 'nintendo', 'switch', 'xbox', 'ps5',
