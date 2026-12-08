@@ -598,6 +598,9 @@ export default function App() {
             onEditDone={(edited) => {
               const r = screenLabel(edited);
               if (r.level === 'clear' || r.level === 'ambiguous') {
+                // "You could ask" isn't shown on the Stitch tag, so a risky ask would sit there unseen.
+                const askRisk = screenText(edited.ask ?? '').level;
+                if (askRisk === 'clear' || askRisk === 'ambiguous') setLabel({ ...edited, ask: '' });
                 setStillReturnScreen('stitch');
                 setStillMode('risk');
               }
