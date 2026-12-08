@@ -8,3 +8,4 @@
 - HB · 21:37 Tue · 4 delegates running (Sol, Astra audits; Stage; API hardening); live site healthy; no new round.
 - R2 · 21:39 Tue · audits in (Sol 6.5, Astra 6); launched Flow-fix + Tag-fix (footer legibility, visible ramble→tag threads, owner/friend clarity, fail-closed, help-sheet focus). Stage + API hardening still running.
 - Ops · 21:42 Tue · instance stopped answering; rebooted yih-care-label (own resource only) → new public IP. LIVE now https://54-251-104-130.sslip.io (set-key writes ALLOWED_ORIGINS for the current domain). Stage view merged.
+- Ops · 21:44 Tue · yih-care-label is now a SHARED host (care-label, plus-one, hi-lite) owned by the consolidation session. URL: https://care-label.54-251-104-130.sslip.io. Deploy ONLY with deploy/deploy.sh (never bootstrap/ship/set-key).
