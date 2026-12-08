@@ -47,3 +47,4 @@
 - 23:52 · R7 eval recorded: panel 7.98 (+0.41), PS 8.9, Sol 7.8, Astra 8.1. R8 C steered: deterministic risk skips Stitch.
 - 23:58 · R8 C merged (name carry-through, "Share image"/"Download tag" + "More ways to share", View as Jie Wen primary in demo, Basket AI line, deterministic risk → still screen with no Stitch frame). Build, safety 71/71, shots 15/15, scan clean. R8 A, R8 B running.
 - 23:58 · R8 D launched (Move card "I checked in" local stamp + clothesline mark, "Make your own tag"). R8 A, R8 B running.
+- 23:58 · heartbeat · 3 delegates running (R8 A, R8 B, R8 D) · live health {"live":true} · no new round.
