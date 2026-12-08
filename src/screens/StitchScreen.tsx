@@ -447,7 +447,7 @@ export function StitchScreen({
                 <input
                   id="edit-owner"
                   type="text"
-                  maxLength={24}
+                  maxLength={20}
                   value={label.owner}
                   placeholder="Me"
                   onChange={(e) => onChange({ ...label, owner: e.target.value })}
