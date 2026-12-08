@@ -1,9 +1,20 @@
-// STUB — owned by the AI slice. Deterministic, runs before any LLM call and on every edited draft.
-import type { SafetyResult } from './types';
+// Deterministic safety classifier. Runs before any LLM call and on every generated or edited draft.
+// Implementation shared with server/safety.mjs so client and server rules stay identical.
+import type { CareLabel, SafetyResult } from './types';
+import {
+  screen as rawScreen,
+  screenMany as rawScreenMany,
+  labelFields as rawLabelFields,
+} from '../server/safety.mjs';
 
 export function screen(text: string): SafetyResult {
-  const t = text.toLowerCase();
-  if (/kill myself|suicide|end it all|hurt myself|self harm/.test(t)) return { level: 'clear' };
-  if (/want to die|so done|can't do this anymore/.test(t)) return { level: 'ambiguous' };
-  return { level: 'none' };
+  return rawScreen(text);
+}
+
+export function screenMany(texts: Array<string | undefined | null>): SafetyResult {
+  return rawScreenMany(texts);
+}
+
+export function screenLabel(label: CareLabel): SafetyResult {
+  return rawScreenMany(rawLabelFields(label));
 }
