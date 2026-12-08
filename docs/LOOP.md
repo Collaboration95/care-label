@@ -3,3 +3,4 @@
 - R0 · 21:45 Tue · keys OK (OpenAI, ElevenLabs) · heartbeat on (20 min) · platform = PWA + Stage (D1) · round 1 launched.
 - R1 · 21:50 Tue · launched 5 slices: Flow, Tag (stitch wow), AI+safety+server, Ops (Lightsail+secret scan) on Neon; Peggy art on Opus.
 - Ops · 21:30 Tue · Lightsail yih-care-label (micro_3_0) running at 18.143.177.0; static IP quota full so using instance IP + sslip.io; bootstrapping.
+- Deploy · 22:00 Tue · LIVE https://18-143-177-0.sslip.io (Caddy + Let's Encrypt via sslip.io), /api/health live:true.
