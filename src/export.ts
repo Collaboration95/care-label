@@ -1,9 +1,8 @@
 import { washIconSvgInner } from './art/WashIcon';
-import { formatLoopIn } from './components/CareTag';
+import { formatHeaderTitle, formatLoopIn, splitFooter } from './components/CareTag';
 import type { CareLabel, CareSymbol } from './types';
-import { FINE_PRINT, FOOTER, LOYALTY, SYMBOL_NAMES } from './types';
+import { CHECK_IN, FINE_PRINT, FOOTER, LOYALTY, SYMBOL_NAMES } from './types';
 
-const ALL_SYMBOLS: CareSymbol[] = ['listen', 'sort', 'distract'];
 const FONT_STACK = "'Fredoka', 'SF Pro Rounded', ui-rounded, system-ui, -apple-system, sans-serif";
 
 function escapeXml(text: string): string {
@@ -16,15 +15,15 @@ function escapeXml(text: string): string {
 }
 
 /**
- * Estimates character width slightly conservatively for Fredoka so wrapped lines
+ * Estimates character width slightly conservatively so wrapped lines
  * never clip past the cotton tag's inner red stitch border.
  */
 function charWidthUnits(ch: string): number {
-  if (ch === ' ') return 0.34;
-  if (/[ilI1.,;:'"|!()[\]]/.test(ch)) return 0.32;
-  if (/[MWmw@#%&]/.test(ch)) return 0.86;
-  if (/[A-Z]/.test(ch)) return 0.68;
-  return 0.56;
+  if (ch === ' ') return 0.32;
+  if (/[ilI1.,;:'"|!()[\]]/.test(ch)) return 0.3;
+  if (/[MWmw@#%&]/.test(ch)) return 0.84;
+  if (/[A-Z]/.test(ch)) return 0.66;
+  return 0.54;
 }
 
 function measureApproxPx(text: string, fontSize: number): number {
@@ -95,102 +94,102 @@ function renderTextLines(
 
 /**
  * Builds a standalone 1080px-wide SVG string of the finished cotton care tag.
- * Always includes FINE_PRINT and FOOTER sized to remain readable in chat previews.
+ * Always includes CHECK_IN, FINE_PRINT, and a 2-line FOOTER sized so the 995 line
+ * stays crisp and readable even when previewed ~260px wide in chat.
  */
 export function tagSvgString(label: CareLabel): string {
   const W = 1080;
-  const padX = 52;
+  const padX = 44;
   const cardX = padX;
   const cardY = 82;
-  const cardW = W - padX * 2; // 976
-  const innerPadX = 62;
-  const contentX = cardX + innerPadX; // 114
-  const contentW = cardW - innerPadX * 2; // 852
+  const cardW = W - padX * 2; // 992
+  const innerPadX = 56;
+  const contentX = cardX + innerPadX; // 100
+  const contentW = cardW - innerPadX * 2; // 880
 
-  const ownerDisplay = (label.owner.trim() || 'Me').toUpperCase();
-  const mineSet = new Set(label.mine);
-  const loopInText = formatLoopIn(label.loopIn);
+  const headerText = formatHeaderTitle(label.owner);
+  const chosenSymbols: CareSymbol[] = label.mine.length > 0 ? label.mine : ['listen'];
+  const showLoopIn = label.loopIn.kind !== 'none' && label.shareLoopIn === true;
+  const loopInText = showLoopIn ? formatLoopIn(label.loopIn) : null;
+  const [footerLead, footerUrgent] = splitFooter(FOOTER);
 
   // Pre-wrap every text block so we can compute the exact card height cleanly
-  const moveFontSize = 52;
-  const moveLineH = 66;
+  const moveFontSize = 60;
+  const moveLineH = 74;
   const moveLines = wrapText(`\u201C${label.move.trim()}\u201D`, contentW, moveFontSize);
 
   const bodyFontSize = 42;
-  const bodyLineH = 55;
+  const bodyLineH = 54;
   const jioLines = wrapText(label.jio.trim(), contentW, bodyFontSize);
   const dontLines = wrapText(label.dont.trim(), contentW, bodyFontSize);
 
-  const fineFontSize = 33;
-  const fineLineH = 44;
-  const fineLines = wrapText(FINE_PRINT, contentW, fineFontSize);
+  const checkInFontSize = 34;
+  const checkInLineH = 44;
+  const checkInLines = wrapText(CHECK_IN, contentW - 12, checkInFontSize);
 
-  const footerFontSize = 38;
-  const footerLineH = 50;
-  const footerLines = wrapText(FOOTER, contentW - 12, footerFontSize);
+  const fineFontSize = 31;
+  const fineLineH = 40;
+  const fineLines = wrapText(FINE_PRINT, contentW - 12, fineFontSize);
+
+  const footerLeadFontSize = 40;
+  const footerLeadLineH = 52;
+  const footerLeadLines =
+    measureApproxPx(footerLead, footerLeadFontSize) <= contentW
+      ? [footerLead]
+      : wrapText(footerLead, contentW, footerLeadFontSize);
+
+  const footerUrgentFontSize = 48;
+  const footerUrgentLineH = 58;
+  const footerUrgentLines = footerUrgent
+    ? wrapText(footerUrgent, contentW, footerUrgentFontSize)
+    : [];
 
   // Lay out sections top-to-bottom
   const sections: string[] = [];
-  let y = cardY + 76;
+  let y = cardY + 78;
 
-  // 1. Header: CARE LABEL · OWNER + optional "your words" pill
-  const headerText = `CARE LABEL \u00B7 ${ownerDisplay}`;
+  // 1. Header: "{OWNER}'S CARE LABEL" (or "MY CARE LABEL")
   sections.push(
-    `<text x="${contentX}" y="${y + 24}" font-family="${FONT_STACK}" font-size="33" font-weight="700" letter-spacing="3" fill="#5D554B">${escapeXml(headerText)}</text>`,
+    `<text x="${contentX}" y="${y + 22}" font-family="${FONT_STACK}" font-size="34" font-weight="700" letter-spacing="3.2" fill="#5D554B">${escapeXml(headerText)}</text>`,
   );
+  y += 58;
 
-  if (label.source === 'ramble') {
-    const pillW = 210;
-    const pillH = 52;
-    const pillX = contentX + contentW - pillW;
-    const pillY = y - 14;
-    sections.push(
-      `<rect x="${pillX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="26" fill="#FCECE9" stroke="#B33024" stroke-width="4" />`,
-      `<text x="${pillX + pillW / 2}" y="${pillY + 36}" text-anchor="middle" font-family="${FONT_STACK}" font-size="30" font-weight="700" fill="#B33024">your words</text>`,
-    );
-  }
+  // 2. Chosen wash symbol(s): ONE compact row of ONLY the chosen symbols
+  const chipH = 92;
+  const chipGap = 22;
+  const iconBox = 56;
+  const iconScale = iconBox / 36;
+  const chipFontSize = 36;
+  let chipX = contentX;
 
-  y += 66;
+  for (const sym of chosenSymbols) {
+    const labelText = SYMBOL_NAMES[sym];
+    const textW = Math.ceil(measureApproxPx(labelText, chipFontSize));
+    const chipW = Math.min(contentW, 24 + iconBox + 18 + textW + 28);
 
-  // 2. Wash symbols grid (3 equal tiles)
-  const tileGap = 24;
-  const tileW = (contentW - tileGap * 2) / 3; // 268
-  const tileH = 246;
-
-  ALL_SYMBOLS.forEach((sym, idx) => {
-    const tx = contentX + idx * (tileW + tileGap);
-    const ty = y;
-    const isMine = mineSet.has(sym);
-    const tileFill = isMine ? '#FCECE9' : '#F6F2E8';
-    const tileStroke = isMine ? '#B33024' : '#D6CEBE';
-    const tileStrokeW = isMine ? 5 : 4;
-    const fg = isMine ? '#B33024' : '#665E53';
-
-    sections.push(
-      `<rect x="${tx.toFixed(1)}" y="${ty}" width="${tileW.toFixed(1)}" height="${tileH}" rx="34" fill="${tileFill}" stroke="${tileStroke}" stroke-width="${tileStrokeW}" />`,
-    );
-
-    if (isMine) {
-      sections.push(
-        `<circle cx="${(tx + tileW - 26).toFixed(1)}" cy="${ty + 26}" r="11" fill="#B33024" />`,
-      );
+    if (chipX > contentX && chipX + chipW > contentX + contentW) {
+      chipX = contentX;
+      y += chipH + 16;
     }
 
-    // Center the 36x36 WashIcon scaled to 114x114
-    const iconBox = 114;
-    const scale = iconBox / 36;
-    const ix = tx + (tileW - iconBox) / 2;
-    const iy = ty + 36;
     sections.push(
-      `<g transform="translate(${ix.toFixed(1)} ${iy.toFixed(1)}) scale(${scale.toFixed(4)})" color="${fg}" stroke="${fg}" fill="none" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${washIconSvgInner(sym)}</g>`,
+      `<rect x="${chipX.toFixed(1)}" y="${y}" width="${chipW.toFixed(1)}" height="${chipH}" rx="26" fill="#FCECE9" stroke="#B33024" stroke-width="5" />`,
+    );
+
+    const ix = chipX + 22;
+    const iy = y + (chipH - iconBox) / 2;
+    sections.push(
+      `<g transform="translate(${ix.toFixed(1)} ${iy.toFixed(1)}) scale(${iconScale.toFixed(4)})" color="#B33024" stroke="#B33024" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${washIconSvgInner(sym)}</g>`,
     );
 
     sections.push(
-      `<text x="${(tx + tileW / 2).toFixed(1)}" y="${ty + 206}" text-anchor="middle" font-family="${FONT_STACK}" font-size="31" font-weight="700" fill="${fg}">${escapeXml(SYMBOL_NAMES[sym])}</text>`,
+      `<text x="${(ix + iconBox + 16).toFixed(1)}" y="${y + 59}" font-family="${FONT_STACK}" font-size="${chipFontSize}" font-weight="700" fill="#B33024">${escapeXml(labelText)}</text>`,
     );
-  });
 
-  y += tileH + 40;
+    chipX += chipW + chipGap;
+  }
+
+  y += chipH + 40;
 
   const pushDivider = (atY: number) => {
     sections.push(
@@ -200,7 +199,7 @@ export function tagSvgString(label: CareLabel): string {
 
   // 3. The Move (big, bold, in quotes)
   pushDivider(y);
-  y += 66;
+  y += 74;
   sections.push(
     renderTextLines(
       moveLines,
@@ -210,7 +209,7 @@ export function tagSvgString(label: CareLabel): string {
       `font-family="${FONT_STACK}" font-size="${moveFontSize}" font-weight="700" fill="#2B2620"`,
     ),
   );
-  y += (moveLines.length - 1) * moveLineH + 48;
+  y += (moveLines.length - 1) * moveLineH + 52;
 
   // 4. KEEP JIO-ING ME
   pushDivider(y);
@@ -248,7 +247,7 @@ export function tagSvgString(label: CareLabel): string {
   );
   y += (dontLines.length - 1) * bodyLineH + 44;
 
-  // 6. Optional WHO I'D WANT LOOPED IN
+  // 6. Optional WHO I'D WANT LOOPED IN (only when loopIn.kind !== 'none' && shareLoopIn === true)
   if (loopInText) {
     pushDivider(y);
     y += 50;
@@ -281,33 +280,61 @@ export function tagSvgString(label: CareLabel): string {
     y += 38;
   }
 
-  // 7. Footer: FINE_PRINT + FOOTER (large & readable when shrunk in chat)
+  // 7. Footer: CHECK_IN + FINE_PRINT + 2-line FOOTER (40px lead + 48px bold 995 line)
   pushDivider(y);
-  y += 56;
+  y += 54;
   const centerX = W / 2;
+
+  sections.push(
+    renderTextLines(
+      checkInLines,
+      centerX,
+      y,
+      checkInLineH,
+      `text-anchor="middle" font-family="${FONT_STACK}" font-size="${checkInFontSize}" font-weight="500" fill="#5D554B"`,
+    ),
+  );
+  y += (checkInLines.length - 1) * checkInLineH + 46;
+
   sections.push(
     renderTextLines(
       fineLines,
       centerX,
       y,
       fineLineH,
-      `text-anchor="middle" font-family="${FONT_STACK}" font-size="${fineFontSize}" font-weight="600" fill="#5D554B"`,
+      `text-anchor="middle" font-family="${FONT_STACK}" font-size="${fineFontSize}" font-weight="500" fill="#5D554B"`,
     ),
   );
-  y += fineLines.length * fineLineH + 14;
+  y += (fineLines.length - 1) * fineLineH + 54;
+
   sections.push(
     renderTextLines(
-      footerLines,
+      footerLeadLines,
       centerX,
       y,
-      footerLineH,
-      `text-anchor="middle" font-family="${FONT_STACK}" font-size="${footerFontSize}" font-weight="700" fill="#2B2620"`,
+      footerLeadLineH,
+      `text-anchor="middle" font-family="${FONT_STACK}" font-size="${footerLeadFontSize}" font-weight="600" fill="#2B2620"`,
     ),
   );
-  y += (footerLines.length - 1) * footerLineH + 64;
+  y += (footerLeadLines.length - 1) * footerLeadLineH + 58;
+
+  if (footerUrgentLines.length > 0) {
+    sections.push(
+      renderTextLines(
+        footerUrgentLines,
+        centerX,
+        y,
+        footerUrgentLineH,
+        `text-anchor="middle" font-family="${FONT_STACK}" font-size="${footerUrgentFontSize}" font-weight="700" fill="#2B2620"`,
+      ),
+    );
+    y += (footerUrgentLines.length - 1) * footerUrgentLineH + 64;
+  } else {
+    y += 16;
+  }
 
   const cardH = y - cardY;
-  const H = cardY + cardH + 64;
+  const H = cardY + cardH + 60;
 
   // Sewn hanger loop centered at top of tag
   const loopW = 188;
