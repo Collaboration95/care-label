@@ -19,7 +19,7 @@ Source build: final `main` after the ~06:30 deploy. Capture from `http://localho
 ## (a) Product demo · `media/care-label-demo.mp4` · ~38 s
 | # | Time | Source | On screen | Text | Audio |
 |---|---|---|---|---|---|
-| 1 | 0:00–0:03 | Card | Peggy, red stitch | Care Label | Music in |
+| 1 | 0:00–0:03 | Card | Peggy, red stitch | Care Label + "Dramatised demo" | Music in |
 | 2 | 0:03–0:20 | `/?stage=1` → Replay | Basket → stitch + callout → preview → handoff → chat → "See you at lunch." (hold 2 s) | Stage UI | Music |
 | 3 | 0:20–0:23 | Card | Red stitch divider | On a heavy day | Music out |
 | 4 | 0:23–0:33 | Stage → Safety gate | Rough-day typing → still screen, 995 / SOS 1767 / mindline 1771 | Stage UI | Silence |
@@ -30,7 +30,7 @@ Static frame: cream canvas, phone left at a fixed size, step pill `01/09` + call
 
 | # | Time | Action (`/?demo=1&clean=1`) | Callout |
 |---|---|---|---|
-| 1 | 0:00–0:05 | Basket | Start on a calm day. |
+| 1 | 0:00–0:05 | Basket | Tell friends what helps, on a calm day. |
 | 2 | 0:05–0:11 | Play example | Ramble in your own words. |
 | 3 | 0:11–0:19 | Stitch | Peggy stitches it into a tag. |
 | 4 | 0:19–0:26 | Edit → Done | Change any line first. |
@@ -39,7 +39,7 @@ Static frame: cream canvas, phone left at a fixed size, step pill `01/09` + call
 | 7 | 0:40–0:46 | Save Kai's tag | Saved on the Clothesline. |
 | 8 | 0:46–0:53 | Open Kai → Move card | One line she can send. |
 | 9 | 0:53–0:59 | I checked in | Check-ins stay on the phone. |
-| 10 | 0:59–1:06 | `&fail=1` → Stitch → Preview my tag | If a check fails, nothing is shared. (silence) |
+| 10 | 0:59–1:06 | `&fail=1` → Stitch → Preview my tag | Pill "Safety check": "A separate example." → "If a check fails, nothing is shared." (silence) |
 
 ## (d) Presentation · `media/care-label-presentation.mp4` · ≤ 5:00
-Deck `media/deck.pdf` pages 1–12 (owned by the slides thread; final export 09:30, compose after it). Voiceover: ElevenLabs, reading `pitch/script.txt` with "[team]" → "the Care Label team". Clip (a) shot 2 on deck p.5–6, shot 4 on p.7. Per-page timing follows the voiceover length of each script block; target the stitch on screen at ~1:00.
+Deck `media/deck.pdf` pages 1–12 (owned by the slides thread; final export 09:30, compose after it). Voiceover: ElevenLabs, reading `pitch/script.txt` with "[team]" → "the Care Label team". Clip (a) shot 2 opens deck p.5 and p.6 (clip first, then the slide, so the slide doesn't spoil the reveal); shot 4 on p.7 after the slide. Per-page timing follows the voiceover length of each script block; target the stitch on screen at ~1:00.
