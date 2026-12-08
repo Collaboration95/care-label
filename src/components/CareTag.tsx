@@ -56,6 +56,18 @@ interface ThreadGeom {
   ex: number;
   ey: number;
   delaySec: number;
+  dashOffset: number;
+}
+
+const THREAD_DASH_ON = 5.5;
+const THREAD_DASH_OFF = 6.5;
+const THREAD_DASH_PERIOD = THREAD_DASH_ON + THREAD_DASH_OFF;
+
+function measureSvgPathLength(d: string): number {
+  if (typeof document === 'undefined') return 0;
+  const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  pathEl.setAttribute('d', d);
+  return pathEl.getTotalLength();
 }
 
 function getOffsetRelativeTo(el: HTMLElement, ancestor: HTMLElement): BoxRect {
@@ -65,7 +77,12 @@ function getOffsetRelativeTo(el: HTMLElement, ancestor: HTMLElement): BoxRect {
   while (cur && cur !== ancestor) {
     x += cur.offsetLeft;
     y += cur.offsetTop;
-    cur = cur.offsetParent as HTMLElement | null;
+    const parent = cur.offsetParent as HTMLElement | null;
+    if (parent && parent !== ancestor) {
+      x += parent.clientLeft;
+      y += parent.clientTop;
+    }
+    cur = parent;
   }
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
@@ -209,36 +226,60 @@ export function CareTag({
         if (sw > 0 && sh > 0) {
           setStageDims((prev) => (prev.w === sw && prev.h === sh ? prev : { w: sw, h: sh }));
           const note = getOffsetRelativeTo(noteEl, stageEl);
+          const card = getOffsetRelativeTo(cardEl, stageEl);
           const move = getOffsetRelativeTo(moveEl, stageEl);
           const jio = getOffsetRelativeTo(jioEl, stageEl);
           const dont = getOffsetRelativeTo(dontEl, stageEl);
 
-          const sy = note.y + note.h - 2;
-          const leftTrack = Math.max(10, move.x - 7);
-          const rightTrack = Math.min(sw - 10, jio.x + jio.w + 7);
+          // Route all threads down the tag's left gutter (outside the text column and clear of the inner stitch border),
+          // then turn with a short horizontal hook into the start of each row so no thread crosses chips or text.
+          const textLeft = move.x;
+          const gutterX = Math.max(card.x + 11.5, textLeft - 7);
+          const hookEndX = Math.max(gutterX + 4.5, textLeft - 2);
+          const hookRadius = Math.max(3, Math.min(4.5, hookEndX - gutterX - 1));
+          const entryEndY = Math.max(note.y + note.h + 8, card.y - 2);
 
-          // Thread 1 (Move): starts left-center of note, gentle S-curve to start of Move quote
-          const t1sx = note.x + note.w * 0.34;
-          const t1ex = move.x + 6;
-          const t1ey = move.y + 22;
-          const t1d = `M ${t1sx.toFixed(1)} ${sy.toFixed(1)} C ${(t1sx - 24).toFixed(1)} ${(sy + (t1ey - sy) * 0.36).toFixed(1)}, ${leftTrack.toFixed(1)} ${(t1ey - (t1ey - sy) * 0.34).toFixed(1)}, ${t1ex.toFixed(1)} ${t1ey.toFixed(1)}`;
+          // Account for the ramble note's -1deg tilt so start dots sit cleanly on its bottom dashed edge
+          const noteCenterX = note.x + note.w / 2;
+          const tiltSlope = Math.tan(Math.PI / 180);
+          const noteBottomY = (sx: number) => note.y + note.h - 1.5 + (noteCenterX - sx) * tiltSlope;
 
-          // Thread 2 (Jio): starts right side of note, sweeps cleanly down right seam into Keep jio-ing me
-          const t2sx = note.x + note.w * 0.76;
-          const t2ex = jio.x + jio.w - 6;
-          const t2ey = jio.y + 20;
-          const t2d = `M ${t2sx.toFixed(1)} ${sy.toFixed(1)} C ${rightTrack.toFixed(1)} ${(sy + (t2ey - sy) * 0.22).toFixed(1)}, ${rightTrack.toFixed(1)} ${(t2ey - (t2ey - sy) * 0.2).toFixed(1)}, ${t2ex.toFixed(1)} ${t2ey.toFixed(1)}`;
+          // Keep all 3 note-edge anchor points left of the top hanger loop
+          const maxStartX = Math.max(note.x + 48, sw / 2 - 48);
+          const sx1 = Math.min(note.x + 24, maxStartX - 56);
+          const sx2 = Math.min(note.x + 54, maxStartX - 28);
+          const sx3 = Math.min(note.x + 84, maxStartX);
 
-          // Thread 3 (Don't): starts left side of note, sweeps cleanly down left seam into Please don't
-          const t3sx = note.x + note.w * 0.14;
-          const t3ex = dont.x + 6;
-          const t3ey = dont.y + 20;
-          const t3d = `M ${t3sx.toFixed(1)} ${sy.toFixed(1)} C ${leftTrack.toFixed(1)} ${(sy + (t3ey - sy) * 0.24).toFixed(1)}, ${leftTrack.toFixed(1)} ${(t3ey - (t3ey - sy) * 0.2).toFixed(1)}, ${t3ex.toFixed(1)} ${t3ey.toFixed(1)}`;
+          const buildGutterThread = (
+            id: ThreadGeom['id'],
+            sx: number,
+            ey: number,
+            delaySec: number,
+          ): ThreadGeom => {
+            const sy = noteBottomY(sx);
+            const dy = Math.max(8, entryEndY - sy);
+            const cp1y = sy + dy * 0.56;
+            const cp2y = sy + dy * 0.34;
+            const entryD = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${cp1y.toFixed(1)}, ${gutterX.toFixed(1)} ${cp2y.toFixed(1)}, ${gutterX.toFixed(1)} ${entryEndY.toFixed(1)}`;
+            const entryLen = measureSvgPathLength(entryD);
+            const dashOffset = (THREAD_DASH_PERIOD - (entryLen % THREAD_DASH_PERIOD)) % THREAD_DASH_PERIOD;
+
+            const cornerY = Math.max(entryEndY + 2, ey - hookRadius);
+            const hookStartX = Math.min(hookEndX, gutterX + hookRadius);
+            const d = [
+              entryD,
+              `V ${cornerY.toFixed(1)}`,
+              `Q ${gutterX.toFixed(1)} ${ey.toFixed(1)} ${hookStartX.toFixed(1)} ${ey.toFixed(1)}`,
+              `H ${hookEndX.toFixed(1)}`,
+            ].join(' ');
+
+            return { id, d, sx, sy, ex: hookEndX, ey, delaySec, dashOffset };
+          };
 
           setThreads([
-            { id: 'move', d: t1d, sx: t1sx, sy, ex: t1ex, ey: t1ey, delaySec: 1.45 },
-            { id: 'jio', d: t2d, sx: t2sx, sy, ex: t2ex, ey: t2ey, delaySec: 2.05 },
-            { id: 'dont', d: t3d, sx: t3sx, sy, ex: t3ex, ey: t3ey, delaySec: 2.65 },
+            buildGutterThread('move', sx1, move.y + 23, 1.45),
+            buildGutterThread('jio', sx2, jio.y + 22, 2.05),
+            buildGutterThread('dont', sx3, dont.y + 22, 2.65),
           ]);
         }
       } else {
@@ -294,7 +335,7 @@ export function CareTag({
   const isFullStitch = stitching && size === 'full' && !isQuickMode && !reduced && !done;
   const isQuickAnim = stitching && size === 'full' && isQuickMode && !reduced && !done;
 
-  const inset = size === 'mini' ? 5 : size === 'chat' ? 6 : 7;
+  const inset = size === 'mini' ? 5 : 6;
   const innerRadius = size === 'mini' ? 8 : size === 'chat' ? 10 : 12;
   const dashArray = size === 'mini' ? '4.5 4' : size === 'chat' ? '5 4.5' : '6 5';
   const stitchStroke = size === 'mini' ? 1.3 : size === 'chat' ? 1.45 : 1.75;
@@ -377,7 +418,7 @@ export function CareTag({
                     fill="none"
                     stroke="#FFFFFF"
                     strokeWidth={10}
-                    strokeLinecap="round"
+                    strokeLinecap="butt"
                   />
                 </mask>
               </defs>
@@ -500,28 +541,33 @@ export function CareTag({
                   pathLength={1000}
                   fill="none"
                   stroke="#FFFFFF"
-                  strokeWidth={14}
-                  strokeLinecap="round"
+                  strokeWidth={12}
+                  strokeLinecap="butt"
                 />
               </mask>
             ))}
           </defs>
           {threads.map((t) => (
-            <g key={t.id} className="care-tag__thread-group">
+            <g
+              key={t.id}
+              className="care-tag__thread-group"
+              style={{ '--thread-delay': `${t.delaySec}s` } as CSSProperties}
+            >
               <circle
                 className="care-tag__thread-dot"
                 style={{ '--dot-delay': `${t.delaySec}s` } as CSSProperties}
                 cx={t.sx}
                 cy={t.sy}
-                r={4}
+                r={2.8}
                 fill="#B33024"
               />
               <path
                 d={t.d}
                 fill="none"
                 stroke="#B33024"
-                strokeWidth={4}
-                strokeDasharray="8 6"
+                strokeWidth={3}
+                strokeDasharray={`${THREAD_DASH_ON} ${THREAD_DASH_OFF}`}
+                strokeDashoffset={t.dashOffset}
                 strokeLinecap="round"
                 mask={`url(#${maskId}-thread-${t.id})`}
               />
@@ -530,7 +576,7 @@ export function CareTag({
                 style={{ '--dot-delay': `${(t.delaySec + 0.44).toFixed(2)}s` } as CSSProperties}
                 cx={t.ex}
                 cy={t.ey}
-                r={4}
+                r={2.4}
                 fill="#B33024"
               />
             </g>

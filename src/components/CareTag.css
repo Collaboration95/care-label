@@ -54,7 +54,7 @@
 }
 
 .care-tag__ramble.is-settled {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .care-tag__ramble-text {
@@ -541,14 +541,14 @@
    c. 1.18–1.55s: header wipes in; chosen symbol chip(s) stamp in
    d. 1.45–3.25s: red threads draw from ramble note into Move / Jio / Don't
                   rows as each row reveals with sew underline
-   e. 3.35–3.98s: footer fades in; note fades to 40%; threads fade out; settle
+   e. 3.30–3.98s: threads fade out over 300ms; footer fades in; note fades to 35%; settle
    ========================================================================== */
 
-/* Ramble note card: beat 1 at 100%, then fades cleanly to 40% */
+/* Ramble note card: beat 1 at 100%, then fades cleanly to 35% */
 .care-tag-stage.is-stitching .care-tag__ramble {
   animation:
     careTagRambleIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0s both,
-    careTagRambleFade 0.5s ease-out 3.4s forwards;
+    careTagRambleFade 0.5s ease-out 3.35s forwards;
 }
 
 @keyframes careTagRambleIn {
@@ -567,7 +567,7 @@
     opacity: 1;
   }
   to {
-    opacity: 0.4;
+    opacity: 0.35;
   }
 }
 
@@ -618,14 +618,14 @@
 
 /* Inner running-stitch mask reveal (0.42s–1.30s) */
 .care-tag-stage.is-stitching .care-tag__mask-path {
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
+  stroke-dasharray: 1005 1100;
+  stroke-dashoffset: 1010;
   animation: careTagBorderReveal 0.88s linear 0.42s both;
 }
 
 @keyframes careTagBorderReveal {
   from {
-    stroke-dashoffset: 1000;
+    stroke-dashoffset: 1010;
   }
   to {
     stroke-dashoffset: 0;
@@ -714,14 +714,20 @@
   }
 }
 
-/* Red transformation threads: draw from ramble note into Move / Jio / Don't, then fade out */
+/* Red transformation threads: draw from ramble note into Move / Jio / Don't, then fade out over 300ms */
 .care-tag-stage.is-stitching .care-tag__threads-svg {
-  animation: careTagThreadsFadeOut 0.48s ease-out 3.4s forwards;
+  animation: careTagThreadsFadeOut 0.3s ease-out 3.3s forwards;
+}
+
+.care-tag-stage.is-stitching .care-tag__thread-group {
+  opacity: 0;
+  visibility: hidden;
+  animation: careTagThreadGroupShow 0.01s linear var(--thread-delay, 1.45s) both;
 }
 
 .care-tag-stage.is-stitching .care-tag__thread-mask {
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
+  stroke-dasharray: 1005 1100;
+  stroke-dashoffset: 1010;
   animation: careTagThreadDraw 0.46s cubic-bezier(0.25, 0.8, 0.25, 1) var(--thread-delay, 1.45s) both;
 }
 
@@ -730,9 +736,20 @@
   animation: careTagDotAppear 0.14s ease-out var(--dot-delay, 1.45s) both;
 }
 
+@keyframes careTagThreadGroupShow {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
 @keyframes careTagThreadDraw {
   from {
-    stroke-dashoffset: 1000;
+    stroke-dashoffset: 1010;
   }
   to {
     stroke-dashoffset: 0;
@@ -851,7 +868,7 @@
 
   .care-tag-stage .care-tag__ramble {
     animation: none !important;
-    opacity: 0.4 !important;
+    opacity: 0.35 !important;
     transform: rotate(-1deg) !important;
   }
 
