@@ -92,3 +92,4 @@
 - 02:17 · heartbeat · R13 launched (eval only: Neon judge panel + Sol regression audit on main@43f1207 before the 06:30 capture). Local 8787 health OK.
 - 02:23 · R13 Sol: 9.2, ready to record. Fixed inline: Edit name maxLength 24 → 20 (matched Preview/PNG). Safety 71/71, shots 15/15, scan clean. Panel pending.
 - 02:25 · R13 panel 8.98 (PS 9.4), no regressions. Fixed inline: risky Edit ask cleared on Still (Back to draft → Preview now works). Safety 71/71, shots 15/15, scan clean. Build held for 06:30 deploy + capture.
+- 02:37 · heartbeat · build held at plateau (R13 8.98). DEPLOY main@62fc4ab (R13 fixes live). Early capture started: build-demo.sh + build-walkthrough.sh on this build (re-run at 06:30 only if the app changes).

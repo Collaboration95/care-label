@@ -4,7 +4,7 @@ Youth Impact Hack 2026 · Mental Health track. Submission closes 12:00 Wed (SGT)
 
 ## Live
 - App: https://care-label.54-251-104-130.sslip.io/ (scripted demo: `/?demo=1`, projector view: `/?stage=1`, self-playing take: `/?stage=1&autoplay=1`, clean recording frame: add `&record=1`).
-- Deployed: `main@43f1207` (02:05 Wed). Health: `/api/health` → `{"live":true}` (live AI on).
+- Deployed: `main@62fc4ab` (02:40 Wed). Health: `/api/health` → `{"live":true}` (live AI on).
 - Host: shared Lightsail `yih-care-label` (ap-southeast-1, static IP 54.251.104.130) with plus-one and hi-lite. Redeploy **only** with `deploy/deploy.sh main`. Details: [deploy/README.md](../deploy/README.md).
 
 ## Run locally
