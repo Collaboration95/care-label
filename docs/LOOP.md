@@ -54,3 +54,4 @@
 - 00:11 · Sol R8 8.6 (all 6 prior fixes landed). R9 A (Stage callout synced to row, payoff → "See you at lunch." + 2.5 s hold, safety transition, <900 px layout) + R9 B (active/done source phrases, 120 ms contact) launched. Sol #5 punch-in skipped (no-zoom rule). Panel + Astra running.
 - 00:13 · Astra R8 8.5 (4/6 prior fixes landed). Fixed inline: Basket "Recordings go to OpenAI to transcribe.", "skip lunch today ya" bubble only for Kai demo, "Log another check-in". Queued after R9 B: ask line on preview + PNG (Astra 1). Shots 15/15, scan clean.
 - 00:17 · R8 eval recorded: panel 8.35 (+0.37), PS 9.1, Sol 8.6, Astra 8.5. Fixed inline: Name-on-tag safety screen (verified "kms" → still screen, "Mei" fine) + scrub allowlist. Safety 71/71, shots 15/15, scan clean.
+- 00:17 · heartbeat · 2 delegates running (R9 A, R9 B) · live health {"live":true} · no new round.
