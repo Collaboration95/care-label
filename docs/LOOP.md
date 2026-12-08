@@ -48,3 +48,4 @@
 - 23:58 · R8 C merged (name carry-through, "Share image"/"Download tag" + "More ways to share", View as Jie Wen primary in demo, Basket AI line, deterministic risk → still screen with no Stitch frame). Build, safety 71/71, shots 15/15, scan clean. R8 A, R8 B running.
 - 23:58 · R8 D launched (Move card "I checked in" local stamp + clothesline mark, "Make your own tag"). R8 A, R8 B running.
 - 23:58 · heartbeat · 3 delegates running (R8 A, R8 B, R8 D) · live health {"live":true} · no new round.
+- 00:01 · R8 A merged (Replay/autoplay full take: ramble 2.8 s, stitch done 6.7 s, handoff 10.6 s, final hold 15 s; 30 px phrase→row callout). Verified /?stage=1&autoplay=1 on merged build: payoff reached, 0 errors. R8 B, R8 D running.
