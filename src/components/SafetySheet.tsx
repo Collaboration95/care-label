@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { Peggy } from '../art/Peggy';
 import { HelpList } from './HelpList';
+import { ModalPortal, useModalDialog } from './ModalContext';
 
 interface SafetySheetProps {
   open: boolean;
@@ -8,42 +9,51 @@ interface SafetySheetProps {
 }
 
 export function SafetySheet({ open, onClose }: SafetySheetProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  if (!open) return null;
+  useModalDialog({
+    open,
+    containerRef,
+    initialFocusRef: headingRef,
+    onClose,
+  });
 
   return (
-    <div
-      className="still-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Talk to a person now"
-      data-testid="safety-sheet"
-    >
-      <div className="still-top">
-        <button
-          type="button"
-          className="plain-link-btn"
-          onClick={onClose}
-          data-testid="safety-close"
-        >
-          Close
-        </button>
-      </div>
-      <div className="still-body">
-        <div className="still-hero">
-          <Peggy pose="still" size={108} />
-          <p className="still-heading">Someone is here right now.</p>
+    <ModalPortal open={open}>
+      <div
+        ref={containerRef}
+        className="still-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="safety-sheet-title"
+        data-testid="safety-sheet"
+      >
+        <div className="still-header-bar">
+          <div className="still-title-group">
+            <Peggy pose="still" size={68} />
+            <h2
+              id="safety-sheet-title"
+              ref={headingRef}
+              tabIndex={-1}
+              className="still-heading"
+            >
+              Talk to someone now
+            </h2>
+          </div>
+          <button
+            type="button"
+            className="still-close-btn"
+            onClick={onClose}
+            aria-label="Close"
+            data-testid="safety-close"
+          >
+            Close
+          </button>
         </div>
+
         <HelpList />
       </div>
-    </div>
+    </ModalPortal>
   );
 }

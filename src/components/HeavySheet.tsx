@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
-import type { CareLabel } from '../types';
-import { FOOTER, LOYALTY } from '../types';
+import { useRef } from 'react';
+import type { CareLabel, LoopIn } from '../types';
+import { ModalPortal, useModalDialog } from './ModalContext';
 
 interface HeavySheetProps {
   open: boolean;
@@ -9,93 +9,104 @@ interface HeavySheetProps {
   onOpenSafety: () => void;
 }
 
+function formatSharedLoopIn(loopIn: LoopIn): string | null {
+  switch (loopIn.kind) {
+    case 'counsellor':
+      return 'School counsellor';
+    case 'mindline':
+      return 'mindline 1771';
+    case 'adult':
+      return loopIn.name.trim() || 'A trusted adult';
+    case 'none':
+    default:
+      return null;
+  }
+}
+
 export function HeavySheet({ open, label, onClose, onOpenSafety }: HeavySheetProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const containerRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  if (!open) return null;
+  useModalDialog({
+    open,
+    containerRef,
+    initialFocusRef: headingRef,
+    onClose,
+  });
 
-  const { loopIn } = label;
+  const sharedContact = label.shareLoopIn ? formatSharedLoopIn(label.loopIn) : null;
 
   return (
-    <div
-      className="sheet-scrim"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      data-testid="heavy-sheet"
-    >
-      <aside className="heavy-sheet" role="dialog" aria-modal="true" aria-label="Who they would want looped in">
-        <div className="heavy-head">
-          <div>
-            <h2 className="heavy-title">Who I&apos;d want looped in</h2>
-            <p className="heavy-loyalty">{LOYALTY}</p>
+    <ModalPortal open={open}>
+      <div
+        className="sheet-scrim"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+        data-testid="heavy-sheet"
+      >
+        <aside
+          ref={containerRef}
+          className="heavy-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="heavy-sheet-title"
+        >
+          <div className="heavy-head">
+            <h2
+              id="heavy-sheet-title"
+              ref={headingRef}
+              tabIndex={-1}
+              className="heavy-title"
+            >
+              Worried about {label.owner}?
+            </h2>
+            <button
+              type="button"
+              className="sheet-close-btn"
+              onClick={onClose}
+              aria-label="Close"
+              data-testid="heavy-close"
+            >
+              ✕
+            </button>
           </div>
-          <button
-            type="button"
-            className="pill-btn heavy-close"
-            onClick={onClose}
-            aria-label="Close"
-            data-testid="heavy-close"
-          >
-            ✕
-          </button>
-        </div>
 
-        <div className="heavy-list">
-          {loopIn.kind === 'counsellor' && (
-            <div className="heavy-item is-picked" data-testid="heavy-loopin">
-              <strong>School counsellor</strong>
-              <span>Loop them in with {label.owner}</span>
-            </div>
-          )}
-          {loopIn.kind === 'mindline' && (
-            <a className="heavy-item is-picked" href="tel:1771" data-testid="heavy-loopin">
-              <strong>mindline 1771</strong>
-              <span>24/7 · WA 6669 1771</span>
-            </a>
-          )}
-          {loopIn.kind === 'adult' && (
-            <div className="heavy-item is-picked" data-testid="heavy-loopin">
-              <strong>Trusted adult</strong>
-              <span>{loopIn.name.trim() || 'Trusted adult they name'}</span>
-            </div>
-          )}
-          {loopIn.kind === 'none' && (
-            <div className="heavy-item" data-testid="heavy-loopin-empty">
-              <strong>Not set on this tag</strong>
-              <span>Ask {label.owner}, or reach out directly</span>
-            </div>
-          )}
-          {loopIn.kind !== 'mindline' && (
-            <a className="heavy-item" href="tel:1771">
-              <strong>mindline 1771</strong>
-              <span>24/7 · WA 6669 1771</span>
-            </a>
-          )}
-        </div>
+          <div className="heavy-contact-box" data-testid={sharedContact ? 'heavy-loopin' : 'heavy-loopin-empty'}>
+            {sharedContact ? (
+              <>
+                <p className="heavy-contact-main">
+                  {label.owner} chose: {sharedContact}
+                </p>
+                <p className="heavy-contact-sub">
+                  Ask {label.owner} to reach out together.
+                </p>
+              </>
+            ) : (
+              <p className="heavy-contact-main">
+                {label.owner} hasn&apos;t shared a contact.
+              </p>
+            )}
+          </div>
 
-        <div className="heavy-actions">
-          <button
-            type="button"
-            className="btn btn-primary btn-full"
-            onClick={() => {
-              onClose();
-              onOpenSafety();
-            }}
-            data-testid="heavy-to-safety"
-          >
-            Talk to a person now →
-          </button>
-          <p className="safety-footer">{FOOTER}</p>
-        </div>
-      </aside>
-    </div>
+          <div className="heavy-actions">
+            <button
+              type="button"
+              className="btn btn-primary btn-full"
+              onClick={() => {
+                onClose();
+                onOpenSafety();
+              }}
+              data-testid="heavy-to-safety"
+            >
+              Talk to someone now
+            </button>
+            <a className="heavy-danger-line" href="tel:995">
+              Danger now? Call 995.
+            </a>
+          </div>
+        </aside>
+      </div>
+    </ModalPortal>
   );
 }

@@ -7,10 +7,12 @@ export const DEMO_RAMBLE =
 export const DEMO_LABEL: CareLabel = {
   owner: 'Kai',
   mine: ['listen'],
-  move: 'Bring bubble tea, sit with me, no lectures.',
-  jio: "If I'm quiet 3 days, still invite. No need to reply.",
-  dont: "Don't wring me for details.",
+  move: 'Bring bubble tea and sit. No lectures.',
+  jio: 'If I skip lunch, ask again.',
+  dont: 'Lecture me.',
+  ask: 'Want me to save you a seat again?',
   loopIn: { kind: 'none' },
+  shareLoopIn: false,
   source: 'ramble',
 };
 
@@ -20,7 +22,9 @@ export const VIBES_LABEL: CareLabel = {
   move: 'Ask me out for food. Small talk is fine.',
   jio: "If I'm quiet a while, still invite. No need to reply.",
   dont: "Don't make it a big talk.",
+  ask: 'Want to go makan later?',
   loopIn: { kind: 'none' },
+  shareLoopIn: false,
   source: 'vibes',
 };
 
@@ -39,7 +43,9 @@ export const DEMO_FRIENDS: Friend[] = [
       move: 'Bring iced teh, sit with me, no advice.',
       jio: 'If I go quiet, still jio me for lunch.',
       dont: "Don't try to fix it straight away.",
+      ask: 'Want me to bring iced teh over?',
       loopIn: { kind: 'none' },
+      shareLoopIn: false,
       source: 'ramble',
     },
   },
@@ -53,7 +59,9 @@ export const DEMO_FRIENDS: Friend[] = [
       move: "Drag me to play badminton. Don't ask why.",
       jio: 'Still jio me for supper even if I say no.',
       dont: "Don't make it a heavy talk.",
+      ask: 'Badminton later? No need to talk.',
       loopIn: { kind: 'none' },
+      shareLoopIn: false,
       source: 'ramble',
     },
   },
@@ -67,11 +75,25 @@ export const DEMO_FRIENDS: Friend[] = [
       move: "Help me list what's due. One thing at a time.",
       jio: 'Still invite me to study. No need to talk much.',
       dont: "Don't pile on all the deadlines at once.",
-      loopIn: { kind: 'none' },
+      ask: "Want me to help list what's due?",
+      loopIn: { kind: 'counsellor' },
+      shareLoopIn: true,
       source: 'ramble',
     },
   },
 ];
+
+export function defaultAskForSymbol(symbol: CareSymbol): string {
+  switch (symbol) {
+    case 'sort':
+      return "Want help sorting what's due?";
+    case 'distract':
+      return 'Want to go makan later?';
+    case 'listen':
+    default:
+      return 'Want me to come sit with you?';
+  }
+}
 
 function compact(text: string): string {
   return text.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -94,6 +116,7 @@ export function scriptedStitch(ramble: string, owner?: string): CareLabel {
       ...DEMO_LABEL,
       mine: [...DEMO_LABEL.mine],
       loopIn: { kind: 'none' },
+      shareLoopIn: false,
       owner: cleanOwner || DEMO_LABEL.owner,
     };
   }
@@ -148,7 +171,9 @@ export function scriptedStitch(ramble: string, owner?: string): CareLabel {
     move,
     jio,
     dont,
+    ask: defaultAskForSymbol(mine[0]),
     loopIn: { kind: 'none' },
+    shareLoopIn: false,
     source: 'ramble',
   };
 }

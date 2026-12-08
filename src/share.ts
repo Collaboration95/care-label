@@ -32,15 +32,43 @@ function normalizeLoopIn(raw: unknown): LoopIn {
   return { kind: 'none' };
 }
 
+/**
+ * Strip unconsented loopIn preferences before rendering a shared tag,
+ * exporting a PNG, posting to a parent frame, or encoding a share URL.
+ */
+export function toShareableLabel(label: CareLabel): CareLabel {
+  const shared = Boolean(label.shareLoopIn) && label.loopIn.kind !== 'none';
+  return {
+    ...label,
+    mine: [...label.mine],
+    loopIn: shared ? label.loopIn : { kind: 'none' },
+    shareLoopIn: shared,
+  };
+}
+
 function normalizeLabel(raw: unknown): CareLabel | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
-  if (typeof obj.owner !== 'string' || typeof obj.move !== 'string' || typeof obj.jio !== 'string' || typeof obj.dont !== 'string') {
+  if (
+    typeof obj.owner !== 'string' ||
+    typeof obj.move !== 'string' ||
+    typeof obj.jio !== 'string' ||
+    typeof obj.dont !== 'string'
+  ) {
     return null;
   }
   const rawMine = Array.isArray(obj.mine) ? obj.mine : [];
-  const mine = rawMine.filter((s): s is CareSymbol => typeof s === 'string' && VALID_SYMBOLS.has(s as CareSymbol)).slice(0, 2);
+  const mine = rawMine
+    .filter((s): s is CareSymbol => typeof s === 'string' && VALID_SYMBOLS.has(s as CareSymbol))
+    .slice(0, 2);
   if (mine.length === 0) mine.push('listen');
+
+  const parsedLoopIn = normalizeLoopIn(obj.loopIn);
+  const shareLoopIn = obj.shareLoopIn === true && parsedLoopIn.kind !== 'none';
+  const ask =
+    typeof obj.ask === 'string' && obj.ask.trim().length > 0
+      ? obj.ask.trim().slice(0, 140)
+      : undefined;
 
   return {
     owner: obj.owner.trim().slice(0, 32) || 'Friend',
@@ -48,13 +76,16 @@ function normalizeLabel(raw: unknown): CareLabel | null {
     move: obj.move.trim().slice(0, 140),
     jio: obj.jio.trim().slice(0, 140),
     dont: obj.dont.trim().slice(0, 140),
-    loopIn: normalizeLoopIn(obj.loopIn),
+    ask,
+    loopIn: shareLoopIn ? parsedLoopIn : { kind: 'none' },
+    shareLoopIn,
     source: obj.source === 'vibes' ? 'vibes' : 'ramble',
   };
 }
 
 export function encodeLabel(label: CareLabel): string {
-  const json = JSON.stringify(label);
+  const safe = toShareableLabel(label);
+  const json = JSON.stringify(safe);
   const bytes = new TextEncoder().encode(json);
   return bytesToBase64Url(bytes);
 }

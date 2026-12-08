@@ -1,36 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
 import { Peggy } from '../art/Peggy';
 import { WashIcon } from '../art/WashIcon';
-import { DEMO_RAMBLE } from '../demo';
+import { DEMO_RAMBLE, isDemoRamble } from '../demo';
 import { transcribe } from '../llm';
 import { savePrivateDraft } from '../store';
 
 interface BasketScreenProps {
   scripted: boolean;
   initialRamble: string;
-  initialName: string;
+  initialHint?: string;
   onStitch: (ramble: string, ownerName: string) => void;
-  onJustVibes: (ownerName: string) => void;
+  onJustVibes: () => void;
 }
 
 export function BasketScreen({
   scripted,
   initialRamble,
-  initialName,
+  initialHint = '',
   onStitch,
   onJustVibes,
 }: BasketScreenProps) {
   const [ramble, setRamble] = useState(initialRamble);
-  const [name, setName] = useState(initialName);
   const [recording, setRecording] = useState(false);
   const [typing, setTyping] = useState(false);
-  const [passNote, setPassNote] = useState('');
-  const [hint, setHint] = useState('');
+  const [draftNote, setDraftNote] = useState('');
+  const [hint, setHint] = useState(initialHint);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const typeTimerRef = useRef<number | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+
+  useEffect(() => {
+    setHint(initialHint);
+  }, [initialHint]);
 
   useEffect(() => {
     return () => {
@@ -54,7 +57,7 @@ export function BasketScreen({
 
   async function handleVoiceToggle() {
     setHint('');
-    setPassNote('');
+    setDraftNote('');
 
     if (scripted) {
       if (typing) {
@@ -63,7 +66,6 @@ export function BasketScreen({
       }
       const target = DEMO_RAMBLE;
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (!name.trim()) setName('Kai');
 
       if (reduced) {
         setRamble(target);
@@ -80,7 +82,7 @@ export function BasketScreen({
         if (idx >= target.length) {
           stopScriptedTyping();
         }
-      }, 25);
+      }, 22);
       return;
     }
 
@@ -91,7 +93,11 @@ export function BasketScreen({
       return;
     }
 
-    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === 'undefined'
+    ) {
       setHint('Mic unavailable — type instead.');
       return;
     }
@@ -127,27 +133,41 @@ export function BasketScreen({
     if (typing) stopScriptedTyping();
     const cleaned = ramble.trim();
     if (!cleaned) {
-      setHint('Type a line or tap voice.');
+      setHint(scripted ? 'Type a line or tap Play example.' : 'Type a line or tap Record.');
       textareaRef.current?.focus();
       return;
     }
     setHint('');
-    setPassNote('');
-    const ownerName = name.trim() || (scripted ? 'Kai' : 'Me');
-    onStitch(cleaned, ownerName);
+    setDraftNote('');
+    const defaultOwner = scripted && isDemoRamble(cleaned) ? 'Kai' : 'Me';
+    onStitch(cleaned, defaultOwner);
   }
 
-  function handlePass() {
-    savePrivateDraft(ramble.trim());
-    setPassNote('Saved privately.');
+  const hasText = ramble.trim().length > 0;
+
+  function handleQuietAction() {
     setHint('');
+    if (hasText) {
+      savePrivateDraft(ramble.trim());
+      setDraftNote('Draft saved');
+    } else {
+      setDraftNote('No pressure.');
+    }
   }
+
+  const voiceLabel = scripted
+    ? recording
+      ? 'Playing…'
+      : 'Play example'
+    : recording
+      ? 'Listening…'
+      : 'Record';
 
   return (
     <section className="screen screen-basket" aria-label="Basket" data-testid="screen-basket">
       <div className="basket-hero">
-        <Peggy pose="idle" size={102} />
-        <p className="voice">Spill messy. I&apos;ll stitch neat.</p>
+        <Peggy pose="idle" size={92} />
+        <h1 className="screen-headline">What helps on rough days?</h1>
       </div>
 
       <div className="basket-stack">
@@ -163,7 +183,7 @@ export function BasketScreen({
               data-testid="voice-btn"
             >
               <span className="rec-dot" aria-hidden="true" />
-              <span>{recording ? 'listening…' : 'voice'}</span>
+              <span>{voiceLabel}</span>
             </button>
           </div>
 
@@ -175,28 +195,13 @@ export function BasketScreen({
               if (typing) stopScriptedTyping();
               setRamble(e.target.value);
               if (hint) setHint('');
+              if (draftNote) setDraftNote('');
             }}
-            placeholder={"when I'm low I… / what helps / please don't…"}
+            placeholder="What helps on rough days?"
             rows={3}
-            aria-label="When I am low, what helps, please don't"
+            aria-label="What helps on rough days?"
             data-testid="ramble-input"
           />
-
-          <div className="name-row">
-            <label className="name-label" htmlFor="tag-owner-name">
-              Name on tag
-            </label>
-            <input
-              id="tag-owner-name"
-              type="text"
-              className="name-input"
-              maxLength={24}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={scripted ? 'Kai' : 'Me'}
-              data-testid="name-input"
-            />
-          </div>
 
           {hint && (
             <p className="inline-hint" role="status">
@@ -205,7 +210,7 @@ export function BasketScreen({
           )}
 
           <button type="submit" className="btn btn-primary btn-full" data-testid="stitch-btn">
-            Stitch my label
+            Stitch
           </button>
         </form>
 
@@ -218,18 +223,15 @@ export function BasketScreen({
           className="card vibes-card"
           onClick={() => {
             if (typing) stopScriptedTyping();
-            onJustVibes(name.trim() || 'Me');
+            onJustVibes();
           }}
           data-testid="vibes-btn"
         >
-          <span className="vibes-copy">
-            <span className="vibes-title">Just vibes</span>
-            <span className="vibes-sub">ready-made · no typing</span>
-          </span>
+          <span className="vibes-title">Just vibes</span>
           <span className="vibes-icons" aria-hidden="true">
-            <WashIcon symbol="listen" size={24} />
-            <WashIcon symbol="sort" size={24} />
-            <WashIcon symbol="distract" size={24} />
+            <WashIcon symbol="listen" size={28} />
+            <WashIcon symbol="sort" size={28} />
+            <WashIcon symbol="distract" size={28} />
           </span>
         </button>
 
@@ -237,14 +239,16 @@ export function BasketScreen({
           <button
             type="button"
             className="quiet-btn"
-            onClick={handlePass}
+            onClick={handleQuietAction}
             data-testid="pass-btn"
           >
-            Pass · keep private draft
+            {hasText ? 'Save draft' : 'Pass'}
           </button>
-          <p className="pass-note" aria-live="polite" data-testid="pass-note">
-            {passNote}
-          </p>
+          {draftNote && (
+            <p className="pass-note" aria-live="polite" data-testid="pass-note">
+              {draftNote}
+            </p>
+          )}
         </div>
       </div>
     </section>

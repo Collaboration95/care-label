@@ -1,20 +1,16 @@
 import { useState } from 'react';
-import { Peggy } from '../art/Peggy';
 import { CareTag } from '../components/CareTag';
 import { labelToPng } from '../export';
-import { buildShareUrl } from '../share';
+import { buildShareUrl, toShareableLabel } from '../share';
 import type { CareLabel } from '../types';
-
-const RECIPIENTS = [
-  { id: 'jw', name: 'Jie Wen', group: 'FYP', initials: 'JW' },
-  { id: 'hz', name: 'Haziq', group: 'NS', initials: 'HZ' },
-  { id: 'pr', name: 'Priya', group: 'Hall', initials: 'PR' },
-] as const;
 
 interface SwapScreenProps {
   label: CareLabel;
   scripted: boolean;
-  onSaveToClothesline: (label: CareLabel) => void;
+  embed: boolean;
+  onBack: () => void;
+  onViewAsFriend: () => void;
+  onSeeClothesline: () => void;
 }
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -28,43 +24,45 @@ function triggerDownload(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function SwapScreen({ label, scripted, onSaveToClothesline }: SwapScreenProps) {
-  const [pickedId, setPickedId] = useState<string | null>(scripted ? RECIPIENTS[0].id : null);
-  const [status, setStatus] = useState('Owner-only · link stays in #fragment');
+export function SwapScreen({
+  label,
+  scripted,
+  embed,
+  onBack,
+  onViewAsFriend,
+  onSeeClothesline,
+}: SwapScreenProps) {
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [shared, setShared] = useState(false);
+  const [note, setNote] = useState('');
 
-  const picked = RECIPIENTS.find((r) => r.id === pickedId) ?? null;
-  const slug = label.owner.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'me';
+  const shareableLabel = toShareableLabel(label);
+  const ownerDisplay = shareableLabel.owner.trim() || 'Me';
+  const slug =
+    ownerDisplay
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'me';
   const filename = `care-label-${slug}.png`;
 
-  async function handleSavePng() {
+  async function handleShareLabel() {
     setBusy(true);
+    setNote('');
     try {
-      const blob = await labelToPng(label);
-      triggerDownload(blob, filename);
-      setStatus('Saved PNG with 995 footer.');
-    } catch {
-      setStatus('Could not export PNG.');
-    } finally {
-      setBusy(false);
-    }
-  }
+      const isInIframe = typeof window !== 'undefined' && window.parent !== window;
+      if (embed || isInIframe) {
+        window.parent.postMessage(
+          { type: 'care-label:sent', label: shareableLabel },
+          window.location.origin,
+        );
+        if (embed) {
+          setShared(true);
+          setNote('Shared.');
+          return;
+        }
+      }
 
-  async function handleSendSticker() {
-    const isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
-    if (window.parent !== window) {
-      window.parent.postMessage({ type: 'care-label:sent', label }, window.location.origin);
-    }
-    if (isEmbed) {
-      setSent(true);
-      setStatus(picked ? `Sent to ${picked.name}.` : 'Sent.');
-      return;
-    }
-
-    setBusy(true);
-    try {
-      const blob = await labelToPng(label);
+      const blob = await labelToPng(shareableLabel);
       const file = new File([blob], filename, { type: blob.type || 'image/png' });
       const canShareFiles =
         typeof navigator !== 'undefined' &&
@@ -74,29 +72,49 @@ export function SwapScreen({ label, scripted, onSaveToClothesline }: SwapScreenP
 
       if (canShareFiles) {
         try {
-          await navigator.share({ files: [file], title: `${label.owner}'s Care Label` });
-          setStatus(picked ? `Shared with ${picked.name}.` : 'Sticker shared.');
+          await navigator.share({
+            files: [file],
+            title: `${ownerDisplay}'s Care Label`,
+          });
+          setShared(true);
+          setNote('Shared.');
         } catch (err) {
           if (err instanceof Error && err.name === 'AbortError') {
-            setStatus('Owner-only · link stays in #fragment');
+            setNote('');
           } else {
             triggerDownload(blob, filename);
-            setStatus('Sticker downloaded to send.');
+            setShared(true);
+            setNote('Image saved to share.');
           }
         }
       } else {
         triggerDownload(blob, filename);
-        setStatus(picked ? `Sticker ready for ${picked.name}.` : 'Sticker downloaded to send.');
+        setShared(true);
+        setNote('Image saved to share.');
       }
     } catch {
-      setStatus('Could not prepare sticker.');
+      setNote('Could not prepare image.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSaveImage() {
+    setBusy(true);
+    setNote('');
+    try {
+      const blob = await labelToPng(shareableLabel);
+      triggerDownload(blob, filename);
+      setNote('Image saved.');
+    } catch {
+      setNote('Could not export image.');
     } finally {
       setBusy(false);
     }
   }
 
   async function handleCopyLink() {
-    const url = buildShareUrl(label);
+    const url = buildShareUrl(shareableLabel);
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
@@ -110,105 +128,116 @@ export function SwapScreen({ label, scripted, onSaveToClothesline }: SwapScreenP
         document.execCommand('copy');
         tmp.remove();
       }
-      setStatus('Copied · Owner-only · link stays in #fragment');
+      setNote('Link copied.');
     } catch {
-      setStatus('Owner-only · link stays in #fragment');
+      setNote('Could not copy link.');
     }
   }
 
+  function handlePrint() {
+    window.print();
+  }
+
   return (
-    <section className="screen screen-swap" aria-label="Swap" data-testid="screen-swap">
-      <div className="screen-head-inline">
-        <Peggy pose="idle" size={52} />
-        <p className="voice">Only who you pick.</p>
+    <section className="screen screen-swap" aria-label="Preview and share" data-testid="screen-swap">
+      <div className="screen-top-bar">
+        <button
+          type="button"
+          className="back-btn"
+          onClick={onBack}
+          data-testid="back-btn"
+        >
+          ← Back
+        </button>
       </div>
 
-      <div className="friend-chips" role="group" aria-label="Pick a friend">
-        {RECIPIENTS.map((r) => {
-          const isPicked = pickedId === r.id;
-          return (
-            <button
-              key={r.id}
-              type="button"
-              className={`chip${isPicked ? ' is-picked' : ''}`}
-              aria-pressed={isPicked}
-              onClick={() => setPickedId(isPicked ? null : r.id)}
-              data-testid={`friend-chip-${r.id}`}
-            >
-              {r.name} · {r.group}
-            </button>
-          );
-        })}
-      </div>
+      <h1 className="screen-headline">{ownerDisplay}&apos;s preview</h1>
 
-      <div className="chat-frame" data-testid="chat-frame">
-        <div className="chat-bar">
-          <span className="chat-who">
-            <span className="chat-av" aria-hidden="true">
-              {picked ? picked.initials : '?'}
-            </span>
-            <span>{picked ? `${picked.name} · Private chat` : 'Private chat'}</span>
-          </span>
-          <span className="owner-pill">Owner-only</span>
-        </div>
-
-        <div className="chat-body">
-          <div className="wa-bubble">
-            <div className="wa-sticker">
-              <CareTag label={label} size="chat" />
-            </div>
-            <span className="wa-meta">9:14 pm ✓✓</span>
-          </div>
-
-          <div className="friend-import-row">
-            <span className="friend-import-label">Friend side</span>
-            <button
-              type="button"
-              className="import-btn"
-              onClick={() => onSaveToClothesline(label)}
-              data-testid="save-clothesline-btn"
-            >
-              Save to my clothesline +
-            </button>
-          </div>
+      <div className="swap-preview-wrap" data-testid="swap-preview">
+        <div className="swap-preview-bubble">
+          <CareTag label={shareableLabel} size="chat" />
         </div>
       </div>
 
       <div className="swap-actions">
-        <div className="btn-row">
+        <div className="swap-share-block">
           <button
             type="button"
-            className="btn"
+            className="btn btn-primary btn-full"
             disabled={busy}
-            onClick={handleSavePng}
-            data-testid="save-png-btn"
+            onClick={handleShareLabel}
+            data-testid="share-label-btn"
           >
-            Save PNG
+            Share label
           </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={busy}
-            onClick={handleSendSticker}
-            data-testid="send-sticker-btn"
-          >
-            {sent ? 'Sent ✓' : 'Send sticker →'}
-          </button>
+          <p className="honest-note">Friends can forward images.</p>
         </div>
 
-        <div className="swap-link-row">
+        <div className="swap-secondary-block">
+          <div className="swap-secondary-row">
+            <button
+              type="button"
+              className="pill-btn swap-sec-btn"
+              disabled={busy}
+              onClick={handleSaveImage}
+              data-testid="save-image-btn"
+            >
+              Save image
+            </button>
+            <button
+              type="button"
+              className="pill-btn swap-sec-btn"
+              onClick={handleCopyLink}
+              data-testid="copy-link-btn"
+            >
+              Copy link
+            </button>
+            <button
+              type="button"
+              className="pill-btn swap-sec-btn"
+              onClick={handlePrint}
+              data-testid="print-btn"
+            >
+              Print
+            </button>
+          </div>
+          <p className="honest-note">Anyone with the link can read it.</p>
+        </div>
+
+        {note && (
+          <p className="swap-feedback" aria-live="polite" data-testid="swap-status">
+            {note}
+          </p>
+        )}
+
+        {scripted ? (
           <button
             type="button"
-            className="pill-btn"
-            onClick={handleCopyLink}
-            data-testid="copy-link-btn"
+            className="btn btn-full swap-friend-btn"
+            onClick={onViewAsFriend}
+            data-testid="view-as-friend-btn"
           >
-            Copy link
+            View as Jie Wen →
           </button>
-          <p className="status-note" aria-live="polite" data-testid="swap-status">
-            {status}
-          </p>
-        </div>
+        ) : (
+          shared && (
+            <div className="swap-live-done" data-testid="swap-live-done">
+              <span className="swap-live-status">Shared.</span>
+              <button
+                type="button"
+                className="plain-link-btn"
+                onClick={onSeeClothesline}
+                data-testid="see-clothesline-btn"
+              >
+                See your clothesline
+              </button>
+            </div>
+          )
+        )}
+      </div>
+
+      <div className="print-only-tag" aria-hidden="true">
+        <CareTag label={shareableLabel} size="full" />
       </div>
     </section>
   );

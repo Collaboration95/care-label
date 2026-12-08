@@ -1,19 +1,25 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Peggy } from './art/Peggy';
 import { SafetySheet } from './components/SafetySheet';
 import { SharedTagView } from './components/SharedTagView';
 import { Shell } from './components/Shell';
-import { StillScreen } from './components/StillScreen';
+import { StillScreen, type StillMode } from './components/StillScreen';
 import * as demo from './demo';
 import { checkDraft, liveAvailable, stitch } from './llm';
 import { BasketScreen } from './screens/BasketScreen';
 import { ClotheslineScreen } from './screens/ClotheslineScreen';
+import { FriendChatScreen } from './screens/FriendChatScreen';
 import { MoveScreen } from './screens/MoveScreen';
 import { StitchScreen } from './screens/StitchScreen';
 import { SwapScreen } from './screens/SwapScreen';
 import { decodeLabel } from './share';
-import { getAllFriends, saveFriendLabel, toggleDidIt } from './store';
+import { getAllFriends, removeSavedFriend, saveFriendLabel, toggleDidIt } from './store';
 import type { CareLabel, Friend, Screen } from './types';
+
+type ViewScreen = Screen | 'friend-chat';
+type PendingAction =
+  | { type: 'stitch'; ramble: string; owner: string }
+  | { type: 'check'; label: CareLabel };
 
 const HEAVY_KEY = 'HEAVY_RAMBLE';
 const demoExports = demo as Record<string, unknown>;
@@ -32,25 +38,30 @@ function readParams() {
   return {
     demoParam: params.get('demo') === '1',
     cleanParam: params.get('clean') === '1',
+    failParam: params.get('fail') === '1',
+    embedParam: params.get('embed') === '1',
   };
 }
 
 export default function App() {
-  const [{ demoParam, cleanParam }] = useState(readParams);
+  const [{ demoParam, cleanParam, failParam, embedParam }] = useState(readParams);
   const [scripted, setScripted] = useState<boolean>(true);
-  const [screen, setScreen] = useState<Screen>('basket');
+  const [screen, setScreen] = useState<ViewScreen>('basket');
+  const [clotheslineBack, setClotheslineBack] = useState<ViewScreen>('swap');
   const [basketRamble, setBasketRamble] = useState('');
-  const [basketName, setBasketName] = useState('');
+  const [basketHint, setBasketHint] = useState('');
   const [label, setLabel] = useState<CareLabel>(() => ({
     ...demo.DEMO_LABEL,
     mine: [...demo.DEMO_LABEL.mine],
     loopIn: { kind: 'none' },
+    shareLoopIn: false,
   }));
   const [stitchRunId, setStitchRunId] = useState(0);
   const [gating, setGating] = useState(false);
   const [draftChecking, setDraftChecking] = useState(false);
-  const [stillOpen, setStillOpen] = useState(false);
-  const [stillReturnScreen, setStillReturnScreen] = useState<Screen>('basket');
+  const [stillMode, setStillMode] = useState<StillMode | null>(null);
+  const [stillReturnScreen, setStillReturnScreen] = useState<ViewScreen>('basket');
+  const pendingActionRef = useRef<PendingAction | null>(null);
   const [safetyOpen, setSafetyOpen] = useState(false);
   const [friends, setFriends] = useState<Friend[]>(() => getAllFriends());
   const [activeFriendId, setActiveFriendId] = useState<string>(() => getAllFriends()[0]?.id ?? '');
@@ -80,7 +91,7 @@ export default function App() {
     const onHash = () => {
       const parsed = decodeLabel(window.location.hash);
       if (parsed) {
-        setStillOpen(false);
+        setStillMode(null);
         setSafetyOpen(false);
         setGating(false);
         setSharedLabel(parsed);
@@ -102,20 +113,28 @@ export default function App() {
 
   async function handleStitch(rambleText: string, ownerName: string) {
     setBasketRamble(rambleText);
-    setBasketName(ownerName);
+    setBasketHint('');
     setStillReturnScreen('basket');
+    pendingActionRef.current = { type: 'stitch', ramble: rambleText, owner: ownerName };
     setGating(true);
 
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     try {
       const [outcome] = await Promise.all([
-        stitch(rambleText, { demo: scripted }),
-        delay(reduced ? 100 : 700),
+        stitch(rambleText, { demo: scripted, owner: ownerName }),
+        delay(reduced ? 100 : 650),
       ]);
       setGating(false);
 
       if (!outcome.ok) {
-        setStillOpen(true);
+        if (outcome.reason === 'risk' || outcome.reason === 'ambiguous') {
+          setStillMode('risk');
+        } else if (outcome.reason === 'unclear') {
+          setBasketHint('Write a bit more so Peggy can stitch it.');
+        } else {
+          // 'timeout' | 'check-failed' -> fail closed with soft screen
+          setStillMode('soft');
+        }
         return;
       }
 
@@ -124,23 +143,25 @@ export default function App() {
         owner: ownerName || outcome.label.owner || 'Me',
         mine: outcome.label.mine.length > 0 ? [...outcome.label.mine].slice(0, 2) : ['listen'],
         loopIn: { kind: 'none' },
+        shareLoopIn: false,
       };
       setLabel(nextLabel);
       setStitchRunId((n) => n + 1);
       setScreen('stitch');
     } catch {
       setGating(false);
-      setStillOpen(true);
+      setStillMode('soft');
     }
   }
 
-  function handleJustVibes(ownerName: string) {
-    setBasketName(ownerName === 'Me' ? '' : ownerName);
+  function handleJustVibes() {
+    setStillMode(null);
+    setBasketHint('');
     const nextLabel: CareLabel = {
       ...demo.VIBES_LABEL,
-      owner: ownerName || demo.VIBES_LABEL.owner,
       mine: [...demo.VIBES_LABEL.mine].slice(0, 2),
       loopIn: { kind: 'none' },
+      shareLoopIn: false,
       source: 'vibes',
     };
     setLabel(nextLabel);
@@ -151,26 +172,55 @@ export default function App() {
   async function handleApproveDraft(edited: CareLabel) {
     setDraftChecking(true);
     setStillReturnScreen('stitch');
+    pendingActionRef.current = { type: 'check', label: edited };
     try {
-      const result = await checkDraft(edited, { demo: scripted });
+      const result =
+        scripted && failParam
+          ? ({ ok: false, reason: 'check-failed' } as const)
+          : await checkDraft(edited, { demo: scripted });
       setDraftChecking(false);
+
       if (!result.ok) {
-        setStillOpen(true);
+        if (result.reason === 'risk' || result.reason === 'ambiguous') {
+          setStillMode('risk');
+        } else {
+          // 'timeout' | 'check-failed' -> fail closed with soft screen
+          setStillMode('soft');
+        }
         return;
       }
-      setLabel(edited);
+
+      setLabel({
+        ...edited,
+        owner: edited.owner.trim() || 'Me',
+      });
       setScreen('swap');
     } catch {
       setDraftChecking(false);
-      setStillOpen(true);
+      setStillMode('soft');
     }
   }
 
-  function handleSaveToClothesline(tagToSave: CareLabel) {
+  function handleSoftTryAgain() {
+    setStillMode(null);
+    const pending = pendingActionRef.current;
+    if (!pending) {
+      setScreen(stillReturnScreen);
+      return;
+    }
+    if (pending.type === 'stitch') {
+      void handleStitch(pending.ramble, pending.owner);
+    } else {
+      void handleApproveDraft(pending.label);
+    }
+  }
+
+  function handleSaveToClothesline(tagToSave: CareLabel, fromScreen: ViewScreen) {
     const saved = saveFriendLabel(tagToSave);
     const updated = getAllFriends();
     setFriends(updated);
     setActiveFriendId(saved.id);
+    setClotheslineBack(fromScreen);
     setScreen('clothesline');
   }
 
@@ -182,6 +232,7 @@ export default function App() {
     setActiveFriendId(saved.id);
     setSharedLabel(null);
     clearUrlFragment();
+    setClotheslineBack('basket');
     setScreen('clothesline');
   }
 
@@ -201,26 +252,21 @@ export default function App() {
     setFriends(getAllFriends());
   }
 
-  function handleNavigate(next: Screen) {
-    setStillOpen(false);
-    setGating(false);
-    if (sharedLabel) {
-      setSharedLabel(null);
-      clearUrlFragment();
-    }
-    if (next === 'move' && !activeFriend && friends.length > 0) {
-      setActiveFriendId(friends[0].id);
-    }
-    setScreen(next);
+  function handleRemoveFriend(friendId: string) {
+    removeSavedFriend(friendId);
+    const updated = getAllFriends();
+    setFriends(updated);
+    setActiveFriendId(updated[0]?.id ?? '');
+    setScreen('clothesline');
   }
 
   const showDemoBadge = scripted && !cleanParam;
-  const isStillActive = stillOpen || safetyOpen;
+  const isStillActive = stillMode !== null || safetyOpen;
+  const progressScreen: Screen = screen === 'friend-chat' ? 'swap' : screen;
 
   return (
     <Shell
-      screen={screen}
-      onNavigate={handleNavigate}
+      screen={progressScreen}
       onOpenSafety={() => setSafetyOpen(true)}
       showDemoBadge={showDemoBadge}
       isStill={isStillActive}
@@ -228,7 +274,7 @@ export default function App() {
     >
       {gating ? (
         <section className="screen screen-checking" aria-live="polite" data-testid="screen-checking">
-          <Peggy pose="idle" size={112} />
+          <Peggy pose="idle" size={108} />
           <p className="voice">Checking…</p>
         </section>
       ) : sharedLabel ? (
@@ -243,7 +289,7 @@ export default function App() {
             <BasketScreen
               scripted={scripted}
               initialRamble={basketRamble}
-              initialName={basketName}
+              initialHint={basketHint}
               onStitch={handleStitch}
               onJustVibes={handleJustVibes}
             />
@@ -255,39 +301,58 @@ export default function App() {
               checking={draftChecking}
               onChange={setLabel}
               onApprove={handleApproveDraft}
+              onBack={() => setScreen('basket')}
             />
           )}
           {screen === 'swap' && (
             <SwapScreen
               label={label}
               scripted={scripted}
-              onSaveToClothesline={handleSaveToClothesline}
+              embed={embedParam}
+              onBack={() => setScreen('stitch')}
+              onViewAsFriend={() => setScreen('friend-chat')}
+              onSeeClothesline={() => {
+                setClotheslineBack('swap');
+                setScreen('clothesline');
+              }}
+            />
+          )}
+          {screen === 'friend-chat' && (
+            <FriendChatScreen
+              label={label}
+              onBack={() => setScreen('swap')}
+              onSaveTag={(tag) => handleSaveToClothesline(tag, 'friend-chat')}
             />
           )}
           {screen === 'clothesline' && (
             <ClotheslineScreen
               friends={friends}
               onSelectFriend={handleSelectFriend}
+              onBack={() => setScreen(clotheslineBack)}
             />
           )}
           {screen === 'move' && activeFriend && (
             <MoveScreen
               friend={activeFriend}
               onToggleDidIt={handleToggleDidIt}
+              onRemoveFriend={handleRemoveFriend}
               onOpenSafety={() => setSafetyOpen(true)}
+              onBack={() => setScreen('clothesline')}
             />
           )}
         </div>
       )}
 
-      {stillOpen && (
-        <StillScreen
-          onBack={() => {
-            setStillOpen(false);
-            setScreen(stillReturnScreen);
-          }}
-        />
-      )}
+      <StillScreen
+        open={stillMode !== null}
+        mode={stillMode ?? 'risk'}
+        onBack={() => {
+          setStillMode(null);
+          setScreen(stillReturnScreen);
+        }}
+        onTryAgain={handleSoftTryAgain}
+        onJustVibes={handleJustVibes}
+      />
 
       <SafetySheet open={safetyOpen} onClose={() => setSafetyOpen(false)} />
     </Shell>

@@ -1,11 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Peggy } from '../art/Peggy';
 import { WashIcon } from '../art/WashIcon';
-import { CareTag } from '../components/CareTag';
+import { CareTag, type CareTagProps } from '../components/CareTag';
+import { ModalPortal, useModalDialog } from '../components/ModalContext';
+import { toShareableLabel } from '../share';
 import type { CareLabel, CareSymbol, LoopIn } from '../types';
 import { LOYALTY, SYMBOL_NAMES } from '../types';
 
 const ALL_SYMBOLS: CareSymbol[] = ['listen', 'sort', 'distract'];
+
+// Tag slice is adding an optional `quick` prop to CareTag for Just vibes.
+const CareTagCompat = CareTag as ComponentType<CareTagProps & { quick?: boolean }>;
 
 interface StitchScreenProps {
   label: CareLabel;
@@ -13,6 +18,7 @@ interface StitchScreenProps {
   checking: boolean;
   onChange: (next: CareLabel) => void;
   onApprove: (label: CareLabel) => void;
+  onBack: () => void;
 }
 
 export function StitchScreen({
@@ -21,14 +27,25 @@ export function StitchScreen({
   checking,
   onChange,
   onApprove,
+  onBack,
 }: StitchScreenProps) {
   const [stitching, setStitching] = useState(true);
   const [stitched, setStitched] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [loopSkipped, setLoopSkipped] = useState(false);
   const [adultName, setAdultName] = useState(
     label.loopIn.kind === 'adult' ? label.loopIn.name : '',
   );
   const fallbackTimerRef = useRef<number | null>(null);
+  const editSheetRef = useRef<HTMLElement>(null);
+  const editHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useModalDialog({
+    open: editing,
+    containerRef: editSheetRef,
+    initialFocusRef: editHeadingRef,
+    onClose: () => setEditing(false),
+  });
 
   const handleStitched = useCallback(() => {
     if (fallbackTimerRef.current !== null) {
@@ -43,9 +60,10 @@ export function StitchScreen({
     setStitching(true);
     setStitched(false);
     setEditing(false);
+    setLoopSkipped(false);
+    setAdultName(label.loopIn.kind === 'adult' ? label.loopIn.name : '');
 
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    // Fallback ensures controls appear even when running against the stub CareTag that does not fire onStitched.
     fallbackTimerRef.current = window.setTimeout(
       () => {
         handleStitched();
@@ -59,6 +77,7 @@ export function StitchScreen({
         fallbackTimerRef.current = null;
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stitchRunId, handleStitched]);
 
   function toggleSymbol(sym: CareSymbol) {
@@ -75,173 +94,81 @@ export function StitchScreen({
     onChange({ ...label, mine: nextMine });
   }
 
-  function toggleLoop(kind: 'counsellor' | 'mindline' | 'adult') {
+  function pickLoop(kind: 'counsellor' | 'mindline' | 'adult' | 'skip') {
+    if (kind === 'skip') {
+      setLoopSkipped(true);
+      onChange({ ...label, loopIn: { kind: 'none' }, shareLoopIn: false });
+      return;
+    }
+
+    setLoopSkipped(false);
     let nextLoop: LoopIn;
     if (label.loopIn.kind === kind) {
       nextLoop = { kind: 'none' };
+      onChange({ ...label, loopIn: nextLoop, shareLoopIn: false });
+      return;
     } else if (kind === 'adult') {
       nextLoop = { kind: 'adult', name: adultName };
     } else {
       nextLoop = { kind };
     }
-    onChange({ ...label, loopIn: nextLoop });
+    // Keep shareLoopIn unchecked until user explicitly opts in.
+    onChange({
+      ...label,
+      loopIn: nextLoop,
+      shareLoopIn: label.loopIn.kind === 'none' ? false : Boolean(label.shareLoopIn),
+    });
   }
 
-  const voiceLine = label.source === 'vibes' ? 'Just vibes? Also valid.' : 'Stitched in your words.';
+  const isVibes = label.source === 'vibes';
+  const headline = isVibes ? 'Ready-made tag' : 'Sound like you?';
+  const previewLabel = toShareableLabel(label);
+  const hasLoopChoice = label.loopIn.kind !== 'none';
 
   return (
     <section className="screen screen-stitch" aria-label="Stitch care label" data-testid="screen-stitch">
-      <div className="stitch-head">
-        <div className="screen-head-inline">
-          <Peggy pose="stitch" size={60} />
-          <p className="voice">{voiceLine}</p>
-        </div>
-        {stitched && (
-          <button
-            type="button"
-            className={`pill-btn${editing ? ' is-active' : ''}`}
-            aria-expanded={editing}
-            onClick={() => setEditing((prev) => !prev)}
-            data-testid="edit-toggle"
-          >
-            {editing ? 'Done' : 'Edit'}
-          </button>
-        )}
-      </div>
-
-      <div className="stitch-scroll">
-        <div className="care-tag-slot" data-stitched={stitched ? 'true' : 'false'}>
-          <CareTag
-            label={label}
-            size="full"
-            stitching={stitching}
-            onStitched={handleStitched}
-          />
-        </div>
-
-        {stitched && (
-          <div className="stitch-controls" data-testid="stitch-controls">
-            <div className="control-block">
-              <div className="control-head">
-                <span className="control-k">Pick up to 2</span>
-              </div>
-              <div className="sym-grid" role="group" aria-label="Toggle your care icons">
-                {ALL_SYMBOLS.map((sym) => {
-                  const picked = label.mine.includes(sym);
-                  return (
-                    <button
-                      key={sym}
-                      type="button"
-                      className={`sym-btn${picked ? ' is-mine' : ''}`}
-                      aria-pressed={picked}
-                      onClick={() => toggleSymbol(sym)}
-                      data-testid={`sym-${sym}`}
-                    >
-                      <WashIcon symbol={sym} size={28} />
-                      <span>{SYMBOL_NAMES[sym]}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {editing && (
-              <div className="card edit-panel" data-testid="edit-panel">
-                <div className="edit-field">
-                  <label htmlFor="edit-move">What helps</label>
-                  <textarea
-                    id="edit-move"
-                    rows={2}
-                    maxLength={120}
-                    value={label.move}
-                    onChange={(e) => onChange({ ...label, move: e.target.value })}
-                    data-testid="edit-move"
-                  />
-                </div>
-                <div className="edit-field">
-                  <label htmlFor="edit-jio">Keep jio-ing me</label>
-                  <textarea
-                    id="edit-jio"
-                    rows={2}
-                    maxLength={120}
-                    value={label.jio}
-                    onChange={(e) => onChange({ ...label, jio: e.target.value })}
-                    data-testid="edit-jio"
-                  />
-                </div>
-                <div className="edit-field">
-                  <label htmlFor="edit-dont">Please don&apos;t</label>
-                  <input
-                    id="edit-dont"
-                    type="text"
-                    maxLength={100}
-                    value={label.dont}
-                    onChange={(e) => onChange({ ...label, dont: e.target.value })}
-                    data-testid="edit-dont"
-                  />
-                </div>
-              </div>
-            )}
-
-            <div className="control-block loop-block">
-              <div className="control-head">
-                <span className="control-k">Who I&apos;d want looped in</span>
-              </div>
-              <p className="loyalty-line">{LOYALTY}</p>
-              <div className="loop-chips" role="group" aria-label="Who I would want looped in">
-                <button
-                  type="button"
-                  className={`chip${label.loopIn.kind === 'counsellor' ? ' is-picked' : ''}`}
-                  aria-pressed={label.loopIn.kind === 'counsellor'}
-                  onClick={() => toggleLoop('counsellor')}
-                  data-testid="loop-counsellor"
-                >
-                  School counsellor
-                </button>
-                <button
-                  type="button"
-                  className={`chip${label.loopIn.kind === 'mindline' ? ' is-picked' : ''}`}
-                  aria-pressed={label.loopIn.kind === 'mindline'}
-                  onClick={() => toggleLoop('mindline')}
-                  data-testid="loop-mindline"
-                >
-                  mindline 1771
-                </button>
-                <button
-                  type="button"
-                  className={`chip${label.loopIn.kind === 'adult' ? ' is-picked' : ''}`}
-                  aria-pressed={label.loopIn.kind === 'adult'}
-                  onClick={() => toggleLoop('adult')}
-                  data-testid="loop-adult"
-                >
-                  Trusted adult
-                </button>
-              </div>
-              {label.loopIn.kind === 'adult' && (
-                <input
-                  type="text"
-                  className="adult-input"
-                  maxLength={40}
-                  value={adultName}
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    setAdultName(next);
-                    onChange({ ...label, loopIn: { kind: 'adult', name: next } });
-                  }}
-                  placeholder="Name a trusted adult (optional)"
-                  aria-label="Name a trusted adult"
-                  data-testid="loop-adult-name"
-                />
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="screen-cta">
+      <div className="screen-top-bar">
         <button
           type="button"
-          className="btn btn-primary btn-full"
+          className="back-btn"
+          onClick={onBack}
+          data-testid="back-btn"
+        >
+          ← Back
+        </button>
+      </div>
+
+      <div className="screen-head-inline">
+        <Peggy pose="stitch" size={58} />
+        <h1 className="screen-headline">{headline}</h1>
+      </div>
+
+      <div className="care-tag-slot" data-stitched={stitched ? 'true' : 'false'}>
+        <CareTagCompat
+          label={previewLabel}
+          size="full"
+          stitching={stitching}
+          quick={isVibes}
+          onStitched={handleStitched}
+        />
+      </div>
+
+      <div
+        className="btn-row stitch-action-row"
+        data-testid={stitched ? 'stitch-controls' : 'stitch-controls-pending'}
+      >
+        <button
+          type="button"
+          className="btn"
+          disabled={!stitched}
+          onClick={() => setEditing(true)}
+          data-testid="edit-toggle"
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
           disabled={!stitched || checking}
           onClick={() => onApprove(label)}
           data-testid="looks-right-btn"
@@ -249,6 +176,200 @@ export function StitchScreen({
           {checking ? 'Checking…' : 'Looks right →'}
         </button>
       </div>
+
+      <ModalPortal open={editing}>
+        <div
+          className="sheet-scrim"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditing(false);
+          }}
+        >
+          <aside
+            ref={editSheetRef}
+            className="edit-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-sheet-title"
+            data-testid="edit-panel"
+          >
+            <div className="heavy-head">
+              <h2
+                id="edit-sheet-title"
+                ref={editHeadingRef}
+                tabIndex={-1}
+                className="heavy-title"
+              >
+                Edit tag
+              </h2>
+              <button
+                type="button"
+                className="sheet-close-btn"
+                onClick={() => setEditing(false)}
+                aria-label="Close"
+                data-testid="edit-close"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="edit-sheet-body">
+              <div className="edit-field">
+                <label htmlFor="edit-owner">Name on tag</label>
+                <input
+                  id="edit-owner"
+                  type="text"
+                  maxLength={24}
+                  value={label.owner}
+                  placeholder="Me"
+                  onChange={(e) => onChange({ ...label, owner: e.target.value })}
+                  data-testid="edit-owner"
+                />
+              </div>
+
+              <div className="edit-field">
+                <span className="edit-field-label">Pick up to 2</span>
+                <div className="sym-grid" role="group" aria-label="Toggle your care icons">
+                  {ALL_SYMBOLS.map((sym) => {
+                    const picked = label.mine.includes(sym);
+                    return (
+                      <button
+                        key={sym}
+                        type="button"
+                        className={`sym-btn${picked ? ' is-mine' : ''}`}
+                        aria-pressed={picked}
+                        onClick={() => toggleSymbol(sym)}
+                        data-testid={`sym-${sym}`}
+                      >
+                        <WashIcon symbol={sym} size={26} />
+                        <span>{SYMBOL_NAMES[sym]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="edit-field">
+                <label htmlFor="edit-move">What helps</label>
+                <textarea
+                  id="edit-move"
+                  rows={2}
+                  maxLength={120}
+                  value={label.move}
+                  onChange={(e) => onChange({ ...label, move: e.target.value })}
+                  data-testid="edit-move"
+                />
+              </div>
+
+              <div className="edit-field">
+                <label htmlFor="edit-jio">Keep jio-ing me</label>
+                <textarea
+                  id="edit-jio"
+                  rows={2}
+                  maxLength={120}
+                  value={label.jio}
+                  onChange={(e) => onChange({ ...label, jio: e.target.value })}
+                  data-testid="edit-jio"
+                />
+              </div>
+
+              <div className="edit-field">
+                <label htmlFor="edit-dont">Please don&apos;t</label>
+                <input
+                  id="edit-dont"
+                  type="text"
+                  maxLength={100}
+                  value={label.dont}
+                  onChange={(e) => onChange({ ...label, dont: e.target.value })}
+                  data-testid="edit-dont"
+                />
+              </div>
+
+              <div className="edit-loop-section">
+                <span className="edit-field-label">Loop someone in</span>
+                <p className="loyalty-line">{LOYALTY}</p>
+                <div className="loop-chips" role="group" aria-label="Loop someone in">
+                  <button
+                    type="button"
+                    className={`chip${label.loopIn.kind === 'counsellor' ? ' is-picked' : ''}`}
+                    aria-pressed={label.loopIn.kind === 'counsellor'}
+                    onClick={() => pickLoop('counsellor')}
+                    data-testid="loop-counsellor"
+                  >
+                    School counsellor
+                  </button>
+                  <button
+                    type="button"
+                    className={`chip${label.loopIn.kind === 'mindline' ? ' is-picked' : ''}`}
+                    aria-pressed={label.loopIn.kind === 'mindline'}
+                    onClick={() => pickLoop('mindline')}
+                    data-testid="loop-mindline"
+                  >
+                    mindline 1771
+                  </button>
+                  <button
+                    type="button"
+                    className={`chip${label.loopIn.kind === 'adult' ? ' is-picked' : ''}`}
+                    aria-pressed={label.loopIn.kind === 'adult'}
+                    onClick={() => pickLoop('adult')}
+                    data-testid="loop-adult"
+                  >
+                    A trusted adult
+                  </button>
+                  <button
+                    type="button"
+                    className={`chip${loopSkipped && label.loopIn.kind === 'none' ? ' is-picked' : ''}`}
+                    aria-pressed={loopSkipped && label.loopIn.kind === 'none'}
+                    onClick={() => pickLoop('skip')}
+                    data-testid="loop-skip"
+                  >
+                    Skip
+                  </button>
+                </div>
+
+                {label.loopIn.kind === 'adult' && (
+                  <input
+                    type="text"
+                    className="adult-input"
+                    maxLength={40}
+                    value={adultName}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setAdultName(next);
+                      onChange({ ...label, loopIn: { kind: 'adult', name: next } });
+                    }}
+                    placeholder="Name a trusted adult"
+                    aria-label="Name a trusted adult"
+                    data-testid="loop-adult-name"
+                  />
+                )}
+
+                {hasLoopChoice && (
+                  <label className="consent-check" data-testid="share-loopin-label">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(label.shareLoopIn)}
+                      onChange={(e) =>
+                        onChange({ ...label, shareLoopIn: e.target.checked })
+                      }
+                      data-testid="share-loopin-checkbox"
+                    />
+                    <span>Include on shared tag</span>
+                  </label>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-primary btn-full"
+              onClick={() => setEditing(false)}
+              data-testid="edit-done"
+            >
+              Done
+            </button>
+          </aside>
+        </div>
+      </ModalPortal>
     </section>
   );
 }

@@ -1,17 +1,11 @@
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Screen } from '../types';
+import { ModalContext } from './ModalContext';
 
-const SCREENS: { id: Screen; label: string }[] = [
-  { id: 'basket', label: 'Basket' },
-  { id: 'stitch', label: 'Stitch' },
-  { id: 'swap', label: 'Swap' },
-  { id: 'clothesline', label: 'Clothesline' },
-  { id: 'move', label: 'Move' },
-];
+const STEPS: Screen[] = ['basket', 'stitch', 'swap', 'clothesline', 'move'];
 
 interface ShellProps {
   screen: Screen;
-  onNavigate: (screen: Screen) => void;
   onOpenSafety: () => void;
   showDemoBadge: boolean;
   isStill?: boolean;
@@ -21,59 +15,115 @@ interface ShellProps {
 
 export function Shell({
   screen,
-  onNavigate,
   onOpenSafety,
   showDemoBadge,
   isStill = false,
   hidePager = false,
   children,
 }: ShellProps) {
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [overlayRoot, setOverlayRoot] = useState<HTMLDivElement | null>(null);
+  const modalStackRef = useRef<string[]>([]);
+  const [modalCount, setModalCount] = useState(0);
+
+  const registerModal = useCallback((id: string) => {
+    if (!modalStackRef.current.includes(id)) {
+      modalStackRef.current = [...modalStackRef.current, id];
+      if (contentRef.current) {
+        contentRef.current.inert = true;
+      }
+      setModalCount(modalStackRef.current.length);
+    }
+  }, []);
+
+  const unregisterModal = useCallback((id: string) => {
+    modalStackRef.current = modalStackRef.current.filter((item) => item !== id);
+    const nextCount = modalStackRef.current.length;
+    if (nextCount === 0 && contentRef.current) {
+      // Remove inert synchronously so focus restoration succeeds immediately.
+      contentRef.current.inert = false;
+    }
+    setModalCount(nextCount);
+  }, []);
+
+  const isTopModal = useCallback((id: string) => {
+    const stack = modalStackRef.current;
+    return stack.length > 0 && stack[stack.length - 1] === id;
+  }, []);
+
+  const hasOpenModal = useCallback(() => {
+    return modalStackRef.current.length > 0;
+  }, []);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.inert = modalCount > 0;
+    }
+  }, [modalCount]);
+
+  const modalCtx = useMemo(
+    () => ({
+      overlayRoot,
+      registerModal,
+      unregisterModal,
+      isTopModal,
+      hasOpenModal,
+    }),
+    [overlayRoot, registerModal, unregisterModal, isTopModal, hasOpenModal],
+  );
+
   const isEmbed =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('embed') === '1';
 
   return (
-    <div className={`page-stage${isEmbed ? ' is-embed' : ''}`}>
-      <main className={`phone${isStill ? ' is-still' : ''}`} data-testid="phone-shell">
-        <header className="shell-header">
-          <span className="wordmark">Care Label</span>
-          {showDemoBadge && (
-            <span className="demo-badge" data-testid="demo-badge">
-              demo
-            </span>
-          )}
-        </header>
+    <ModalContext.Provider value={modalCtx}>
+      <div className={`page-stage${isEmbed ? ' is-embed' : ''}`}>
+        <main className={`phone${isStill ? ' is-still' : ''}`} data-testid="phone-shell">
+          <div
+            ref={contentRef}
+            className="phone-content"
+            aria-hidden={modalCount > 0 ? 'true' : undefined}
+          >
+            <header className="shell-header">
+              <span className="wordmark">Care Label</span>
+              {showDemoBadge && (
+                <span className="demo-badge" data-testid="demo-badge">
+                  demo
+                </span>
+              )}
+            </header>
 
-        <div className="phone-viewport">{children}</div>
+            <div className="phone-viewport">{children}</div>
 
-        {!isStill && (
-          <footer className="shell-footer">
-            {!hidePager && (
-              <nav className="progress-dots" aria-label="Flow steps">
-                {SCREENS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="dot"
-                    aria-label={item.label}
-                    aria-current={screen === item.id ? 'step' : undefined}
-                    onClick={() => onNavigate(item.id)}
-                    data-testid={`dot-${item.id}`}
-                  />
-                ))}
-              </nav>
+            {!isStill && (
+              <footer className="shell-footer">
+                {!hidePager && (
+                  <div className="progress-dots" aria-hidden="true">
+                    {STEPS.map((step) => (
+                      <span
+                        key={step}
+                        className={`dot${screen === step ? ' is-current' : ''}`}
+                        data-testid={`dot-${step}`}
+                      />
+                    ))}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="safety-link"
+                  onClick={onOpenSafety}
+                  data-testid="open-safety"
+                >
+                  talk to a person now
+                </button>
+              </footer>
             )}
-            <button
-              type="button"
-              className="safety-link"
-              onClick={onOpenSafety}
-              data-testid="open-safety"
-            >
-              talk to a person now
-            </button>
-          </footer>
-        )}
-      </main>
-    </div>
+          </div>
+
+          <div ref={setOverlayRoot} className="phone-overlays" />
+        </main>
+      </div>
+    </ModalContext.Provider>
   );
 }
