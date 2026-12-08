@@ -21,11 +21,41 @@
 }
 
 .stage-arena {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   display: grid;
   place-items: center;
+}
+
+/* Single left-margin story headline (Fredoka 600, 52px, ink, max-width 360px, vertically centred) */
+.stage-headline {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 360px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 1;
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-headline--hidden {
+  opacity: 0;
+}
+
+.stage-headline-text {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 52px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-align: left;
+  text-wrap: balance;
+  animation: stageHeadlineIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .stage-deck {
@@ -54,6 +84,7 @@
   letter-spacing: -0.01em;
   color: var(--ink);
   text-align: center;
+  white-space: nowrap;
   transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -103,7 +134,11 @@
   transform-origin: center center;
   transition:
     transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-thread--broken {
+  visibility: hidden;
 }
 
 .stage-thread-svg {
@@ -118,18 +153,23 @@
 }
 
 .stage-thread-line--running {
-  animation: stageThreadRun 800ms cubic-bezier(0.35, 0, 0.25, 1) 1;
+  animation: stageThreadRun 300ms linear 1;
 }
 
-/* Payoff caption centred below the phones after Kai's reply lands */
+.stage-thread-pulse {
+  transform-origin: 0px 14px;
+  transform: translateX(9px);
+  animation: stageThreadPulse 300ms cubic-bezier(0.25, 0.1, 0.25, 1) 1 forwards;
+}
+
+/* Payoff caption centred below the phones after Kai's reply lands (>= 60px from bottom) */
 .stage-payoff-slot {
   flex: 0 0 auto;
-  height: 98px;
   padding-top: 8px;
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: center;
-  width: min(1280px, calc(100vw - 560px));
+  width: min(1100px, calc(100vw - 600px));
   pointer-events: none;
 }
 
@@ -140,15 +180,15 @@
   align-items: center;
   gap: 8px;
   text-align: center;
-  animation: stagePayoffIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+  animation: stagePayoffIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
 }
 
 .stage-payoff-quote {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: clamp(28px, 2.3vw, 44px);
+  font-size: clamp(26px, 2.2vw, 42px);
   font-weight: 600;
-  line-height: 1.14;
+  line-height: 1.12;
   letter-spacing: -0.015em;
   color: var(--ink);
   text-wrap: balance;
@@ -159,12 +199,10 @@
   flex: 0 0 auto;
 }
 
-/* Corner stage labels */
+/* Corner stage labels (positioned >= 60px inside the frame via inline safe-margin offsets) */
 .stage-corner-left {
   position: fixed;
-  left: 24px;
-  bottom: 24px;
-  padding: 6px 0;
+  padding: 4px 0;
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
@@ -200,8 +238,6 @@
 
 .stage-corner-right {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
@@ -211,7 +247,7 @@
 .stage-corner-btn {
   border: 0;
   background: transparent;
-  padding: 6px 8px;
+  padding: 4px 8px;
   border-radius: 8px;
   font-family: var(--font-ui);
   font-size: 16px;
@@ -304,6 +340,14 @@
   display: none;
 }
 
+.fc-scroll-tail {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 0;
+  margin-top: -10px;
+  pointer-events: none;
+}
+
 .fc-date-pill {
   align-self: center;
   margin-bottom: 0;
@@ -389,6 +433,7 @@
 .fc-sticker-bubble {
   max-width: 288px;
   width: 284px;
+  margin-top: 6px;
   padding: 8px 9px 7px;
   gap: 6px;
   transform-origin: left top;
@@ -494,12 +539,42 @@
 }
 
 /* Keyframes */
+@keyframes stageHeadlineIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes stageThreadRun {
   from {
     stroke-dashoffset: 0;
   }
   to {
-    stroke-dashoffset: -70;
+    stroke-dashoffset: -42;
+  }
+}
+
+@keyframes stageThreadPulse {
+  0% {
+    transform: translateX(9px);
+    opacity: 0.95;
+  }
+  15% {
+    transform: translateX(24px);
+    opacity: 1;
+  }
+  88% {
+    transform: translateX(118px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(131px);
+    opacity: 1;
   }
 }
 
@@ -577,11 +652,15 @@
   .stage-col,
   .stage-caption,
   .stage-phone-scaler,
-  .stage-thread {
+  .stage-thread,
+  .stage-headline,
+  .stage-headline-text {
     transition: none !important;
   }
 
+  .stage-headline-text,
   .stage-thread-line--running,
+  .stage-thread-pulse,
   .stage-payoff,
   .fc-sticker-bubble,
   .fc-divider,

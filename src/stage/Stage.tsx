@@ -9,8 +9,6 @@ const PHONE_W = 395;
 const PHONE_H = 805;
 const PHONE_SHADOW = 8;
 const THREAD_GAP = 140;
-// Caption (~30px line height) + 12px gap above each phone.
-const CAPTION_BLOCK_H = 42;
 // Focus emphasis multipliers (pure CSS transform — zero layout jumps).
 const FOCUS_UP = 1.25;
 const FOCUS_DOWN = 0.8;
@@ -20,46 +18,88 @@ const SHIFT_IN_RATIO = 0.24;
 const SHIFT_OUT_RATIO = 0.16;
 // Thread SVG dot-to-dot span inside the 140px viewBox (x=9..131 -> 122px).
 const THREAD_SPAN = 124;
+// Single red pulse duration along the bridge on handoff (~300 ms).
+const HANDOFF_PULSE_MS = 300;
+// Safe frame margin (>= 60px from every viewport edge).
+const BOTTOM_SAFE = 64;
 
-const POLL_MS = 250;
+const POLL_MS = 120;
 const HEAVY_RAMBLE =
   'honestly sian until want to die lah, everyone better off without me';
 
 type OwnerScreen = 'basket' | 'stitch' | 'swap' | 'still';
-type FocusState = 'idle' | 'stitch' | 'handoff';
+type FocusState = 'idle' | 'stitch' | 'handoff' | 'safety';
+
+interface LayoutMetrics {
+  scale: number;
+  payoffSlotH: number;
+  topSafe: number;
+  safeX: number;
+  headlineW: number;
+  phonesZoneLeft: number;
+  deckBottomGap: number;
+}
 
 function readIsLive(): boolean {
   if (typeof window === 'undefined') return false;
   return new URLSearchParams(window.location.search).get('live') === '1';
 }
 
-function computePayoffHeight(vh: number): number {
-  return vh <= 920 ? 84 : 98;
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function computeLayoutMetrics(): { scale: number; payoffH: number } {
+function computeLayoutMetrics(): LayoutMetrics {
   if (typeof window === 'undefined') {
-    return { scale: 0.9, payoffH: 98 };
+    return {
+      scale: 0.78,
+      payoffSlotH: 144,
+      topSafe: 68,
+      safeX: 72,
+      headlineW: 360,
+      phonesZoneLeft: 496,
+      deckBottomGap: 12,
+    };
   }
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const payoffH = computePayoffHeight(vh);
-  const padY = Math.max(12, Math.min(20, Math.round(vh * 0.015)));
-  const padX = Math.max(32, Math.round(vw * 0.03));
+  const isLarge = vw >= 1600 && vh >= 980;
 
-  // Reserve vertical headroom so the focused phone (1.25×) + caption + shadow
-  // never crops at the top or collides with the payoff band at 1920×1080 or 1440×900.
-  const arenaH = Math.max(360, vh - payoffH);
-  const availFocusedPhoneH = Math.max(320, arenaH - padY * 2 - CAPTION_BLOCK_H);
+  const safeX = isLarge ? 96 : 64;
+  const topSafe = isLarge ? 68 : 64;
+  const deckBottomGap = isLarge ? 12 : 10;
+  // Payoff band includes BOTTOM_SAFE (64px) below the red stitch so the payoff sits >= 60px inside the frame.
+  const payoffSlotH = vh <= 920 ? 128 : 144;
+  // Caption (~28-32px line height) + 12px gap above each phone.
+  const captionBlockH = vw <= 1500 ? 40 : 46;
+
+  // Left-margin story headline column (~360px max width) + generous gutter before the phone pair.
+  const headlineW = Math.min(360, Math.max(240, Math.round(vw * 0.25)));
+  const headlineGap = isLarge ? 64 : 44;
+  const phonesZoneLeft = safeX + headlineW + headlineGap;
+  const phonesZoneW = Math.max(320, vw - phonesZoneLeft - safeX);
+
+  // Exact vertical box [topSafe .. vh - payoffSlotH - deckBottomGap] so focused phone (1.25x)
+  // + caption + scaled shadow stays >= 60px from top and cleanly above the payoff band.
+  const availBoxH = Math.max(320, vh - payoffSlotH - topSafe - deckBottomGap);
+  const availFocusedPhoneH = Math.max(280, availBoxH - captionBlockH);
   const scaleH = availFocusedPhoneH / (FOCUS_UP * (PHONE_H + PHONE_SHADOW));
 
-  // Reserve horizontal headroom for focused (1.25×) + dimmed (0.8×) + thread gap.
-  const availPhonesW = Math.max(320, vw - padX * 2 - THREAD_GAP);
-  const scaleW = availPhonesW / (PHONE_W * (FOCUS_UP + FOCUS_DOWN));
+  // Worst-case horizontal span across idle, stitch, safety, and handoff:
+  // On the dimmed side, outer edge reaches THREAD_GAP/2 + W * (0.5 + SHIFT_OUT_RATIO + FOCUS_DOWN/2) = THREAD_GAP/2 + 1.06 * W.
+  const maxHalfRatio = 0.5 + SHIFT_OUT_RATIO + FOCUS_DOWN / 2;
+  const availPhonesW = Math.max(240, phonesZoneW - THREAD_GAP);
+  const scaleW = availPhonesW / (PHONE_W * maxHalfRatio * 2);
 
   return {
-    scale: Math.max(0.35, Math.min(scaleH, scaleW)),
-    payoffH,
+    scale: Math.max(0.32, Math.min(scaleH, scaleW)),
+    payoffSlotH,
+    topSafe,
+    safeX,
+    headlineW,
+    phonesZoneLeft,
+    deckBottomGap,
   };
 }
 
@@ -77,7 +117,7 @@ function isCareLabel(value: unknown): value is CareLabel {
 
 export function Stage() {
   const [isLive] = useState<boolean>(readIsLive);
-  const [metrics, setMetrics] = useState(computeLayoutMetrics);
+  const [metrics, setMetrics] = useState<LayoutMetrics>(computeLayoutMetrics);
   const [iframeKey, setIframeKey] = useState(0);
   const [safetyDemo, setSafetyDemo] = useState(false);
   const [receivedLabel, setReceivedLabel] = useState<CareLabel | null>(null);
@@ -118,6 +158,7 @@ export function Stage() {
       const data = event.data as { type?: unknown; label?: unknown } | null;
       if (!data || data.type !== 'care-label:sent') return;
       if (!isCareLabel(data.label)) return;
+      setSafetyDemo(false);
       setReceivedLabel(data.label);
       setPayoffVisible(false);
       setHandoff(true);
@@ -171,12 +212,12 @@ export function Stage() {
   }, [iframeKey]);
 
   useEffect(() => {
-    if (sendCount === 0) {
+    if (sendCount === 0 || prefersReducedMotion()) {
       setThreadRunning(false);
       return;
     }
     setThreadRunning(true);
-    const id = window.setTimeout(() => setThreadRunning(false), 820);
+    const id = window.setTimeout(() => setThreadRunning(false), HANDOFF_PULSE_MS);
     return () => window.clearTimeout(id);
   }, [sendCount]);
 
@@ -287,32 +328,47 @@ export function Stage() {
     safetyDemo || !isLive ? '/?demo=1&clean=1&embed=1' : '/?clean=1&embed=1';
   const resolvedAsk = resolveAsk(receivedLabel);
 
-  const focusState: FocusState = handoff
-    ? 'handoff'
-    : ownerScreen === 'stitch' || ownerScreen === 'swap'
-      ? 'stitch'
-      : 'idle';
+  const isSafety = safetyDemo || ownerScreen === 'still';
 
-  const { scale, payoffH } = metrics;
+  const focusState: FocusState = isSafety
+    ? 'safety'
+    : handoff
+      ? 'handoff'
+      : ownerScreen === 'stitch' || ownerScreen === 'swap'
+        ? 'stitch'
+        : 'idle';
+
+  const leftCaption = isSafety ? 'Kai · rough day' : 'Kai · calm day';
+
+  const storyHeadline = isSafety
+    ? 'The draft stays private. Help comes first.'
+    : focusState === 'handoff'
+      ? 'A friend reads it next lunch.'
+      : focusState === 'stitch'
+        ? 'Peggy stitches them into a tag.'
+        : 'A few words on a calm day.';
+
+  const headlineHidden = !isSafety && payoffVisible;
+
+  const { scale, payoffSlotH, topSafe, safeX, headlineW, phonesZoneLeft, deckBottomGap } = metrics;
   const scaledPhoneW = PHONE_W * scale;
   const scaledPhoneH = PHONE_H * scale;
-  const scaledShadow = Math.round(PHONE_SHADOW * scale);
+  const focusedShadow = Math.ceil(PHONE_SHADOW * scale * FOCUS_UP);
 
-  const leftFactor =
-    focusState === 'stitch' ? FOCUS_UP : focusState === 'handoff' ? FOCUS_DOWN : 1;
-  const rightFactor =
-    focusState === 'handoff' ? FOCUS_UP : focusState === 'stitch' ? FOCUS_DOWN : 1;
+  const leftFocused = focusState === 'stitch' || focusState === 'safety';
+  const rightFocused = focusState === 'handoff';
+
+  const leftFactor = leftFocused ? FOCUS_UP : rightFocused ? FOCUS_DOWN : 1;
+  const rightFactor = rightFocused ? FOCUS_UP : leftFocused ? FOCUS_DOWN : 1;
 
   const shiftIn = scaledPhoneW * SHIFT_IN_RATIO;
   const shiftOut = scaledPhoneW * SHIFT_OUT_RATIO;
 
-  const leftTx =
-    focusState === 'stitch' ? shiftIn : focusState === 'handoff' ? -shiftOut : 0;
-  const rightTx =
-    focusState === 'handoff' ? -shiftIn : focusState === 'stitch' ? shiftOut : 0;
+  const leftTx = leftFocused ? shiftIn : rightFocused ? -shiftOut : 0;
+  const rightTx = rightFocused ? -shiftIn : leftFocused ? shiftOut : 0;
 
-  const leftOpacity = focusState === 'handoff' ? DIM_OPACITY : 1;
-  const rightOpacity = focusState === 'stitch' ? DIM_OPACITY : 1;
+  const leftOpacity = rightFocused ? DIM_OPACITY : 1;
+  const rightOpacity = leftFocused ? DIM_OPACITY : 1;
 
   const leftCaptionDy = -((leftFactor - 1) * scaledPhoneH) / 2;
   const rightCaptionDy = -((rightFactor - 1) * scaledPhoneH) / 2;
@@ -325,9 +381,18 @@ export function Stage() {
   const liveGap = Math.max(40, rightLeftEdge - leftRightEdge);
   const threadTx = (leftRightEdge + rightLeftEdge) / 2;
   const threadScale = Math.min(1, Math.max(0.5, (liveGap - 16) / THREAD_SPAN));
-  const threadOpacity =
-    ownerScreen === 'still' ? 0.25 : focusState === 'stitch' ? 0.45 : 1;
+  const threadOpacity = isSafety ? 0 : focusState === 'stitch' ? 0.45 : 1;
 
+  const arenaStyle = {
+    paddingTop: `${topSafe}px`,
+    paddingRight: `${safeX}px`,
+    paddingBottom: `${deckBottomGap}px`,
+    paddingLeft: `${phonesZoneLeft}px`,
+  };
+  const headlineStyle = {
+    left: `${safeX}px`,
+    width: `${headlineW}px`,
+  };
   const phoneSlotStyle = {
     width: `${scaledPhoneW.toFixed(2)}px`,
     height: `${scaledPhoneH.toFixed(2)}px`,
@@ -335,12 +400,12 @@ export function Stage() {
   const leftColStyle = {
     transform: `translate3d(${leftTx.toFixed(2)}px, 0, 0)`,
     opacity: leftOpacity,
-    zIndex: focusState === 'stitch' ? 2 : 1,
+    zIndex: leftFocused ? 2 : 1,
   };
   const rightColStyle = {
     transform: `translate3d(${rightTx.toFixed(2)}px, 0, 0)`,
     opacity: rightOpacity,
-    zIndex: focusState === 'handoff' ? 2 : 1,
+    zIndex: rightFocused ? 2 : 1,
   };
   const leftCaptionStyle = {
     transform: `translate3d(0, ${leftCaptionDy.toFixed(2)}px, 0)`,
@@ -361,20 +426,27 @@ export function Stage() {
   };
 
   return (
-    <div className="stage-root" data-testid="stage-root" data-focus={focusState}>
+    <div
+      className="stage-root"
+      data-testid="stage-root"
+      data-focus={focusState}
+      data-safety={isSafety ? 'true' : 'false'}
+    >
       <div className="stage-layout">
-        <div className="stage-arena">
-          <div className="stage-deck" style={{ paddingBottom: `${scaledShadow}px` }}>
+        <div className="stage-arena" style={arenaStyle}>
+          <div className="stage-deck" style={{ paddingBottom: `${focusedShadow}px` }}>
             <section
               className="stage-col"
               style={leftColStyle}
-              data-emphasis={
-                focusState === 'stitch' ? 'up' : focusState === 'handoff' ? 'down' : 'normal'
-              }
-              aria-label="Kai · calm day"
+              data-emphasis={leftFocused ? 'up' : rightFocused ? 'down' : 'normal'}
+              aria-label={leftCaption}
             >
-              <h2 className="stage-caption" style={leftCaptionStyle}>
-                Kai · calm day
+              <h2
+                className="stage-caption"
+                style={leftCaptionStyle}
+                data-testid="stage-left-caption"
+              >
+                {leftCaption}
               </h2>
               <div className="stage-phone-slot" style={phoneSlotStyle}>
                 <div className="stage-phone-scaler" style={leftScalerStyle}>
@@ -393,7 +465,13 @@ export function Stage() {
               </div>
             </section>
 
-            <div className="stage-thread" style={threadStyle} aria-hidden="true">
+            <div
+              className={isSafety ? 'stage-thread stage-thread--broken' : 'stage-thread'}
+              style={threadStyle}
+              aria-hidden="true"
+              data-testid="stage-thread"
+              data-broken={isSafety ? 'true' : 'false'}
+            >
               <svg
                 className="stage-thread-svg"
                 width="140"
@@ -421,18 +499,47 @@ export function Stage() {
                 />
                 <circle cx="9" cy="14" r="3.5" fill="#B33024" />
                 <circle cx="131" cy="14" r="3.5" fill="#B33024" />
+                {threadRunning && !isSafety && (
+                  <g
+                    key={`pulse-${sendCount}`}
+                    className="stage-thread-pulse"
+                    data-testid="stage-thread-pulse"
+                    data-pulsing="true"
+                  >
+                    <line
+                      x1="-14"
+                      y1="14"
+                      x2="0"
+                      y2="14"
+                      stroke="#B33024"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                    />
+                    <circle
+                      cx="0"
+                      cy="14"
+                      r="8"
+                      fill="#FCECE9"
+                      stroke="#B33024"
+                      strokeWidth="2.4"
+                    />
+                    <circle cx="0" cy="14" r="4" fill="#B33024" />
+                  </g>
+                )}
               </svg>
             </div>
 
             <section
               className="stage-col"
               style={rightColStyle}
-              data-emphasis={
-                focusState === 'handoff' ? 'up' : focusState === 'stitch' ? 'down' : 'normal'
-              }
+              data-emphasis={rightFocused ? 'up' : leftFocused ? 'down' : 'normal'}
               aria-label="Jie Wen · next lunch"
             >
-              <h2 className="stage-caption" style={rightCaptionStyle}>
+              <h2
+                className="stage-caption"
+                style={rightCaptionStyle}
+                data-testid="stage-right-caption"
+              >
                 Jie Wen · next lunch
               </h2>
               <div className="stage-phone-slot" style={phoneSlotStyle}>
@@ -441,6 +548,7 @@ export function Stage() {
                     <FriendChat
                       receivedLabel={receivedLabel}
                       sendCount={sendCount}
+                      pulseDelayMs={HANDOFF_PULSE_MS}
                       onReplyLanded={handleReplyLanded}
                     />
                   </div>
@@ -452,7 +560,7 @@ export function Stage() {
 
         <div
           className="stage-payoff-slot"
-          style={{ height: `${payoffH}px` }}
+          style={{ height: `${payoffSlotH}px`, paddingBottom: `${BOTTOM_SAFE}px` }}
           aria-live="polite"
         >
           {payoffVisible && (
@@ -488,7 +596,24 @@ export function Stage() {
         </div>
       </div>
 
-      <div className="stage-corner-left">
+      <div
+        className={
+          headlineHidden ? 'stage-headline stage-headline--hidden' : 'stage-headline'
+        }
+        style={headlineStyle}
+        aria-hidden={headlineHidden}
+        data-testid="stage-headline"
+        data-visible={headlineHidden ? 'false' : 'true'}
+      >
+        <h1 key={storyHeadline} className="stage-headline-text">
+          {storyHeadline}
+        </h1>
+      </div>
+
+      <div
+        className="stage-corner-left"
+        style={{ left: `${safeX}px`, bottom: `${BOTTOM_SAFE}px` }}
+      >
         <span className="stage-demo-label" data-testid="stage-demo-label">
           Dramatised demo
         </span>
@@ -500,7 +625,10 @@ export function Stage() {
         </span>
       </div>
 
-      <div className="stage-corner-right">
+      <div
+        className="stage-corner-right"
+        style={{ right: `${safeX}px`, bottom: `${BOTTOM_SAFE}px` }}
+      >
         <button
           type="button"
           className="stage-corner-btn"
