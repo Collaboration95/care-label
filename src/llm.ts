@@ -47,6 +47,14 @@ const COMMON_CAP_WORDS = new Set([
   'cs', 'ai', 'ui', 'ux', 'exam', 'exams', 'test', 'quiz', 'lab',
   'today', 'tomorrow', 'tonight', 'weekend', 'morning', 'afternoon', 'evening',
   'lah', 'leh', 'lor', 'sia', 'sian', 'jio', 'makan', 'kopi', 'teh', 'bro', 'sis',
+  // Food, drink, brands and places teens name (not people)
+  'milo', 'koi', 'liho', 'chagee', 'gongcha', 'gong', 'cha', 'playmade', 'boba', 'matcha',
+  'yakun', 'toastbox', 'kopitiam', 'starbucks', 'mcdonalds', 'jollibee', 'popeyes', 'subway',
+  'mala', 'prata', 'nasi', 'lemak', 'laksa', 'bandung', 'ribena', 'yakult', 'pokka', 'oreo',
+  'roblox', 'valorant', 'minecraft', 'genshin', 'pokemon', 'nintendo', 'switch', 'xbox', 'ps5',
+  'iphone', 'android', 'reddit', 'snapchat', 'twitch', 'steam', 'uniqlo', 'daiso', 'popular',
+  'orchard', 'bugis', 'jurong', 'tampines', 'woodlands', 'sentosa', 'punggol', 'sengkang',
+  'yishun', 'bishan', 'clementi', 'changi', 'causeway', 'somerset', 'vivo', 'jewel', 'nex',
 ]);
 
 const HONORIFIC_SET = new Set(['mr', 'mrs', 'ms', 'miss', 'mdm', 'dr', 'prof']);

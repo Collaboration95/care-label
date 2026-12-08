@@ -384,8 +384,18 @@ export default function App() {
   }
 
   function handleOwnerChange(nextOwner: string) {
-    const cleaned = nextOwner.trim().slice(0, 20);
+    const cleaned = nextOwner
+      .replace(/[^\p{L}\p{M} .'-]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 20);
     setSwapNameVisible(true);
+    const namePre = cleaned ? screenText(cleaned) : null;
+    if (namePre && (namePre.level === 'clear' || namePre.level === 'ambiguous')) {
+      setLabel((prev) => ({ ...prev, owner: 'Me' }));
+      setStillMode('risk');
+      return;
+    }
     setLabel((prev) => ({
       ...prev,
       owner: cleaned || 'Me',
