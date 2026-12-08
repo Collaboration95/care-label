@@ -73,3 +73,15 @@ Judges: NYC 8.08 · counsellor 7.80 · AI founder 7.90 · funder 7.58 · poly st
 - R8 A Stage auto-play ~20 s take + large phrase→row callout. R8 B one thread per beat, "Checking safety…" in the tag, soft-fail recovery layout. R8 C name carry-through, "Share image"/"Download tag" + "More ways to share", Basket AI line, deterministic risk skips Stitch.
 - Kept "Want me to save you a seat again?" as the demo ask (pitch script and deck use it; it answers the jio line).
 - Later if time: "I checked in" stamp + "Make your own tag" on the Move card.
+
+## Round 8 (00:35 Wed) · panel 8.35 / 10 (+0.37) · PS 9.1 · Sol 8.6 · Astra 8.5
+Judges: NYC 8.47 · counsellor 8.18 · AI founder 8.27 · funder 8.04 · poly student 8.77. Evaluated main@0648d58 (all R8) on localhost:8787 plus one live stitch (7.3 s). Sol: all 6 prior fixes landed. Astra: 4/6 landed. Deployed main@0648d58.
+
+**Top 3 weaknesses**
+1. "Name on tag" bypassed the safety screen ("kms" → "KMS'S CARE LABEL"). Fixed inline after the eval: names are sanitised to letters and screened on device; a risky name opens the still screen.
+2. Client name scrub over-redacted "iced Milo" → "[name]". Fixed inline: SG food/drink/brand/place words added to the allowlist.
+3. Repeat-use and evidence: .ics still clunky; no primary youth quotes (deck/pitch side, not app).
+
+**Next plan (R9 in flight)**
+- R9 A Stage: callout result revealed on thread contact (38 px wipe), payoff caption → "See you at lunch." + 2.5 s hold, no blank-phone frame on Safety gate, <900 px one-phone layout. R9 B: active vs done source phrases, 120 ms contact.
+- After R9 B: suggested reply on the preview and in the PNG (Astra 1). Done inline: recording disclosure, Kai-only chat bubble, "Log another check-in".
