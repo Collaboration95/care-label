@@ -1,0 +1,171 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Titan+One&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink:#2B2620; --cream:#FFFDF7; --paper:#FBF6EC; --red:#B33024; --muted:#7a7166; --line:#e6dccb; }
+  html, body { margin:0; background:transparent; }
+  #stage { position:relative; width:1200px; height:260px; overflow:hidden; font-family:Fredoka, sans-serif; color:var(--ink);
+    background:var(--paper); border:3px solid var(--ink); border-radius:22px; box-sizing:border-box; }
+  .abs { position:absolute; }
+  #bar { left:0; right:0; bottom:0; height:44px; border-top:2px dashed var(--line); display:flex; align-items:center; padding:0 22px; box-sizing:border-box; }
+  #brand { font-family:'Titan One', sans-serif; font-size:17px; letter-spacing:.03em; display:flex; align-items:center; gap:8px; }
+  #brand i { width:14px; height:18px; background:#fff; border:2px solid var(--ink); border-radius:3px 3px 6px 6px; display:inline-block; position:relative; }
+  #brand i::after { content:''; position:absolute; left:3px; right:3px; top:4px; height:2px; background:var(--red); }
+  #step { flex:1; text-align:center; font-weight:600; font-size:18px; }
+  #dots { display:flex; gap:7px; }
+  #dots span { width:9px; height:9px; border-radius:5px; background:var(--line); }
+  #dots span.on { width:22px; background:var(--ink); }
+
+  /* ramble note */
+  #note { left:34px; top:40px; width:250px; padding:14px 16px; background:var(--cream); border:2.5px solid var(--ink); border-radius:16px; box-shadow:0 4px 0 var(--ink); font-size:17px; line-height:1.3; min-height:76px; box-sizing:border-box; }
+  #note small { display:block; font-size:12px; color:var(--muted); font-weight:600; margin-bottom:4px; letter-spacing:.02em; }
+  #caret { display:inline-block; width:2px; height:18px; background:var(--ink); vertical-align:-3px; margin-left:1px; }
+
+  /* Peggy */
+  #peggy { left:300px; top:34px; width:150px; height:150px; transform-origin:50% 90%; }
+  #peggy img { position:absolute; inset:0; width:100%; height:100%; opacity:0; }
+  #hi { left:420px; top:30px; padding:4px 11px 5px; font-family:'Titan One',sans-serif; font-size:16px; background:var(--cream); border:2.5px solid var(--ink); border-radius:14px 14px 14px 4px; transform-origin:0 100%; }
+
+  /* the care tag */
+  #tag { left:470px; top:28px; width:230px; height:162px; background:#fff; border:2.5px solid var(--ink); border-radius:10px 10px 18px 18px; box-shadow:0 4px 0 var(--ink); transform-origin:50% 50%; box-sizing:border-box; padding:12px 14px 10px; }
+  #tag .hole { position:absolute; left:50%; top:8px; width:12px; height:12px; margin-left:-6px; border:2.5px solid var(--ink); border-radius:50%; background:var(--paper); }
+  #tag h4 { margin:12px 0 6px; font-size:15px; text-align:center; font-weight:700; }
+  #tag .icons { display:flex; justify-content:space-between; color:var(--red); }
+  #tag .ic { width:64px; text-align:center; font-size:11px; font-weight:600; color:var(--ink); line-height:1.1; }
+  #tag .ic svg { display:block; margin:0 auto 2px; color:var(--red); }
+  #tag .line { margin-top:7px; font-size:12.5px; text-align:center; font-weight:600; }
+  #tag .line b { color:var(--red); }
+  #stitch { left:470px; top:28px; width:230px; height:162px; pointer-events:none; }
+
+  /* friend's phone */
+  #phone { left:900px; top:14px; width:200px; height:190px; background:var(--cream); border:3px solid var(--ink); border-radius:22px 22px 0 0; border-bottom:none; box-sizing:border-box; overflow:hidden; }
+  #phone .top { height:30px; border-bottom:2px solid var(--line); display:flex; align-items:center; padding:0 12px; font-weight:700; font-size:13px; gap:7px; }
+  #phone .av { width:16px; height:16px; border-radius:50%; background:#F2C94C; border:2px solid var(--ink); }
+  .bub { position:absolute; font-size:13px; font-weight:500; padding:6px 10px; border:2px solid var(--ink); border-radius:12px; max-width:150px; line-height:1.25; }
+  #b1 { left:56px; top:40px; width:118px; height:72px; padding:0; background:#fff; border-radius:10px 10px 4px 10px; overflow:hidden; }
+  #b1 .mini { position:absolute; left:6px; top:5px; right:6px; font-size:9px; font-weight:700; text-align:center; }
+  #b1 .mrow { position:absolute; left:10px; right:10px; top:22px; display:flex; justify-content:space-between; color:var(--red); }
+  #b2 { left:10px; top:118px; background:#fff; border-radius:12px 12px 12px 4px; }
+  #b3 { right:10px; top:156px; background:#DDEBC4; border-radius:12px 12px 4px 12px; }
+  #friend { left:1120px; top:70px; font-size:12px; color:var(--muted); font-weight:600; writing-mode:vertical-rl; }
+  #heart { left:1080px; top:12px; font-size:20px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="note" class="abs"><small>ON A CALM DAY</small><span id="typed"></span><span id="caret"></span></div>
+
+  <div id="peggy" class="abs">
+    <img id="p-idle" src="../peggy-idle.png" />
+    <img id="p-stitch" src="../peggy-stitch.png" />
+    <img id="p-nod" src="../peggy-nod.png" />
+  </div>
+  <div id="hi" class="abs">hi!</div>
+
+  <div id="tag" class="abs">
+    <span class="hole"></span>
+    <h4 id="tagtitle">Kai's care label</h4>
+    <div class="icons">
+      <div class="ic" id="ic1"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5 L7.8 29.2 Q8.2 30.5 9.6 30.5 H26.4 Q27.8 30.5 28.2 29.2 L32 16.5"/><path d="M5.6 21 Q8.8 18.6 12 20.8"/><path d="M24 20.8 Q27.2 18.6 30.4 21"/><path d="M12.5 14 L15.1 22.5 C15.8 24.4 18.9 25 21.1 23.3 L25.8 13.4"/><path d="M16 9.2 L17.8 17.6 M19.5 7.8 L20.4 16.8 M22.9 9.3 L22.9 16.3"/></svg>Just listen</div>
+      <div class="ic" id="ic2"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="25" height="25" rx="3.2"/><path d="M6.6 29.4 L29.4 6.6"/><path d="M6.4 16.6 L16.6 6.4"/></svg>Help me sort</div>
+      <div class="ic" id="ic3"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="25" height="25" rx="3.2"/><circle cx="18" cy="18" r="8.2"/><path d="M18 18h0.01" stroke-width="3.4"/></svg>Distract me</div>
+    </div>
+    <div class="line" id="l1"><b>Keep jio-ing me</b> · bubble tea + sit with me</div>
+  </div>
+  <svg id="stitch" class="abs" viewBox="0 0 230 162"><rect id="stitchrect" x="6" y="6" width="218" height="150" rx="10" fill="none" stroke="#B33024" stroke-width="2.4" stroke-dasharray="7 5" pathLength="1000"/></svg>
+
+  <div id="phone" class="abs">
+    <div class="top"><span class="av"></span>Jie Wen</div>
+    <div id="b1" class="bub"><div class="mini">Kai's care label</div><div class="mrow">
+      <svg width="24" height="24" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 16.5 L7.8 29.2 Q8.2 30.5 9.6 30.5 H26.4 Q27.8 30.5 28.2 29.2 L32 16.5"/><path d="M12.5 14 L15.1 22.5 C15.8 24.4 18.9 25 21.1 23.3 L25.8 13.4"/></svg>
+      <svg width="24" height="24" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="5.5" y="5.5" width="25" height="25" rx="3.2"/><path d="M6.6 29.4 L29.4 6.6"/></svg>
+      <svg width="24" height="24" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="5.5" y="5.5" width="25" height="25" rx="3.2"/><circle cx="18" cy="18" r="8.2"/></svg>
+    </div></div>
+    <div id="b2" class="bub">Want me to save you a seat? 🧋</div>
+    <div id="b3" class="bub">See you at lunch.</div>
+  </div>
+  <div id="heart" class="abs">💛</div>
+
+  <div id="bar" class="abs">
+    <div id="brand"><i></i>CARE LABEL</div>
+    <div id="step"></div>
+    <div id="dots"><span></span><span></span><span></span></div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+const back = (x) => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const TEXT = 'It helps when you bring bubble tea and just sit with me.';
+const STEPS = ['1 · Ramble what helps', '2 · Peggy stitches it into a care tag', '3 · Share it · your friend knows the move'];
+const T = 9.6;
+
+window.render = function (t) {
+  // global fade at loop seam
+  const fade = Math.min(seg(t, 0, 0.3), 1 - seg(t, T - 0.35, T));
+  const scene = [$('note'), $('tag'), $('stitch'), $('phone'), $('heart'), $('hi')];
+
+  // 1 · ramble types in (0.2–2.6)
+  const n = Math.round(TEXT.length * seg(t, 0.3, 2.4));
+  $('typed').textContent = TEXT.slice(0, n);
+  $('caret').style.opacity = t < 2.6 && Math.floor(t * 3) % 2 === 0 ? 1 : 0;
+  $('note').style.opacity = fade;
+
+  // Peggy pose + motion
+  const pose = t < 2.5 ? 'idle' : t < 4.9 ? 'stitch' : t < 7.3 ? 'nod' : 'idle';
+  for (const p of ['idle', 'stitch', 'nod']) $('p-' + p).style.opacity = p === pose ? fade : 0;
+  const breathe = Math.sin(t * 2.6) * 1.5;
+  const hop = t > 7.6 && t < 8.3 ? Math.sin(seg(t, 7.6, 8.3) * Math.PI) * 14 : 0;
+  const peck = pose === 'stitch' ? Math.sin(t * 9) * 3 : 0;
+  const arrive = back(seg(t, 0, 0.6));
+  $('peggy').style.transform = `translateY(${-breathe - hop + (1 - arrive) * 20}px) rotate(${peck}deg) scale(${0.7 + 0.3 * arrive})`;
+
+  // "hi!" bubble (0.4–2.0)
+  const hiIn = back(seg(t, 0.4, 0.7)), hiOut = seg(t, 1.9, 2.2);
+  $('hi').style.opacity = Math.min(seg(t, 0.4, 0.55), 1 - hiOut);
+  $('hi').style.transform = `scale(${0.4 + 0.6 * hiIn})`;
+
+  // 2 · tag appears + stitch runs (2.5–4.9)
+  const tagIn = back(seg(t, 2.5, 2.9));
+  const fly = ease(seg(t, 5.0, 6.0));
+  const tagShow = t >= 2.5 && t < 6.0;
+  $('tag').style.opacity = tagShow ? Math.min(1, seg(t, 2.5, 2.7)) * (1 - seg(t, 5.8, 6.0)) : 0;
+  const dx = fly * 470, dy = -Math.sin(fly * Math.PI) * 50 + fly * -8, sc = (0.6 + 0.4 * tagIn) * (1 - 0.48 * fly);
+  $('tag').style.transform = `translate(${dx}px, ${dy}px) scale(${sc}) rotate(${(1 - tagIn) * -6 + fly * 4}deg)`;
+  $('stitchrect').style.strokeDashoffset = 0;
+  const s = seg(t, 2.8, 4.6);
+  $('stitchrect').setAttribute('stroke-dasharray', `${7} ${5}`);
+  $('stitch').style.opacity = t >= 2.8 && t < 5.0 ? 1 : 0;
+  $('stitch').style.clipPath = `inset(0 ${100 - s * 100}% 0 0)`;
+  $('ic1').style.opacity = seg(t, 3.0, 3.25);
+  $('ic2').style.opacity = seg(t, 3.4, 3.65);
+  $('ic3').style.opacity = seg(t, 3.8, 4.05);
+  $('l1').style.opacity = seg(t, 4.2, 4.45);
+
+  // 3 · phone receives (5.9–9.2)
+  $('phone').style.opacity = fade;
+  const b1 = back(seg(t, 5.9, 6.2));
+  $('b1').style.opacity = t >= 5.9 ? 1 : 0;
+  $('b1').style.transform = `scale(${0.5 + 0.5 * b1})`;
+  $('b2').style.opacity = seg(t, 6.7, 6.9);
+  $('b2').style.transform = `translateY(${(1 - ease(seg(t, 6.7, 7.0))) * 8}px)`;
+  $('b3').style.opacity = seg(t, 7.6, 7.8);
+  $('b3').style.transform = `translateY(${(1 - ease(seg(t, 7.6, 7.9))) * 8}px)`;
+  const h = seg(t, 7.9, 8.2);
+  $('heart').style.opacity = Math.min(h, 1 - seg(t, 9.0, 9.3));
+  $('heart').style.transform = `translateY(${-h * 8}px) scale(${0.6 + 0.4 * back(h)})`;
+  if (t < 0.3 || t > T - 0.35) for (const el of [$('b1'), $('b2'), $('b3')]) el.style.opacity = Math.min(parseFloat(el.style.opacity) || 0, fade);
+
+  // caption bar
+  const step = t < 2.5 ? 0 : t < 5.9 ? 1 : 2;
+  $('step').textContent = STEPS[step];
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === step));
+};
+window.render(0);
+</script>
+</body>
+</html>

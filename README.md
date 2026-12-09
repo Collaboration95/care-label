@@ -1,4 +1,9 @@
-<img src="docs/art/peggy-idle.png" width="128" height="128" alt="Peggy, the clothes-peg sunbird">
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/art/banner-static.png" />
+    <img src="docs/art/banner.gif" alt="Peggy the sunbird says hi, stitches 'It helps when you bring bubble tea and just sit with me' into a care tag, and the tag lands in a friend's chat: 'Want me to save you a seat?' · 'See you at lunch.'" width="100%" />
+  </picture>
+</p>
 
 # Care Label: tell your friends what helps on a rough day
 
