@@ -21,9 +21,9 @@ Live AI needs `OPENAI_API_KEY` in a gitignored `.env.local` (copied from the eve
 ## Media (all 1920×1080, H.264)
 | File | Length | Rebuild |
 |---|---|---|
-| [media/care-label-presentation.mp4](../media/care-label-presentation.mp4) | 3:50 | `bash scripts/media/build-presentation.sh` (deck pages + ElevenLabs VO "Sarah" per slide + demo clips; VO cached by text hash) |
-| [media/care-label-demo.mp4](../media/care-label-demo.mp4) | 0:39 | `bash scripts/media/build-demo.sh` (needs :8787 up) |
-| [media/care-label-walkthrough.mp4](../media/care-label-walkthrough.mp4) | 1:07 | `bash scripts/media/build-walkthrough.sh` (needs :8787 up) |
+| [Full pitch (YouTube)](https://youtu.be/jWyDq5jDiPU) · local `media/care-label-presentation.mp4` (not in git) | 3:50 | `bash scripts/media/build-presentation.sh` (deck pages + ElevenLabs VO "Sarah" per slide + demo clips; VO cached by text hash) |
+| local `media/care-label-demo.mp4` (not in git) | 0:39 | `bash scripts/media/build-demo.sh` (needs :8787 up) |
+| [Short demo (YouTube)](https://youtu.be/qMjQsnf8zMs) · local `media/care-label-walkthrough.mp4` (not in git) | 1:07 | `bash scripts/media/build-walkthrough.sh` (needs :8787 up) |
 | [media/deck.pdf](../media/deck.pdf) | 12 pp | owned by the slides thread (`pitch/`) |
 
 Shot list and rules: [media/SHOTLIST.md](../media/SHOTLIST.md). Credits (ElevenLabs Music, Fredoka OFL): [media/CREDITS.md](../media/CREDITS.md). Music file: `media/music.mp3`.

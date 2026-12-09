@@ -6,7 +6,9 @@
 
 When a friend goes quiet, you want to show up without guessing wrong. Make a cotton laundry tag on a calm day and share the image straight into chat.
 
-[**Live app ↗**](https://care-label.54-251-104-130.sslip.io/) · [**Slides ↗**](media/deck.pdf) · [**Pitch video ↗**](media/care-label-presentation.mp4) · [**Demo ↗**](media/care-label-demo.mp4) · [**Walkthrough ↗**](media/care-label-walkthrough.mp4)
+[**▶ Watch the demo (short) ↗**](https://youtu.be/qMjQsnf8zMs) · [**Full pitch video ↗**](https://youtu.be/jWyDq5jDiPU) · [**Live app ↗**](https://care-label.54-251-104-130.sslip.io/) · [**Slides ↗**](media/deck.pdf)
+
+[![Watch the Care Label demo on YouTube](https://img.youtube.com/vi/qMjQsnf8zMs/hqdefault.jpg)](https://youtu.be/qMjQsnf8zMs)
 
 ![Care Label Stage view: Kai shares a care label on the left; Jie Wen reads it in chat, offers to save a seat, and Kai replies "See you at lunch."](docs/images/hero.png)
 

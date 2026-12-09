@@ -10,3 +10,5 @@ shots/
 deploy/.ssh/
 media/raw/
 stage-shots/
+media/*.mp4
+media/short/
