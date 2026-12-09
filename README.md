@@ -60,27 +60,6 @@ Open **http://localhost:5184/?demo=1** for scripted mode (no key needed). For li
 
 To deploy to Lightsail, run `deploy/deploy.sh` (see [`deploy/README.md`](deploy/README.md)).
 
-## How the project is structured
-
-| Path | What's there |
-| --- | --- |
-| [`src/screens/`](src/screens/) | Five-screen phone flow (Basket, Stitch, Swap, Clothesline, Move) and friend chat |
-| [`src/components/`](src/components/) | `CareTag` (the stitched cotton tag), safety and heavy sheets, shell, and shared link view |
-| [`src/art/`](src/art/) | Peggy (`idle`, `stitch`, `clip`, `nod`, `still`) and the three wash-care icons |
-| [`src/stage/`](src/stage/) | Two-phone Stage view (`?stage=1`) and scripted friend chat replay |
-| [`src/llm.ts`](src/llm.ts), [`src/safety.ts`](src/safety.ts) | Client stitch/check adapter and deterministic Singlish-aware safety screen |
-| [`server/`](server/) | Production HTTP server (`index.mjs`), `/api/*` proxy (`api.mjs`), prompts, and shared safety rules |
-| [`scripts/`](scripts/) | Playwright screenshot walk (`shots.mjs`), safety tests (`safety-test.mjs`), and secret scan (`secret-scan.sh`) |
-| [`deploy/`](deploy/) | Lightsail deploy script (`deploy.sh`), Caddy and systemd setup, and host notes |
-| [`docs/brief/`](docs/brief/) | Product spec, finalist pack, verified research anchors, and audited wireframe |
-| [`docs/art/`](docs/art/) | Rendered Peggy SVG and PNG artwork and favicon |
-| [`docs/architecture.html`](docs/architecture.html), [`docs/images/`](docs/images/) | Editable architecture diagram and README screenshots |
-| [`media/`](media/) | Pitch deck and demo videos |
-
-## Safety
-
-If someone is in immediate danger, call **995**. For 24/7 human support in Singapore: **SOS 1767**, **SOS CareText WhatsApp 9151 1767**, or **national mindline 1771** (WhatsApp **+65 6669 1771**). Care Label is not a crisis service.
-
 ---
 
 Peggy is an olive-backed sunbird, a common garden bird in Singapore. Built for Youth Impact Hack 2026.
