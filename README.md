@@ -11,7 +11,7 @@
 
 When a friend goes quiet, you want to show up without guessing wrong. Make a cotton laundry tag on a calm day and share the image straight into chat.
 
-[**▶ Watch the demo (33 s) ↗**](https://youtu.be/qMjQsnf8zMs) · [**Full pitch (3:50) ↗**](https://youtu.be/Ai_fkTBbCyw) · [**Live app ↗**](https://care-label.54-251-104-130.sslip.io/) · [**Slides ↗**](media/deck.pdf)
+[**▶ Watch the demo (33 s) ↗**](https://youtu.be/qMjQsnf8zMs) · [**Full pitch (3:50) ↗**](https://youtu.be/Ai_fkTBbCyw) · [**Live app ↗**](https://care-label.54-251-104-130.sslip.io/) · [**Slides (HTML) ↗**](https://collaboration95.github.io/care-label/pitch/final/) · [PDF](media/deck.pdf)
 
 [![Watch the Care Label demo on YouTube](https://img.youtube.com/vi/qMjQsnf8zMs/hqdefault.jpg)](https://youtu.be/qMjQsnf8zMs)
 
