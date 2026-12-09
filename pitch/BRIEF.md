@@ -11,7 +11,7 @@ Every lane reads this file. Copy on slides comes from here only. Lanes may not a
 | Audience | Youth-sector panel (The Youth Side, NYC, partner orgs: Care Community Services Society, IMPART, Tagother for Good, PAYM Sengkang East). Mostly non-technical and protective of youths. Plain words, no tech jargon, safety visible. |
 | Ethos (picked) | **"Say what helps on a calm day, so friends can show up on a rough one."** |
 | Close bookend | **"Not a diagnosis. A care label."** (the product's own tagline) |
-| Must say | PS-outcome mapping · real needs, verified stats only · comparison with existing SG options · feasibility (pilot partner, cost, safety: 995 / SOS 1767 / mindline 1771) · impact metrics · the demo moment · "Dramatised demo" on any staged scene |
+| Must say | PS-outcome mapping · real needs, verified stats only · comparison with existing SG options · feasibility (pilot partner, cost, safety: 995 / SOS 1767 / mindline 1771) · impact metrics · the demo moment · ~~"Dramatised demo" on any staged scene~~ (dropped by the user, R14) |
 | Must not say | IMH 6389 2222 (never) · "AI therapist", diagnosis, clinical claims, "safety plan" · that Care Label is proven (the pilot tests it) · BtL 94.1% as "of Singapore youth" or as a verified trend · partners as confirmed (they are proposed) · that the app monitors chats, counts quiet days or knows someone is struggling · a friend as the rescuer |
 
 Ethos drafts: (a) **"Say what helps on a calm day, so friends can show up on a rough one."** picked: it carries the whole mechanism (made calm, read rough), names the friend's action (show up = outcome ①②) and is true to the timing that makes it different from every SG option. (b) "Keep inviting me, even when I go quiet." (the most felt line, but it is one field of the tag, so it lives on slide 1 and the tag instead). (c) "Not a diagnosis. A care label." (the tagline; it names what it isn't, so it closes rather than opens).
@@ -61,9 +61,9 @@ Fictional characters: **Kai** (owner) and **Jie Wen** (friend, Poly FYP). Every 
 | C16 | Built: live phone web app, no accounts, no server database; tags, nicknames and Did-it taps stay on the phone; the friend reads an image in the chat they already use; safety check on the ramble and on the full draft (again after edits); a failed or uncertain check shows human help, never a tag; the facilitator guide (and, from app R4, the tag) carries the check-in line "If I'm quiet much longer than usual, or you're worried, check in today and loop someone in."; the app never reads chats; ready-made tags and paper work with no AI | repo (src/safety.ts, server/api.mjs, CONTRACT) | 3/6/appendix | REAL (this repo) |
 | C17 | Why a model: it turns a messy ramble into short editable lines that keep the owner's phrasing ("keep jio-ing me"); the owner approves every line | SPEC | 4 notes + appendix | DESIGN |
 
-Simulated/staged: every chat, voice and name (Kai, Jie Wen, Haziq, Priya) is fictional. Slides 1, 4 and 5 each carry one small quiet **"Dramatised demo"** (≥ 22 px). The app's Stage view prints its own "Dramatised demo".
+Simulated/staged: every chat, voice and name (Kai, Jie Wen, Haziq, Priya) is fictional. The on-slide "Dramatised demo" labels were removed at the user's request (R14); the notes on slides 1 and 5 keep the fictional-names caveat. The app's Stage view prints its own "Dramatised demo".
 
-## Spine (11 slides + intro + appendix, ~4:40 spoken)
+## Spine (11 slides + intro, ~4:16 spoken; appendix retired in R14)
 
 Headlines are fixed copy. Lanes may restyle, not reword (flag better copy in the return note).
 
@@ -127,7 +127,7 @@ Packs: v1 invent (thread) + `travel-stroke` carry as a starting point; v2 `pan-s
 
 | # | From | Item | Status |
 |---|---|---|---|
-| F1 | brief | "Dramatised demo" on every staged scene (1, 4, 5) | open |
+| F1 | brief | "Dramatised demo" on every staged scene (1, 4, 5) | dropped by the user (R14) |
 | F2 | brief | never 6389 2222; 995 first | open |
 | F3 | brief | PS-outcome mapping, verified needs, SG comparison, feasibility, metrics, demo moment all present | in spine |
 | F4 | EVAL R1 | judges saw "AI looks thin / demo staged": slide 4 must show the ramble → tag mapping visibly | in spine |
