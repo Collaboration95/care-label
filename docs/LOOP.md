@@ -95,3 +95,4 @@
 - 02:37 · heartbeat · build held at plateau (R13 8.98). DEPLOY main@62fc4ab (R13 fixes live). Early capture started: build-demo.sh + build-walkthrough.sh on this build (re-run at 06:30 only if the app changes).
 - 02:40 · Media recaptured on main@62fc4ab: demo 39.5 s (2.6 MB), walkthrough 66.8 s (2.7 MB), 1920x1080, safety beats silent (-91 dB). Frames checked (Edit beat scrolls to chips + Done). Remaining: presentation rebuild after the 09:30 deck.
 - 02:49 · Presentation rebuilt from final deck c2a5a56 (3:50, 17.8 MB, -16 LUFS, 0 black). FINAL live UAT on main@62fc4ab: scripted OK, help sheet OK, heavy → still OK, live AI 5.4 s, Stage payoff OK, 0 errors. HANDOFF final. Heartbeat paused.
+- 08:07 · Presentation rebuilt from deck 23361d3 (12 pp, appendix dropped, trimmed copy): 3:50.5, -16 LUFS, 0 black; new slide 8/10 headlines verified. HANDOFF updated.
